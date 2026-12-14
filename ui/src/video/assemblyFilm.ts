@@ -12,7 +12,8 @@ import { applyFilmicLook, workshopEnvironmentMap } from '@/engine/environment';
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import type { Spec } from '@/spec';
 import { assemblyOrder } from '@/cutlist';
-import { buildPropsGroup, buildSpecGroup } from '@/engine/buildScene';
+import { buildPropsGroup, buildSpecGroup, updateHingeLinks } from '@/engine/buildScene';
+import { openedPoses } from '@/engine/open';
 import {
     createGrainTexture,
     disposeOwnMap,
@@ -26,16 +27,19 @@ import { isSoftwareRenderer } from '@/engine/EditorEngine';
 import { scenePalette, type ThemeName } from '@/engine/theme';
 import { lookOf } from '@/engine/materials';
 import {
+    BUILD_ORBITS,
+    SHOWCASE_ORBITS,
     SWATCH_SECONDS,
     easeOutCubic,
     frameCount,
     paintAt,
     planFilm,
+    planShowcase,
     poseAt,
+    showcasePoseAt,
     randomPaints,
     swatchCount,
     type Caption,
-    type FilmPlan,
     type FilmPreset,
 } from './timeline';
 
@@ -127,7 +131,15 @@ export async function renderAssemblyFilm(spec: Spec, options: FilmOptions): Prom
         throw new Error('This computer cannot encode H.264 video here.');
     }
     const models = await loadModels(spec, options.loadModel);
-    const stage = new FilmStage(spec, width, height, options.theme, models);
+    const showcase = options.preset === 'showcase';
+    const stage = new FilmStage(
+        spec,
+        width,
+        height,
+        options.theme,
+        models,
+        showcase ? { orbits: SHOWCASE_ORBITS, fitOpen: true, captions: false } : {},
+    );
     await stage.ready;
     const card = new CaptionCard(width, height, options.theme, options.title, options.subtitle);
 
@@ -143,6 +155,16 @@ export async function renderAssemblyFilm(spec: Spec, options: FilmOptions): Prom
             stage.paint(new THREE.Color(from).lerp(new THREE.Color(to), mix));
             stage.draw(whole, {});
             return stage.canvas;
+        };
+    } else if (showcase) {
+        // The finished piece turning, then opening up; only the title and closing cards.
+        const plan = planShowcase(options.seconds, (spec.movables ?? []).length > 0);
+        frames = Math.max(1, Math.round(plan.seconds * FILM_FPS));
+        drawFrame = (t) => {
+            const pose = showcasePoseAt(plan, t);
+            stage.draw(pose);
+            card.compose(stage.canvas, pose.caption, t, plan);
+            return card.canvas;
         };
     } else {
         const plan = planFilm(assemblyOrder(spec), options.seconds, (spec.props ?? []).length > 0);
@@ -249,16 +271,20 @@ class FilmStage {
     private readonly scene = new THREE.Scene();
     private readonly camera: THREE.PerspectiveCamera;
     private readonly parts: THREE.Group;
-    /** Each part's place, and where it flies in from. */
+    /** Each part's place and turn, and where it flies in from. */
     private readonly paths = new Map<
         string,
-        { home: THREE.Vector3; from: THREE.Vector3; exploded: THREE.Vector3 }
+        { home: THREE.Vector3; turn: THREE.Quaternion; from: THREE.Vector3; exploded: THREE.Vector3 }
     >();
+    private readonly spec: Spec;
+    /** The orbit angles the camera passes through, which the piece is fitted to. */
+    private readonly orbits: readonly number[];
     private readonly centre: THREE.Vector3;
     private readonly box: THREE.Box3;
     /**
      * The camera's distance, and how far the picture moves up to centre the piece in the clear
-     * band (NDC): clear of the title card, then clear of the step captions.
+     * band (NDC): clear of the title card, then clear of the step captions (or of nothing, for a
+     * film without them), then the whole frame.
      */
     private readonly fits: { distance: number; shift: number }[];
     private readonly grain: THREE.Texture | null;
@@ -277,7 +303,17 @@ class FilmStage {
         height: number,
         theme: ThemeName,
         models?: ReadonlyMap<string, THREE.Object3D>,
+        options: {
+            /** The camera's path; the build film's when not given. */
+            orbits?: readonly number[];
+            /** Keep the doors and drawers in frame when open, too. */
+            fitOpen?: boolean;
+            /** Leave room at the bottom for step captions while the film runs; true by default. */
+            captions?: boolean;
+        } = {},
     ) {
+        this.spec = spec;
+        this.orbits = options.orbits ?? BUILD_ORBITS;
         const palette = scenePalette(theme);
         this.canvas = document.createElement('canvas');
         this.canvas.width = width;
@@ -333,6 +369,24 @@ class FilmStage {
 
         const box = new THREE.Box3().setFromObject(this.parts);
         this.centre = box.getCenter(new THREE.Vector3());
+        if (options.fitOpen === true) {
+            // The doors swing out past the closed piece: frame the piece open as well as shut.
+            const poses = openedPoses(spec, 1);
+            const saved = this.parts.children.map((c) => [c.position.clone(), c.quaternion.clone()] as const);
+            for (const child of this.parts.children) {
+                const pose = poses.get(child.name);
+                if (pose === undefined) continue;
+                child.position.set(...pose.pos);
+                child.quaternion.set(...pose.quat);
+            }
+            this.parts.updateMatrixWorld(true);
+            box.union(new THREE.Box3().setFromObject(this.parts));
+            this.parts.children.forEach((c, i) => {
+                c.position.copy(saved[i][0]);
+                c.quaternion.copy(saved[i][1]);
+            });
+            this.parts.updateMatrixWorld(true);
+        }
         const radius = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 6);
 
         const key = new THREE.DirectionalLight(light.keyColor, light.keyIntensity);
@@ -383,6 +437,7 @@ class FilmStage {
                 .add(new THREE.Vector3(0, lift, 0));
             this.paths.set(child.name, {
                 home,
+                turn: child.quaternion.clone(),
                 from,
                 exploded: out === undefined ? home.clone() : new THREE.Vector3(...out),
             });
@@ -409,7 +464,8 @@ class FilmStage {
         // then shift the picture so it sits in the middle of that band.
         this.camera = new THREE.PerspectiveCamera(35, width / height, 0.5, 8000);
         this.box = box;
-        this.fits = (['title', 'caption', 'none'] as const).map((clear) => {
+        const lower = options.captions === false ? 'none' : 'caption';
+        this.fits = (['title', lower, 'none'] as const).map((clear) => {
             const band = safeBand(width, height, clear);
             const distance = this.fitDistance(radius, band);
             return { distance, shift: this.bandShift(distance, band) };
@@ -433,7 +489,7 @@ class FilmStage {
     private extent(distance: number): { x: number; yMin: number; yMax: number } {
         const out = { x: 0, yMin: Infinity, yMax: -Infinity };
         const corner = new THREE.Vector3();
-        for (const orbit of [0, 20, 40, 60, 80, 100, 110]) {
+        for (const orbit of this.orbits) {
             this.aim(orbit, distance);
             for (let k = 0; k < 8; k++) {
                 corner
@@ -483,6 +539,7 @@ class FilmStage {
             props: number;
             orbit: number;
             framing: number;
+            open?: number;
         },
         still?: { added?: ReadonlySet<string> },
     ): void {
@@ -492,12 +549,25 @@ class FilmStage {
             if (path === undefined) continue;
             const arrived = pose.arrival.get(child.name) ?? 1;
             child.visible = arrived > 0;
+            child.quaternion.copy(path.turn);
             if (pose.explode > 0) {
                 child.position.lerpVectors(path.home, path.exploded, pose.explode);
             } else {
                 child.position.lerpVectors(path.from, path.home, arrived);
             }
         }
+        const open = pose.explode > 0 ? 0 : (pose.open ?? 0);
+        if (open > 0) {
+            const poses = openedPoses(this.spec, open);
+            for (const child of this.parts.children) {
+                const place = poses.get(child.name);
+                if (place === undefined) continue;
+                child.position.set(...place.pos);
+                child.quaternion.set(...place.quat);
+            }
+        }
+        this.parts.updateMatrixWorld(true);
+        updateHingeLinks(this.parts, pose.explode > 0);
         // Each prop in turn: they overlap, so the last lands as the fill ends.
         const count = this.propPaths.length;
         const each = count > 1 ? 0.45 : 1;
@@ -592,9 +662,16 @@ class CaptionCard {
         this.panel = theme === 'dark' ? 'rgba(12, 10, 9, 0.78)' : 'rgba(255, 252, 247, 0.9)';
     }
 
-    compose(scene: HTMLCanvasElement, caption: Caption, t: number, plan: FilmPlan): void {
+    /** `plan` gives when the title goes and the closing card comes in. */
+    compose(
+        scene: HTMLCanvasElement,
+        caption: Caption,
+        t: number,
+        plan: { intro: number; finale: number },
+    ): void {
         const { ctx, unit } = this;
         ctx.drawImage(scene, 0, 0);
+        if (caption.kind === 'none') return;
         const font = '-apple-system, "Segoe UI", system-ui, Roboto, Helvetica, Arial, sans-serif';
         ctx.textBaseline = 'alphabetic';
         if (caption.kind === 'title' || caption.kind === 'end') {

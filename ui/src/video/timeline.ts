@@ -100,7 +100,8 @@ export function planFilm(steps: readonly AssemblyStep[], seconds: number, withPr
     return { seconds: fill + FILL_SECONDS + FILL_HOLD, intro, steps: filmSteps, finale, outro, fill };
 }
 
-export type Caption = { kind: 'title' } | { kind: 'step'; step: FilmStep } | { kind: 'end' };
+export type Caption =
+    { kind: 'title' } | { kind: 'step'; step: FilmStep } | { kind: 'end' } | { kind: 'none' };
 
 export interface FilmPose {
     /**
@@ -119,9 +120,11 @@ export interface FilmPose {
     orbit: number;
     /**
      * Which frame the camera keeps clear: 0 the top, for the title card; 1 the bottom, for the
-     * step captions. It eases between the two as the film moves from act to act.
+     * step captions (or, in the showcase, nothing). It eases between the two from act to act.
      */
     framing: number;
+    /** How far the doors and drawers are open, 0 shut to 1 fully open; shut when not given. */
+    open?: number;
     caption: Caption;
 }
 
@@ -168,12 +171,13 @@ export function frameCount(plan: FilmPlan, fps: number): number {
 }
 
 /**
- * What the video shows. `build` is the assembly film above. `swatches` holds the finished piece
+ * What the video shows. `build` is the assembly film above. `showcase` shows off the finished
+ * piece (see `planShowcase`). `swatches` holds the finished piece
  * still, from the three-quarter view, and repaints it every second or so in one colour after
  * another, the way a maker shows a client the colours it comes in. Props keep their own colours.
  */
 export interface FilmPreset {
-    id: 'build' | 'swatches';
+    id: 'build' | 'showcase' | 'swatches';
     label: string;
     about: string;
 }
@@ -183,6 +187,11 @@ export const FILM_PRESETS: readonly FilmPreset[] = [
         id: 'build',
         label: 'Build it, step by step',
         about: 'The piece built step by step, in the order the plan gives, with a caption for each step.',
+    },
+    {
+        id: 'showcase',
+        label: 'Showcase the finished piece',
+        about: 'The finished piece turning all the way round, then its doors and drawers opening and closing (or, with none, pulling apart and back), with its name and size.',
     },
     {
         id: 'swatches',
@@ -263,3 +272,73 @@ export function paintAt(paints: readonly string[], t: number): { from: string; t
     const mix = index === 0 ? 1 : Math.min(1, into / SWATCH_BLEND);
     return { from, to, mix };
 }
+
+/**
+ * The showcase film: the finished piece, props in place, under its title; a slow turn all the way
+ * round, framed full, with no captions; then, facing the front, its doors and drawers open, hold
+ * and shut (a piece with none pulls half apart and back); and the closing card.
+ */
+export interface ShowcasePlan {
+    seconds: number;
+    /** The title card, the camera still. */
+    intro: number;
+    /** When the turn ends and the act begins. */
+    turnEnd: number;
+    /** How many times the camera goes round. */
+    turns: number;
+    /** What the act does. */
+    act: 'open' | 'explode';
+    /** When the closing card comes in. */
+    finale: number;
+}
+
+/** How long a door takes to swing open (and shut again). */
+export const SHOWCASE_SWING = 1.2;
+/** The act never runs longer than this, so a long film turns more rather than hold open. */
+const SHOWCASE_ACT_MAX = 8;
+/** About how long one turn round the piece takes in a long film. */
+const SHOWCASE_TURN_SECONDS = 14;
+/** How far the camera drifts toward the front during the act, in degrees. */
+const SHOWCASE_DRIFT = 20;
+
+/** Lays the showcase out over `seconds`; `opens` when the piece has doors, drawers or leaves. */
+export function planShowcase(seconds: number, opens: boolean): ShowcasePlan {
+    const intro = Math.min(3, seconds * 0.15);
+    const outro = Math.min(3.5, seconds * 0.18);
+    const finale = seconds - outro;
+    const middle = finale - intro;
+    const act = Math.min(SHOWCASE_ACT_MAX, middle * 0.45);
+    const turnEnd = finale - act;
+    const turns = Math.max(1, Math.round((turnEnd - intro) / SHOWCASE_TURN_SECONDS));
+    return { seconds, intro, turnEnd, turns, act: opens ? 'open' : 'explode', finale };
+}
+
+/** Where everything is at `t` seconds into the showcase. */
+export function showcasePoseAt(plan: ShowcasePlan, t: number): FilmPose {
+    const turn = easeInOut((t - plan.intro) / (plan.turnEnd - plan.intro));
+    const drift = SHOWCASE_DRIFT * easeInOut((t - plan.turnEnd) / (plan.seconds - plan.turnEnd));
+    const orbit = 360 * plan.turns * turn + drift;
+    // Full frame once the title has gone; back to clear of the title for the closing card.
+    const framing =
+        t < plan.finale ? easeInOut((t - (plan.intro - 0.6)) / 0.8) : 1 - easeInOut((t - plan.finale) / 0.8);
+    const caption: Caption =
+        t < plan.intro ? { kind: 'title' } : t >= plan.finale ? { kind: 'end' } : { kind: 'none' };
+
+    // Out and back within the act, holding in between; shut again before the closing card.
+    const actLength = plan.finale - plan.turnEnd;
+    const swing = Math.min(SHOWCASE_SWING, actLength / 3);
+    const into = t - plan.turnEnd;
+    const amount =
+        into <= 0 || into >= actLength
+            ? 0
+            : Math.min(easeInOut(into / swing), easeInOut((actLength - into) / swing));
+    const open = plan.act === 'open' ? amount : 0;
+    const explode = plan.act === 'explode' ? 0.5 * amount : 0;
+    return { arrival: new Map(), explode, props: 1, orbit, framing, open, caption };
+}
+
+/** Angles round the whole piece, for fitting it in frame through the showcase's turn. */
+export const SHOWCASE_ORBITS: readonly number[] = Array.from({ length: 24 }, (_, i) => i * 15);
+
+/** The build film's camera path, which the build film fits the piece to. */
+export const BUILD_ORBITS: readonly number[] = [0, 20, 40, 60, 80, 100, 110];

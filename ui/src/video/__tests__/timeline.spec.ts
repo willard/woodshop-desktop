@@ -8,7 +8,9 @@ import {
     frameCount,
     paintAt,
     planFilm,
+    planShowcase,
     poseAt,
+    showcasePoseAt,
     randomPaints,
     swatchCount,
 } from '../timeline';
@@ -178,5 +180,64 @@ describe('the colour swatches film', () => {
         expect(paintAt(paints, SWATCH_SECONDS * 1.5)).toEqual({ from: '#111111', to: '#222222', mix: 1 });
         // Past the end it stays on the last.
         expect(paintAt(paints, 99).to).toBe('#333333');
+    });
+});
+
+describe('the showcase film', () => {
+    it('fills the length asked for: title, a turn, the act, then the closing card', () => {
+        const plan = planShowcase(30, true);
+        expect(plan.seconds).toBe(30);
+        expect(plan.intro).toBeCloseTo(3);
+        expect(plan.finale).toBeCloseTo(26.5);
+        expect(plan.turnEnd).toBeGreaterThan(plan.intro);
+        expect(plan.turnEnd).toBeLessThan(plan.finale);
+        expect(plan.turns).toBe(1);
+        expect(showcasePoseAt(plan, 0).caption).toEqual({ kind: 'title' });
+        expect(showcasePoseAt(plan, 10).caption).toEqual({ kind: 'none' });
+        expect(showcasePoseAt(plan, 28).caption).toEqual({ kind: 'end' });
+    });
+
+    it('goes all the way round before the doors open, and holds the whole piece throughout', () => {
+        const plan = planShowcase(30, true);
+        expect(showcasePoseAt(plan, 0).orbit).toBe(0);
+        expect(showcasePoseAt(plan, plan.turnEnd).orbit).toBeCloseTo(360);
+        for (const t of [0, 5, 15, 25, 29]) {
+            const pose = showcasePoseAt(plan, t);
+            expect(pose.arrival.size).toBe(0);
+            expect(pose.props).toBe(1);
+        }
+        // Never turns back.
+        let last = -1;
+        for (let t = 0; t <= 30; t += 0.25) {
+            const orbit = showcasePoseAt(plan, t).orbit;
+            expect(orbit).toBeGreaterThanOrEqual(last);
+            last = orbit;
+        }
+    });
+
+    it('opens the doors after the turn, holds them, and shuts them before the closing card', () => {
+        const plan = planShowcase(30, true);
+        const middle = (plan.turnEnd + plan.finale) / 2;
+        expect(showcasePoseAt(plan, plan.turnEnd - 0.1).open).toBe(0);
+        expect(showcasePoseAt(plan, middle).open).toBe(1);
+        expect(showcasePoseAt(plan, plan.finale).open).toBe(0);
+        expect(showcasePoseAt(plan, middle).explode).toBe(0);
+    });
+
+    it('pulls a piece with nothing to open half apart instead', () => {
+        const plan = planShowcase(30, false);
+        const middle = (plan.turnEnd + plan.finale) / 2;
+        expect(showcasePoseAt(plan, middle).explode).toBeCloseTo(0.5);
+        expect(showcasePoseAt(plan, middle).open).toBe(0);
+        expect(showcasePoseAt(plan, plan.finale).explode).toBe(0);
+    });
+
+    it('turns more often in a long film rather than hold the doors open', () => {
+        const long = planShowcase(60, true);
+        expect(long.turns).toBeGreaterThan(1);
+        expect(long.finale - long.turnEnd).toBeLessThanOrEqual(8);
+        const short = planShowcase(15, true);
+        expect(short.turns).toBe(1);
+        expect(short.finale - short.turnEnd).toBeGreaterThan(3);
     });
 });

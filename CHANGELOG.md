@@ -52,6 +52,11 @@ All notable changes to Woodshop are listed here. The format follows
 
 ### Added
 
+- A "Showcase the finished piece" video preset: the piece, with its props, under its name and
+  size; a slow turn all the way round, full frame with no captions; then, facing the front, its
+  doors and drawers swing open, hold and shut (a piece with nothing to open pulls half apart and
+  back instead); and the closing card. A longer film turns round more than once rather than hold
+  the doors open.
 - A web page per template: the website has a Plans page and a page for each template with its
   picture, size, what it takes, the front and side drawings, what to buy, the cut list, the tools
   and a 3D plan to turn around, worked out by the same core as the app, so the site and the app
