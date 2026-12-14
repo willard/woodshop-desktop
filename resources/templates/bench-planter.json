@@ -28,8 +28,8 @@
         {
             "id": "mat_deck",
             "type": "lumber",
-            "name": "Cedar 5/4x6 decking",
-            "thickness": 1.0,
+            "name": "Cedar 2x6",
+            "thickness": 1.5,
             "stockWidth": 5.5,
             "stockLengths": [
                 96,
@@ -376,12 +376,6 @@
             },
             "ops": [
                 {
-                    "type": "curve",
-                    "edge": "w1",
-                    "kind": "clip",
-                    "size": 0.75
-                },
-                {
                     "type": "screws",
                     "face": "back",
                     "axis": "w",
@@ -427,12 +421,6 @@
                 ]
             },
             "ops": [
-                {
-                    "type": "curve",
-                    "edge": "w1",
-                    "kind": "clip",
-                    "size": 0.75
-                },
                 {
                     "type": "screws",
                     "face": "back",
@@ -480,12 +468,6 @@
             },
             "ops": [
                 {
-                    "type": "curve",
-                    "edge": "w1",
-                    "kind": "clip",
-                    "size": 0.75
-                },
-                {
                     "type": "screws",
                     "face": "front",
                     "axis": "w",
@@ -532,12 +514,6 @@
             },
             "ops": [
                 {
-                    "type": "curve",
-                    "edge": "w1",
-                    "kind": "clip",
-                    "size": 0.75
-                },
-                {
                     "type": "screws",
                     "face": "front",
                     "axis": "w",
@@ -566,14 +542,14 @@
             "name": "Left Corner Post FL",
             "materialId": "mat_2x2",
             "size": {
-                "l": 16.0,
+                "l": 16.5,
                 "w": 1.5
             },
             "grainAxis": "l",
             "transform": {
                 "pos": [
                     -33.125,
-                    8.0,
+                    8.25,
                     4.75
                 ],
                 "rot": [
@@ -588,14 +564,14 @@
             "name": "Left Corner Post FR",
             "materialId": "mat_2x2",
             "size": {
-                "l": 16.0,
+                "l": 16.5,
                 "w": 1.5
             },
             "grainAxis": "l",
             "transform": {
                 "pos": [
                     -19.375,
-                    8.0,
+                    8.25,
                     4.75
                 ],
                 "rot": [
@@ -610,14 +586,14 @@
             "name": "Left Corner Post BL",
             "materialId": "mat_2x2",
             "size": {
-                "l": 16.0,
+                "l": 16.5,
                 "w": 1.5
             },
             "grainAxis": "l",
             "transform": {
                 "pos": [
                     -33.125,
-                    8.0,
+                    8.25,
                     -4.75
                 ],
                 "rot": [
@@ -632,14 +608,14 @@
             "name": "Left Corner Post BR",
             "materialId": "mat_2x2",
             "size": {
-                "l": 16.0,
+                "l": 16.5,
                 "w": 1.5
             },
             "grainAxis": "l",
             "transform": {
                 "pos": [
                     -19.375,
-                    8.0,
+                    8.25,
                     -4.75
                 ],
                 "rot": [
@@ -679,7 +655,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -689,7 +665,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -723,7 +699,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -733,7 +709,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -767,7 +743,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -777,7 +753,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -811,7 +787,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -821,7 +797,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -855,7 +831,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -865,7 +841,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -899,7 +875,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -909,7 +885,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -943,7 +919,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -953,7 +929,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -987,7 +963,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -997,7 +973,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -1092,6 +1068,29 @@
                     "length": 1.25
                 }
             ]
+        },
+        {
+            "id": "p_a_cleat_right",
+            "name": "Left Seat Cleat Right",
+            "materialId": "mat_2x2",
+            "size": {
+                "l": 11.0,
+                "w": 1.5
+            },
+            "grainAxis": "l",
+            "transform": {
+                "pos": [
+                    -19.4375,
+                    17.25,
+                    0.0
+                ],
+                "rot": [
+                    0,
+                    90,
+                    0
+                ]
+            },
+            "ops": []
         },
         {
             "id": "p_b_front_1",
@@ -1428,12 +1427,6 @@
             },
             "ops": [
                 {
-                    "type": "curve",
-                    "edge": "w1",
-                    "kind": "clip",
-                    "size": 0.75
-                },
-                {
                     "type": "screws",
                     "face": "back",
                     "axis": "w",
@@ -1479,12 +1472,6 @@
                 ]
             },
             "ops": [
-                {
-                    "type": "curve",
-                    "edge": "w1",
-                    "kind": "clip",
-                    "size": 0.75
-                },
                 {
                     "type": "screws",
                     "face": "back",
@@ -1532,12 +1519,6 @@
             },
             "ops": [
                 {
-                    "type": "curve",
-                    "edge": "w1",
-                    "kind": "clip",
-                    "size": 0.75
-                },
-                {
                     "type": "screws",
                     "face": "front",
                     "axis": "w",
@@ -1584,12 +1565,6 @@
             },
             "ops": [
                 {
-                    "type": "curve",
-                    "edge": "w1",
-                    "kind": "clip",
-                    "size": 0.75
-                },
-                {
                     "type": "screws",
                     "face": "front",
                     "axis": "w",
@@ -1618,14 +1593,14 @@
             "name": "Right Corner Post FL",
             "materialId": "mat_2x2",
             "size": {
-                "l": 16.0,
+                "l": 16.5,
                 "w": 1.5
             },
             "grainAxis": "l",
             "transform": {
                 "pos": [
                     19.375,
-                    8.0,
+                    8.25,
                     4.75
                 ],
                 "rot": [
@@ -1640,14 +1615,14 @@
             "name": "Right Corner Post FR",
             "materialId": "mat_2x2",
             "size": {
-                "l": 16.0,
+                "l": 16.5,
                 "w": 1.5
             },
             "grainAxis": "l",
             "transform": {
                 "pos": [
                     33.125,
-                    8.0,
+                    8.25,
                     4.75
                 ],
                 "rot": [
@@ -1662,14 +1637,14 @@
             "name": "Right Corner Post BL",
             "materialId": "mat_2x2",
             "size": {
-                "l": 16.0,
+                "l": 16.5,
                 "w": 1.5
             },
             "grainAxis": "l",
             "transform": {
                 "pos": [
                     19.375,
-                    8.0,
+                    8.25,
                     -4.75
                 ],
                 "rot": [
@@ -1684,14 +1659,14 @@
             "name": "Right Corner Post BR",
             "materialId": "mat_2x2",
             "size": {
-                "l": 16.0,
+                "l": 16.5,
                 "w": 1.5
             },
             "grainAxis": "l",
             "transform": {
                 "pos": [
                     33.125,
-                    8.0,
+                    8.25,
                     -4.75
                 ],
                 "rot": [
@@ -1731,7 +1706,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -1741,7 +1716,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -1775,7 +1750,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -1785,7 +1760,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -1819,7 +1794,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -1829,7 +1804,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -1863,7 +1838,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -1873,7 +1848,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -1907,7 +1882,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -1917,7 +1892,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -1951,7 +1926,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -1961,7 +1936,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -1995,7 +1970,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -2005,7 +1980,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -2039,7 +2014,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 },
                 {
                     "type": "pocketHoles",
@@ -2049,7 +2024,7 @@
                     "from": 0.75,
                     "to": 0.75,
                     "thread": "coarse",
-                    "length": 1.25
+                    "length": 2.5
                 }
             ]
         },
@@ -2146,19 +2121,42 @@
             ]
         },
         {
+            "id": "p_b_cleat_left",
+            "name": "Right Seat Cleat Left",
+            "materialId": "mat_2x2",
+            "size": {
+                "l": 11.0,
+                "w": 1.5
+            },
+            "grainAxis": "l",
+            "transform": {
+                "pos": [
+                    19.4375,
+                    17.25,
+                    0.0
+                ],
+                "rot": [
+                    0,
+                    90,
+                    0
+                ]
+            },
+            "ops": []
+        },
+        {
             "id": "p_seat_1",
             "name": "Seat Board 1",
             "materialId": "mat_deck",
             "size": {
-                "l": 69.0,
+                "l": 41.25,
                 "w": 5.5
             },
             "grainAxis": "l",
             "transform": {
                 "pos": [
                     0.0,
-                    18.5,
-                    -2.75
+                    18.75,
+                    -2.875
                 ],
                 "rot": [
                     90,
@@ -2171,45 +2169,23 @@
                     "type": "screws",
                     "face": "back",
                     "axis": "w",
-                    "offset": 0.3125,
+                    "offset": 1.1875,
                     "count": 2,
                     "from": 1.75,
                     "to": 3.75,
-                    "gauge": "#8",
-                    "length": 1.5
+                    "gauge": "#10",
+                    "length": 2.5
                 },
                 {
                     "type": "screws",
                     "face": "back",
                     "axis": "w",
-                    "offset": 16.1875,
+                    "offset": 40.0625,
                     "count": 2,
                     "from": 1.75,
                     "to": 3.75,
-                    "gauge": "#8",
-                    "length": 1.5
-                },
-                {
-                    "type": "screws",
-                    "face": "back",
-                    "axis": "w",
-                    "offset": 52.8125,
-                    "count": 2,
-                    "from": 1.75,
-                    "to": 3.75,
-                    "gauge": "#8",
-                    "length": 1.5
-                },
-                {
-                    "type": "screws",
-                    "face": "back",
-                    "axis": "w",
-                    "offset": 68.6875,
-                    "count": 2,
-                    "from": 1.75,
-                    "to": 3.75,
-                    "gauge": "#8",
-                    "length": 1.5
+                    "gauge": "#10",
+                    "length": 2.5
                 }
             ]
         },
@@ -2218,15 +2194,15 @@
             "name": "Seat Board 2",
             "materialId": "mat_deck",
             "size": {
-                "l": 69.0,
+                "l": 41.25,
                 "w": 5.5
             },
             "grainAxis": "l",
             "transform": {
                 "pos": [
                     0.0,
-                    18.5,
-                    2.75
+                    18.75,
+                    2.875
                 ],
                 "rot": [
                     90,
@@ -2239,45 +2215,23 @@
                     "type": "screws",
                     "face": "back",
                     "axis": "w",
-                    "offset": 0.3125,
+                    "offset": 1.1875,
                     "count": 2,
                     "from": 1.75,
                     "to": 3.75,
-                    "gauge": "#8",
-                    "length": 1.5
+                    "gauge": "#10",
+                    "length": 2.5
                 },
                 {
                     "type": "screws",
                     "face": "back",
                     "axis": "w",
-                    "offset": 16.1875,
+                    "offset": 40.0625,
                     "count": 2,
                     "from": 1.75,
                     "to": 3.75,
-                    "gauge": "#8",
-                    "length": 1.5
-                },
-                {
-                    "type": "screws",
-                    "face": "back",
-                    "axis": "w",
-                    "offset": 52.8125,
-                    "count": 2,
-                    "from": 1.75,
-                    "to": 3.75,
-                    "gauge": "#8",
-                    "length": 1.5
-                },
-                {
-                    "type": "screws",
-                    "face": "back",
-                    "axis": "w",
-                    "offset": 68.6875,
-                    "count": 2,
-                    "from": 1.75,
-                    "to": 3.75,
-                    "gauge": "#8",
-                    "length": 1.5
+                    "gauge": "#10",
+                    "length": 2.5
                 }
             ]
         }
@@ -2372,56 +2326,56 @@
             "type": "screw",
             "hostPartId": "p_a_left_1",
             "insertPartId": "p_a_low_left",
-            "opRef": 1
+            "opRef": 0
         },
         {
             "id": "j13",
             "type": "screw",
             "hostPartId": "p_a_left_1",
             "insertPartId": "p_a_top_left",
-            "opRef": 2
+            "opRef": 1
         },
         {
             "id": "j14",
             "type": "screw",
             "hostPartId": "p_a_left_2",
             "insertPartId": "p_a_low_left",
-            "opRef": 1
+            "opRef": 0
         },
         {
             "id": "j15",
             "type": "screw",
             "hostPartId": "p_a_left_2",
             "insertPartId": "p_a_top_left",
-            "opRef": 2
+            "opRef": 1
         },
         {
             "id": "j16",
             "type": "screw",
             "hostPartId": "p_a_right_1",
             "insertPartId": "p_a_low_right",
-            "opRef": 1
+            "opRef": 0
         },
         {
             "id": "j17",
             "type": "screw",
             "hostPartId": "p_a_right_1",
             "insertPartId": "p_a_top_right",
-            "opRef": 2
+            "opRef": 1
         },
         {
             "id": "j18",
             "type": "screw",
             "hostPartId": "p_a_right_2",
             "insertPartId": "p_a_low_right",
-            "opRef": 1
+            "opRef": 0
         },
         {
             "id": "j19",
             "type": "screw",
             "hostPartId": "p_a_right_2",
             "insertPartId": "p_a_top_right",
-            "opRef": 2
+            "opRef": 1
         },
         {
             "id": "j20",
@@ -2652,56 +2606,56 @@
             "type": "screw",
             "hostPartId": "p_b_left_1",
             "insertPartId": "p_b_low_left",
-            "opRef": 1
+            "opRef": 0
         },
         {
             "id": "j53",
             "type": "screw",
             "hostPartId": "p_b_left_1",
             "insertPartId": "p_b_top_left",
-            "opRef": 2
+            "opRef": 1
         },
         {
             "id": "j54",
             "type": "screw",
             "hostPartId": "p_b_left_2",
             "insertPartId": "p_b_low_left",
-            "opRef": 1
+            "opRef": 0
         },
         {
             "id": "j55",
             "type": "screw",
             "hostPartId": "p_b_left_2",
             "insertPartId": "p_b_top_left",
-            "opRef": 2
+            "opRef": 1
         },
         {
             "id": "j56",
             "type": "screw",
             "hostPartId": "p_b_right_1",
             "insertPartId": "p_b_low_right",
-            "opRef": 1
+            "opRef": 0
         },
         {
             "id": "j57",
             "type": "screw",
             "hostPartId": "p_b_right_1",
             "insertPartId": "p_b_top_right",
-            "opRef": 2
+            "opRef": 1
         },
         {
             "id": "j58",
             "type": "screw",
             "hostPartId": "p_b_right_2",
             "insertPartId": "p_b_low_right",
-            "opRef": 1
+            "opRef": 0
         },
         {
             "id": "j59",
             "type": "screw",
             "hostPartId": "p_b_right_2",
             "insertPartId": "p_b_top_right",
-            "opRef": 2
+            "opRef": 1
         },
         {
             "id": "j60",
@@ -2847,62 +2801,34 @@
             "id": "j80",
             "type": "screw",
             "hostPartId": "p_seat_1",
-            "insertPartId": "p_a_left_1",
+            "insertPartId": "p_a_cleat_right",
             "opRef": 0
         },
         {
             "id": "j81",
             "type": "screw",
             "hostPartId": "p_seat_1",
-            "insertPartId": "p_a_right_1",
+            "insertPartId": "p_b_cleat_left",
             "opRef": 1
         },
         {
             "id": "j82",
             "type": "screw",
-            "hostPartId": "p_seat_1",
-            "insertPartId": "p_b_left_1",
-            "opRef": 2
+            "hostPartId": "p_seat_2",
+            "insertPartId": "p_a_cleat_right",
+            "opRef": 0
         },
         {
             "id": "j83",
             "type": "screw",
-            "hostPartId": "p_seat_1",
-            "insertPartId": "p_b_right_1",
-            "opRef": 3
-        },
-        {
-            "id": "j84",
-            "type": "screw",
             "hostPartId": "p_seat_2",
-            "insertPartId": "p_a_left_2",
-            "opRef": 0
-        },
-        {
-            "id": "j85",
-            "type": "screw",
-            "hostPartId": "p_seat_2",
-            "insertPartId": "p_a_right_2",
+            "insertPartId": "p_b_cleat_left",
             "opRef": 1
-        },
-        {
-            "id": "j86",
-            "type": "screw",
-            "hostPartId": "p_seat_2",
-            "insertPartId": "p_b_left_2",
-            "opRef": 2
-        },
-        {
-            "id": "j87",
-            "type": "screw",
-            "hostPartId": "p_seat_2",
-            "insertPartId": "p_b_right_2",
-            "opRef": 3
         }
     ],
     "meta": {
         "difficulty": "intermediate",
-        "notes": "Two picket planters 3' apart with a seat of two cedar 5/4x6 deck boards screwed down onto their side pickets. The seat is 18 1/2\" high; the planters are built like the Cedar Picket Planter.",
+        "notes": "Two picket planters 3' apart with a lift-off seat of two cedar 2x6s, 1/4\" apart, bridging the gap between them. Each seat end rests on the inner planter side, with a 2x2 cleat screwed under it that drops just inside that side, so the seat can't slide and lifts off for moving or winter storage. The planter tops stay open for soil and plants. The seat is 19 1/2\" high.",
         "tags": [
             "outdoor",
             "garden",

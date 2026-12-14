@@ -13,6 +13,10 @@ All notable changes to Woodshop are listed here. The format follows
   plies along plywood edges, a slightly different tone for each board, and a soft round on every
   edge that catches the light. The wood is lit by a warm workshop with filmic tone mapping. Only
   the look changes: sizes, the cut list and the drawings stay exact.
+- The Cedar Bench Planter has room for plants: its seat used to cover both planter tops, and now
+  it bridges the gap between them and lifts off, held in place by a 2x2 cleat under each end that
+  drops inside the planter. The seat is a 2x6 (it sagged about 1/4" under two adults on 5/4
+  decking), with a 1/4" gap between the boards and 2 1/2" pocket screws in the 2x2 frame.
 
 ## [0.1.5] — 2026-12-13
 
