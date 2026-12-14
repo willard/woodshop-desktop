@@ -13,7 +13,13 @@ import * as THREE from 'three';
 import type { Spec, Part, Op, Vec3 } from '../spec/types';
 import { worldAABB, localAxesWorld, TOUCH_TOL } from '../spec/geometry';
 import { fastenerSegments, partMatrix, type FastenerOp } from './fastenerPlacement';
-import { woodScrewLength, pocketScrewLength, pocketScrewThread, screwGauge } from '../spec/fasteners';
+import {
+    woodScrewLength,
+    pocketFits,
+    pocketScrewLength,
+    pocketScrewThread,
+    screwGauge,
+} from '../spec/fasteners';
 import { faceContact, edgeContact, isContactError } from './contact';
 import { DEFAULT_SCREW_CONFIG, type ScrewConfig } from './config';
 
@@ -188,6 +194,26 @@ export function planPocketScrews(
     mateId: string,
     config: ScrewConfig = DEFAULT_SCREW_CONFIG,
 ): ScrewResult<PocketScrewPlan> {
+    const plan = planPocketsIn(spec, preferredId, mateId, config);
+    // The part you picked may be too narrow to drill (a leg meeting an apron's end): a woodworker
+    // drills the apron instead, so try the joint the other way round before giving up.
+    if ('narrow' in plan) {
+        const reversed = planPocketsIn(spec, mateId, preferredId, config);
+        if ('narrow' in reversed) {
+            return { error: plan.error };
+        }
+        return reversed;
+    }
+    return plan;
+}
+
+/** One direction of `planPocketScrews`; `narrow` marks a host with no room behind its edge. */
+function planPocketsIn(
+    spec: Spec,
+    preferredId: string,
+    mateId: string,
+    config: ScrewConfig,
+): ScrewResult<PocketScrewPlan> | { error: string; narrow: true } {
     const materials = new Map(spec.materials.map((m) => [m.id, m]));
     const contact = edgeContact(spec, preferredId, mateId, overlapAllowance(spec, preferredId, mateId));
     if (isContactError(contact)) {
@@ -206,6 +232,15 @@ export function planPocketScrews(
     if (mateThickness + 1e-6 < hostThickness) {
         return {
             error: `"${mate.name}" is thinner than "${host.name}" — pocket screws would break out of it. Screw through the thinner part instead.`,
+        };
+    }
+
+    // A pocket opens about twice the stock's thickness back from the edge, so a board narrower
+    // than that behind the edge has nowhere to drill it.
+    if (!pocketFits(host, hostThickness, edge)) {
+        return {
+            narrow: true,
+            error: `"${host.name}" is too narrow for pocket holes at this joint. Screw through it instead.`,
         };
     }
 

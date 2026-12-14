@@ -24,6 +24,26 @@ pub const HARDWOOD_SPECIES: [Species; 4] = [Species::Oak, Species::Maple, Specie
 /// Pocket screws are driven at this angle off the face — the jig's angle.
 pub const POCKET_ANGLE: f64 = 15.0 * std::f64::consts::PI / 180.0;
 
+/// Pocket bore radius: the standard jig's 3/8" stepped bit.
+pub const POCKET_BORE_RADIUS: f64 = 0.1875;
+
+/// How far a pocket overshoots the board behind it before it counts as off the board. A pocket
+/// whose far tip just grazes the far edge of a 2x4 drilled on edge is drilled every day.
+const POCKET_REACH_TOLERANCE: f64 = 0.0625;
+
+/// How far back from the drilled edge a pocket's mouth reaches across the face: the bore breaks
+/// through the face `t/2 ÷ tan 15°` back from the edge (the screw leaves at mid-thickness), and its
+/// oval runs on another `r ÷ sin 15°` beyond that. About 3 1/2" in 1 1/2" stock, 2 1/8" in 3/4".
+pub fn pocket_mouth_reach(thickness: f64) -> f64 {
+    thickness / 2.0 / POCKET_ANGLE.tan() + POCKET_BORE_RADIUS / POCKET_ANGLE.sin()
+}
+
+/// Whether the board has room behind the drilled edge for the pocket: `span` is the part's size
+/// across that edge (its width for an l edge, its length for a w edge).
+pub fn pocket_fits(span: f64, thickness: f64) -> bool {
+    pocket_mouth_reach(thickness) <= span + POCKET_REACH_TOLERANCE
+}
+
 fn largest_stock_at_most(limit: f64) -> f64 {
     STOCK_SCREW_LENGTHS
         .iter()

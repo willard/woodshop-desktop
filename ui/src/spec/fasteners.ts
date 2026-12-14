@@ -4,7 +4,7 @@
  * the hardware list and the linter agree on every screw.
  */
 import { wasm } from '@/domain';
-import type { Material, Species, Part, Op, Vec3 } from './types';
+import type { Edge, Material, Species, Part, Op, Vec3 } from './types';
 import { localAxesWorld } from './geometry';
 
 /** Lengths shops actually stock, ascending (inches) — for pickers. */
@@ -37,6 +37,16 @@ export function pocketScrewThread(mate: Material | undefined): ScrewThread {
 /** #6 in thin stock, #8 everywhere else — #10 is only ever an explicit override. */
 export function screwGauge(mateThickness: number): ScrewGauge {
     return wasm.screwGauge(mateThickness) as ScrewGauge;
+}
+
+/**
+ * Whether a part has room behind the edge for a pocket drilled into it: a pocket's mouth opens
+ * about 1.9× the stock's thickness back from the edge, so a 1-1/2" leg has no room for one across
+ * its width. `span` is the part's size across that edge.
+ */
+export function pocketFits(part: Part, thickness: number, edge: Edge): boolean {
+    const span = edge === 'l0' || edge === 'l1' ? part.size.w : part.size.l;
+    return wasm.pocketFits(span, thickness);
 }
 
 /** Pocket screws are driven at this angle off the face — the jig's angle. */

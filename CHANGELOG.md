@@ -18,6 +18,14 @@ All notable changes to Woodshop are listed here. The format follows
   drops inside the planter. The seat is a 2x6 (it sagged about 1/4" under two adults on 5/4
   decking), with a 1/4" gap between the boards and 2 1/2" pocket screws in the 2x2 frame.
 
+### Fixed
+
+- Pocket holes no longer float in the air beside a board too narrow to drill them, such as a
+  1 1/2" leg. The design check now warns about such pockets ("Drill the pockets in the part it
+  meets instead"), and adding pocket screws from a narrow part drills the part it meets. The
+  Writing Desk now pocket-screws its front and back aprons into the legs, and the Record Stand
+  (dado build) screws its tray rails up through the tray base.
+
 ## [0.1.5] — 2026-12-13
 
 ### Added

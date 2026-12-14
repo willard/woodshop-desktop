@@ -314,5 +314,9 @@
     ],
     "template:picket-planter": [],
     "template:bench-planter": [],
-    "template:birdhouse": []
+    "template:birdhouse": [],
+    "case:pocket-off-board": [
+        "warn|op.fastener-no-mate|p_a|0|",
+        "warn|op.pocket-off-board|p_a|0|"
+    ]
 }

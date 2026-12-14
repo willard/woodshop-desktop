@@ -308,3 +308,62 @@ describe('planPocketScrews chooses the face (spec 1.9)', () => {
         expect(plan.op.face).toBe('front'); // local +Z points down into the carcase
     });
 });
+
+describe('planPocketScrews on a board too narrow to drill', () => {
+    /** The writing desk's corner: a 1-1/2" leg and the end of a 2x4 apron butted against it. */
+    function legAndApron(): Spec {
+        return parseSpec({
+            specVersion: '1.23',
+            units: 'in',
+            name: 'Leg and apron',
+            materials: [
+                {
+                    id: 'mat_leg',
+                    type: 'lumber',
+                    name: '2x2',
+                    thickness: 1.5,
+                    stockWidth: 1.5,
+                    stockLengths: [96],
+                },
+                {
+                    id: 'mat_apron',
+                    type: 'lumber',
+                    name: '2x4',
+                    thickness: 1.5,
+                    stockWidth: 3.5,
+                    stockLengths: [96],
+                },
+            ],
+            parts: [
+                {
+                    id: 'p_leg',
+                    name: 'Leg',
+                    materialId: 'mat_leg',
+                    size: { l: 28.5, w: 1.5 },
+                    transform: { pos: [-21.5, 14.25, 9.5], rot: [0, 0, 90] },
+                },
+                {
+                    id: 'p_apron',
+                    name: 'Apron',
+                    materialId: 'mat_apron',
+                    size: { l: 41.5, w: 3.5 },
+                    transform: { pos: [0, 26.75, 9.5], rot: [0, 0, 0] },
+                },
+            ],
+        }) as Spec;
+    }
+
+    it('drills the apron when the leg is picked, because a pocket would open off the leg', () => {
+        const plan = planPocketScrews(legAndApron(), 'p_leg', 'p_apron');
+        if ('error' in plan) throw new Error(plan.error);
+        expect(plan.partId).toBe('p_apron');
+        expect(plan.matePartId).toBe('p_leg');
+        expect(plan.op.edge).toBe('w0');
+    });
+
+    it('drills the apron when the apron is picked', () => {
+        const plan = planPocketScrews(legAndApron(), 'p_apron', 'p_leg');
+        if ('error' in plan) throw new Error(plan.error);
+        expect(plan.partId).toBe('p_apron');
+    });
+});

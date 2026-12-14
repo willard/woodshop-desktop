@@ -7855,5 +7855,61 @@
             }
         ],
         "joints": []
+    },
+    "pocket-off-board": {
+        "specVersion": "1.17",
+        "units": "in",
+        "name": "pocket-off-board",
+        "materials": [
+            {
+                "id": "mat_a",
+                "type": "lumber",
+                "name": "2x2",
+                "thickness": 1.5,
+                "stockWidth": 1.5,
+                "stockLengths": [
+                    96
+                ],
+                "grain": true
+            }
+        ],
+        "parts": [
+            {
+                "id": "p_a",
+                "name": "Leg",
+                "materialId": "mat_a",
+                "size": {
+                    "l": 28.5,
+                    "w": 1.5
+                },
+                "grainAxis": "l",
+                "transform": {
+                    "pos": [
+                        0,
+                        0,
+                        0
+                    ],
+                    "rot": [
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                "ops": [
+                    {
+                        "type": "pocketHoles",
+                        "face": "back",
+                        "edge": "l0",
+                        "count": 2,
+                        "from": 25.875,
+                        "to": 27.625,
+                        "thread": "coarse",
+                        "length": 2.5
+                    }
+                ],
+                "qty": 1
+            }
+        ],
+        "joints": []
     }
 }

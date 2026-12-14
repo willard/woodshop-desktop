@@ -144,6 +144,34 @@ describe('fastener meshes (spec 1.8)', () => {
         expect(mouth.position.x).toBeLessThan(screwsOf(mesh)[0].position.x);
     });
 
+    it('draws no mouth where the board is too narrow for the pocket, not one floating beside it', () => {
+        // A 1-1/2" wide rail drilled across its width: the mouth of a pocket in 3/4" stock opens
+        // about 2 1/8" back from the edge, past the far side of the rail.
+        const narrow = buildPartMesh(
+            {
+                ...basePart,
+                size: { l: 24, w: 1.5 },
+                ops: [{ type: 'pocketHoles', edge: 'l0', count: 2, length: 1.25 }],
+            },
+            material,
+            () => new THREE.MeshBasicMaterial({ color: 0 }),
+        );
+        expect(screwsOf(narrow)).toHaveLength(2);
+        expect(mouthsOf(narrow)).toHaveLength(0);
+
+        // The same pockets at the end of the rail have 24" behind them.
+        const atEnd = buildPartMesh(
+            {
+                ...basePart,
+                size: { l: 24, w: 1.5 },
+                ops: [{ type: 'pocketHoles', edge: 'w1', count: 1, length: 1.25 }],
+            },
+            material,
+            () => new THREE.MeshBasicMaterial({ color: 0 }),
+        );
+        expect(mouthsOf(atEnd)).toHaveLength(1);
+    });
+
     it('drills the pockets from the face the op names, and tilts the screw away from it', () => {
         const back = build([{ type: 'pocketHoles', edge: 'w1', count: 1, length: 1.25 }]);
         const front = build([{ type: 'pocketHoles', face: 'front', edge: 'w1', count: 1, length: 1.25 }]);

@@ -377,6 +377,28 @@
           "to": 21.875,
           "gauge": "#8",
           "length": 1.25
+        },
+        {
+          "type": "screws",
+          "face": "front",
+          "axis": "l",
+          "offset": 17.875,
+          "count": 4,
+          "from": 1.375,
+          "to": 21.875,
+          "gauge": "#8",
+          "length": 1.25
+        },
+        {
+          "type": "screws",
+          "face": "front",
+          "axis": "l",
+          "offset": 0.375,
+          "count": 4,
+          "from": 1.375,
+          "to": 21.875,
+          "gauge": "#8",
+          "length": 1.25
         }
       ]
     },
@@ -422,16 +444,6 @@
           "to": 1.3125,
           "thread": "coarse",
           "length": 1.25
-        },
-        {
-          "type": "pocketHoles",
-          "face": "back",
-          "edge": "l0",
-          "count": 4,
-          "from": 1,
-          "to": 21.5,
-          "thread": "coarse",
-          "length": 1.25
         }
       ]
     },
@@ -475,16 +487,6 @@
           "count": 2,
           "from": 0.4375,
           "to": 1.3125,
-          "thread": "coarse",
-          "length": 1.25
-        },
-        {
-          "type": "pocketHoles",
-          "face": "front",
-          "edge": "l0",
-          "count": 4,
-          "from": 1,
-          "to": 21.5,
           "thread": "coarse",
           "length": 1.25
         }
@@ -1485,17 +1487,17 @@
     },
     {
       "id": "j39",
-      "type": "pocketScrew",
-      "hostPartId": "p_tray_rail_f",
-      "insertPartId": "p_tray_base",
-      "opRef": 2
+      "type": "screw",
+      "hostPartId": "p_tray_base",
+      "insertPartId": "p_tray_rail_f",
+      "opRef": 4
     },
     {
       "id": "j40",
-      "type": "pocketScrew",
-      "hostPartId": "p_tray_rail_b",
-      "insertPartId": "p_tray_base",
-      "opRef": 2
+      "type": "screw",
+      "hostPartId": "p_tray_base",
+      "insertPartId": "p_tray_rail_b",
+      "opRef": 5
     },
     {
       "id": "j41",

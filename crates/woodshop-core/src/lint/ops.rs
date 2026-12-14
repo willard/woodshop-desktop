@@ -33,6 +33,8 @@ pub(super) fn ops_fit_part(part: &Part, material: &Material, issues: &mut Vec<Li
     let name = &part.name;
     let thickness = material.thickness;
     let ops = part.ops();
+    // Warnings collected apart from `fail`, which holds `issues` for the whole loop.
+    let mut pocket_warnings = Vec::new();
 
     for (op_index, op) in ops.iter().enumerate() {
         let mut fail = |message: String| {
@@ -269,7 +271,22 @@ pub(super) fn ops_fit_part(part: &Part, material: &Material, issues: &mut Vec<Li
             }
             Op::PocketHoles(p) => {
                 // Optional from/to bound the pockets to the stretch that meets the mate.
-                let (chord, _) = chord_and_span(part, p.edge);
+                let (chord, span) = chord_and_span(part, p.edge);
+                if !crate::fasteners::pocket_fits(span, thickness) {
+                    let across = if p.edge.is_l_edge() { "wide" } else { "long" };
+                    pocket_warnings.push(LintIssue::op(
+                        Severity::Warn,
+                        "op.pocket-off-board",
+                        format!(
+                            "The pocket holes in \"{name}\" would start off the board: in {} stock a pocket opens {} back from the edge, and \"{name}\" is only {} {across}. Drill the pockets in the part it meets instead.",
+                            len(thickness),
+                            len(crate::fasteners::pocket_mouth_reach(thickness)),
+                            len(span)
+                        ),
+                        &part.id,
+                        op_index,
+                    ));
+                }
                 let (from, to) = (p.from.unwrap_or(0.0), p.to.unwrap_or(chord));
                 if let Some(t) = p.to
                     && t > chord + EPS
@@ -545,6 +562,7 @@ pub(super) fn ops_fit_part(part: &Part, material: &Material, issues: &mut Vec<Li
             ));
         }
     }
+    issues.extend(pocket_warnings);
 }
 
 /// Legal geometry that is probably a mistake: overlapping channels, notches, scallops, eases.

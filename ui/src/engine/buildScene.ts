@@ -32,7 +32,7 @@ import {
     slideRailGeometry,
     hardwareMaterials,
 } from './geometry/movableHardware';
-import { POCKET_ANGLE } from '../spec/fasteners';
+import { POCKET_ANGLE, pocketFits } from '../spec/fasteners';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -134,6 +134,7 @@ function addFasteners(mesh: THREE.Mesh, part: Part, thickness: number): void {
 
     for (const op of fasteners) {
         const segments = fastenerSegments(part, thickness, op);
+        const mouthFits = op.type !== 'pocketHoles' || pocketFits(part, thickness, op.edge);
         const geometry =
             op.type === 'pocketHoles'
                 ? pocketScrewGeometry(segments[0]?.length ?? 0)
@@ -150,6 +151,11 @@ function addFasteners(mesh: THREE.Mesh, part: Part, thickness: number): void {
 
             boreMaterial = boreMaterial ?? createBoreMaterial();
             if (op.type === 'pocketHoles') {
+                // A board too narrow for the pocket (a pocket across a leg) would put the mouth
+                // in mid-air beside it. The linter says why (op.pocket-off-board); draw no hole.
+                if (!mouthFits) {
+                    continue;
+                }
                 const mouth = pocketMouth(segment, op, thickness, boreMaterial);
                 if (mouth !== null) {
                     mesh.add(mouth);

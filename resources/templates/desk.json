@@ -178,18 +178,7 @@
                 ]
             },
             "qty": 1,
-            "ops": [
-                {
-                    "type": "pocketHoles",
-                    "face": "back",
-                    "edge": "l0",
-                    "count": 2,
-                    "from": 25.875,
-                    "to": 27.625,
-                    "thread": "coarse",
-                    "length": 2.5
-                }
-            ]
+            "ops": []
         },
         {
             "id": "p_leg_fr",
@@ -213,18 +202,7 @@
                 ]
             },
             "qty": 1,
-            "ops": [
-                {
-                    "type": "pocketHoles",
-                    "face": "back",
-                    "edge": "l1",
-                    "count": 2,
-                    "from": 25.875,
-                    "to": 27.625,
-                    "thread": "coarse",
-                    "length": 2.5
-                }
-            ]
+            "ops": []
         },
         {
             "id": "p_leg_bl",
@@ -248,18 +226,7 @@
                 ]
             },
             "qty": 1,
-            "ops": [
-                {
-                    "type": "pocketHoles",
-                    "face": "front",
-                    "edge": "l0",
-                    "count": 2,
-                    "from": 25.875,
-                    "to": 27.625,
-                    "thread": "coarse",
-                    "length": 2.5
-                }
-            ]
+            "ops": []
         },
         {
             "id": "p_leg_br",
@@ -283,18 +250,7 @@
                 ]
             },
             "qty": 1,
-            "ops": [
-                {
-                    "type": "pocketHoles",
-                    "face": "front",
-                    "edge": "l1",
-                    "count": 2,
-                    "from": 25.875,
-                    "to": 27.625,
-                    "thread": "coarse",
-                    "length": 2.5
-                }
-            ]
+            "ops": []
         },
         {
             "id": "p_apron_front",
@@ -317,7 +273,29 @@
                     0
                 ]
             },
-            "qty": 1
+            "qty": 1,
+            "ops": [
+                {
+                    "type": "pocketHoles",
+                    "face": "back",
+                    "edge": "w0",
+                    "count": 2,
+                    "from": 1.375,
+                    "to": 2.125,
+                    "thread": "coarse",
+                    "length": 2.5
+                },
+                {
+                    "type": "pocketHoles",
+                    "face": "back",
+                    "edge": "w1",
+                    "count": 2,
+                    "from": 1.375,
+                    "to": 2.125,
+                    "thread": "coarse",
+                    "length": 2.5
+                }
+            ]
         },
         {
             "id": "p_apron_back",
@@ -340,7 +318,29 @@
                     0
                 ]
             },
-            "qty": 1
+            "qty": 1,
+            "ops": [
+                {
+                    "type": "pocketHoles",
+                    "face": "front",
+                    "edge": "w0",
+                    "count": 2,
+                    "from": 1.375,
+                    "to": 2.125,
+                    "thread": "coarse",
+                    "length": 2.5
+                },
+                {
+                    "type": "pocketHoles",
+                    "face": "front",
+                    "edge": "w1",
+                    "count": 2,
+                    "from": 1.375,
+                    "to": 2.125,
+                    "thread": "coarse",
+                    "length": 2.5
+                }
+            ]
         },
         {
             "id": "p_apron_left",
@@ -537,8 +537,8 @@
         {
             "id": "j8",
             "type": "pocketScrew",
-            "hostPartId": "p_leg_fl",
-            "insertPartId": "p_apron_front",
+            "hostPartId": "p_apron_front",
+            "insertPartId": "p_leg_fl",
             "opRef": 0
         },
         {
@@ -551,9 +551,9 @@
         {
             "id": "j10",
             "type": "pocketScrew",
-            "hostPartId": "p_leg_fr",
-            "insertPartId": "p_apron_front",
-            "opRef": 0
+            "hostPartId": "p_apron_front",
+            "insertPartId": "p_leg_fr",
+            "opRef": 1
         },
         {
             "id": "j11",
@@ -565,8 +565,8 @@
         {
             "id": "j12",
             "type": "pocketScrew",
-            "hostPartId": "p_leg_bl",
-            "insertPartId": "p_apron_back",
+            "hostPartId": "p_apron_back",
+            "insertPartId": "p_leg_bl",
             "opRef": 0
         },
         {
@@ -579,9 +579,9 @@
         {
             "id": "j14",
             "type": "pocketScrew",
-            "hostPartId": "p_leg_br",
-            "insertPartId": "p_apron_back",
-            "opRef": 0
+            "hostPartId": "p_apron_back",
+            "insertPartId": "p_leg_br",
+            "opRef": 1
         },
         {
             "id": "j15",

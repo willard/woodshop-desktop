@@ -234,6 +234,12 @@ pub fn fastener_segments(part: JsValue, thickness: f64, op: JsValue) -> JsResult
 // ---------------------------------------------------------------------------------------------
 // Fastener tables
 
+/// Whether a board `span` across the drilled edge has room for a pocket in `thickness` stock.
+#[wasm_bindgen(js_name = pocketFits)]
+pub fn pocket_fits(span: f64, thickness: f64) -> bool {
+    fasteners::pocket_fits(span, thickness)
+}
+
 #[wasm_bindgen(js_name = woodScrewLength)]
 pub fn wood_screw_length(host: f64, mate: f64) -> f64 {
     fasteners::wood_screw_length(host, mate)
