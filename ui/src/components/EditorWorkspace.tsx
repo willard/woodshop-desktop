@@ -1105,7 +1105,12 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                 };
             } else {
                 if (preview.edge === null) return; // pocket: nothing to place without an edge
-                op = { type: 'pocketHoles', edge: preview.edge, count: request.count };
+                op = {
+                    type: 'pocketHoles',
+                    face: request.face ?? 'back',
+                    edge: preview.edge,
+                    count: request.count,
+                };
             }
             executeAddOp(preview.partId, op);
         };

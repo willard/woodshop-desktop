@@ -74,6 +74,18 @@ export function localAxesWorld(part: Part): [Vec3, Vec3, Vec3] {
 }
 
 /**
+ * Which way a part's front or back face points in the world, in words: "up", "down", "forward",
+ * "back", "left" or "right" (the nearest). A part's own faces are named by its local axes, so on a
+ * shelf lying flat "front" is its top or underside; this says which.
+ */
+export function faceDirection(part: Part, face: 'front' | 'back'): string {
+    const normal = localAxesWorld(part)[2].map((c) => (face === 'front' ? c : -c));
+    const axis = [0, 1, 2].reduce((best, i) => (Math.abs(normal[i]) > Math.abs(normal[best]) ? i : best), 0);
+    const positive = normal[axis] > 0;
+    return [positive ? 'right' : 'left', positive ? 'up' : 'down', positive ? 'forward' : 'back'][axis];
+}
+
+/**
  * Per-axis intersection interval of two boxes. `max - min` is the overlap depth on that
  * axis (negative = separated on it); the boxes share volume only when all three are positive.
  */

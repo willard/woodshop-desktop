@@ -867,6 +867,35 @@ test('a rabbet is added from the cut menu and changed in place', async ({ page }
     await expect(rows.last()).toContainText('Rabbet 1/4" wide × 1/4" deep');
 });
 
+test('pocket holes can be drilled from either face, and changing them keeps the face', async ({ page }) => {
+    await page.goto('/#/projects/1');
+    await page.getByTestId('outline').getByRole('button', { name: 'Top', exact: true }).click();
+    const rows = page.getByTestId('section-cuts').getByTestId('ops-row');
+    const before = await rows.count();
+
+    await page.getByTestId('ops-add-menu').click();
+    await page.getByTestId('ops-add-pocket').click();
+    await expect(page.getByTestId('pocket-face')).toHaveValue('back');
+    await page.getByTestId('pocket-face').selectOption('front');
+    await page.getByTestId('pocket-count').fill('3');
+    await page.getByTestId('pocket-submit').click();
+    await expect(rows).toHaveCount(before + 1);
+    // Shelf-pin runs share a row, so find the new cut's own change button rather than its index.
+    const edit = rows.last().getByRole('button', { name: /^Change this cut/ });
+
+    await edit.click();
+    await expect(page.getByTestId('pocket-face')).toHaveValue('front');
+    await page.getByTestId('pocket-count').fill('4');
+    await page.getByTestId('pocket-submit').click();
+    await expect(rows.last()).toContainText('4 pocket screws');
+    await edit.click();
+    await expect(page.getByTestId('pocket-face')).toHaveValue('front');
+    await page.getByTestId('pocket-face').selectOption('back');
+    await page.getByTestId('pocket-submit').click();
+    await edit.click();
+    await expect(page.getByTestId('pocket-face')).toHaveValue('back');
+});
+
 test('the assembly video renders as an MP4 to post', async ({ page }) => {
     // CI draws WebGL and encodes H.264 in software: a 15 s film takes about 25 s there.
     test.setTimeout(150_000);

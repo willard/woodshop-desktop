@@ -8,6 +8,8 @@ All notable changes to Woodshop are listed here. The format follows
 
 ### Changed
 
+- Changing pocket screws in the Inspector no longer drops what the form doesn't show: the screw
+  thread and length, and the run along the edge, are kept.
 - Wood that looks like wood: the 3D view, the 3D plan, the template pictures and the build video
   draw the face grain from a photo of real wood, the growth rings on sawn ends of boards and the
   plies along plywood edges, a slightly different tone for each board, and a soft round on every
@@ -52,6 +54,9 @@ All notable changes to Woodshop are listed here. The format follows
 
 ### Added
 
+- Choose which face pocket holes are drilled from: the pocket-screw form has a "Drill from"
+  choice, Back face or Front face, each saying which way it faces (up, down, forward...), so the
+  holes can go on the side nobody sees.
 - A "Showcase the finished piece" video preset: the piece, with its props, under its name and
   size; a slow turn all the way round, full frame with no captions; then, facing the front, its
   doors and drawers swing open, hold and shut (a piece with nothing to open pulls half apart and

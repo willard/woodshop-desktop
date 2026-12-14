@@ -119,7 +119,7 @@ export type PlacementRequest =
           purpose: 'dowel' | 'shelfPin' | 'hardware' | 'other';
       }
     | { kind: 'dado'; axis: 'l' | 'w'; width: number; depth: number }
-    | { kind: 'pocket'; count: number }
+    | { kind: 'pocket'; count: number; face?: 'front' | 'back' }
     /** A piece of catalog hardware (spec 1.15), turned `rot` degrees about the face normal. */
     | { kind: 'hardware'; item: string; rot: 0 | 90 | 180 | 270 };
 

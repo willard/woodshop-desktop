@@ -24,6 +24,7 @@ import {
     type ShelfPinRun,
 } from '@/engine';
 import { opSummary } from '@/spec/opLabel';
+import { faceDirection } from '@/spec/geometry';
 import { movableKindLabel } from '@/spec/movables';
 import { Section } from './InspectorSection';
 import { PartLook } from './MaterialLook';
@@ -436,7 +437,11 @@ export function PartInspector(p: PartInspectorProps) {
     const [curve, setCurve] = useState({ edge: 'l1', kind: 'arc', size: '', end: 'both', from: '' });
     const [notch, setNotch] = useState({ edge: 'l1', from: '0', to: '', depth: '' });
     const [clearance, setClearance] = useState(lenValue(0.0625));
-    const [pocket, setPocket] = useState({ edge: 'w1', count: '2' });
+    const [pocket, setPocket] = useState<{ edge: string; count: string; face: 'front' | 'back' }>({
+        edge: 'w1',
+        count: '2',
+        face: 'back',
+    });
     const [miter, setMiter] = useState({ edge: 'w1', angle: '15' });
     const [rabbet, setRabbet] = useState({ edge: 'l1', width: lenValue(0.25), depth: '' });
     const [ease, setEase] = useState({
@@ -593,7 +598,7 @@ export function PartInspector(p: PartInspectorProps) {
                 setNotch({ edge: op.edge, from: v(op.from), to: v(op.to), depth: v(op.depth) });
                 break;
             case 'pocketHoles':
-                setPocket({ edge: op.edge, count: String(op.count) });
+                setPocket({ edge: op.edge, count: String(op.count), face: op.face ?? 'back' });
                 break;
             case 'miter':
                 setMiter({ edge: op.edge, angle: String(op.angle) });
@@ -779,6 +784,23 @@ export function PartInspector(p: PartInspectorProps) {
         const depth = dim('Depth', notch.depth);
         if (extent === null || depth === null) return;
         add({ type: 'notch', edge: notch.edge as Edge, from: extent.from!, to: extent.to!, depth });
+    }
+
+    /**
+     * The pocket-hole op the form describes. Changing one keeps what the form doesn't show (the
+     * screw's thread and length, and its run along the edge while the edge stays the same).
+     */
+    function pocketOp(count: number): Op {
+        const edge = pocket.edge as Edge;
+        const old = editing === null ? undefined : part.ops?.[editing];
+        if (old?.type !== 'pocketHoles') return { type: 'pocketHoles', face: pocket.face, edge, count };
+        const { from, to, ...rest } = old;
+        const op: Op = { ...rest, face: pocket.face, edge, count };
+        if (old.edge === edge) {
+            if (from !== undefined) op.from = from;
+            if (to !== undefined) op.to = to;
+        }
+        return op;
     }
 
     function pocketCount(): number | null {
@@ -1497,9 +1519,26 @@ export function PartInspector(p: PartInspectorProps) {
                                     onChange={(e) => setPocket({ ...pocket, count: e.target.value })}
                                 />
                             </Field>
+                            <Field label="Drill from" className="col-span-2">
+                                <Select
+                                    value={pocket.face}
+                                    data-testid="pocket-face"
+                                    onChange={(e) =>
+                                        setPocket({ ...pocket, face: e.target.value as 'front' | 'back' })
+                                    }
+                                >
+                                    <option value="back">
+                                        Back face (faces {faceDirection(part, 'back')})
+                                    </option>
+                                    <option value="front">
+                                        Front face (faces {faceDirection(part, 'front')})
+                                    </option>
+                                </Select>
+                            </Field>
                         </div>
                         <Hint>
-                            Marker only — pocket screws through this edge into the mating part. Butt the edge
+                            Marker only — pocket screws through this edge into the mating part. The holes show
+                            on the face they are drilled from, so pick the one nobody sees. Butt the edge
                             against a part and the joint is recorded automatically.
                         </Hint>
                         <div className="grid grid-cols-2 gap-2">
@@ -1509,8 +1548,7 @@ export function PartInspector(p: PartInspectorProps) {
                                 onClick={() => {
                                     setFormError(null);
                                     const count = pocketCount();
-                                    if (count !== null)
-                                        add({ type: 'pocketHoles', edge: pocket.edge as Edge, count });
+                                    if (count !== null) add(pocketOp(count));
                                 }}
                             >
                                 {editing === null ? 'Add pocket holes' : 'Save changes'}
@@ -1526,7 +1564,7 @@ export function PartInspector(p: PartInspectorProps) {
                                     setFormError(null);
                                     const count = pocketCount();
                                     if (count !== null) {
-                                        p.onPlaceOp({ kind: 'pocket', count });
+                                        p.onPlaceOp({ kind: 'pocket', count, face: pocket.face });
                                         setOpenForm(null);
                                     }
                                 }}
