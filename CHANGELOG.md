@@ -6,6 +6,8 @@ All notable changes to Woodshop are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.5] — 2026-12-13
+
 ### Added
 
 - A web page per template: the website has a Plans page and a page for each template with its
@@ -403,7 +405,8 @@ The first release build, for macOS (universal), Windows and Linux.
 - A local MCP server (`woodshop --mcp`) so AI agents can read and edit designs.
 - Signed in-app updates from GitHub Releases.
 
-[Unreleased]: https://github.com/willard/woodshop-desktop/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/willard/woodshop-desktop/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/willard/woodshop-desktop/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/willard/woodshop-desktop/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/willard/woodshop-desktop/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/willard/woodshop-desktop/compare/v0.1.1...v0.1.2

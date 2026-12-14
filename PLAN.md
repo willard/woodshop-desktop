@@ -875,8 +875,8 @@ the owner to check, as computer use of the app is declined.
   WASM `faceHull`). Done when: a unit test drags a part against a tapered leg.
 - **7.18 Release v0.1.4.** v0.1.3 was tagged on 2026-11-23 (its draft release waits to be
   published). Designs saved now are spec 1.21, which v0.1.3 cannot open, so 0.1.4 ships the
-  gallery, the AR trial and the maker's credit together. Prepared (versions and changelog); done
-  once the tag's release is published.
+  gallery, the AR trial and the maker's credit together. Done: the v0.1.4 release was published
+  on 2026-12-13.
 - **7.19 Folding work surfaces (spec 1.22).** Done (2026-11-24), from the owner's mobile
   miter-saw cart (design 44): folding shelf brackets (10" to 20", the `foldingBracket` shape);
   cutouts (`Cutout` op, through or a recess, with a corner radius; DXF `CUT_INSIDE`; a part
@@ -904,9 +904,12 @@ the owner to check, as computer use of the app is declined.
   near-black, warm white or greige, each unlike the two before. `FilmStage.paint` drops the grain
   map on the parts that are not glass or metal; props keep theirs. Length sets the number of
   colours (`swatchCount`). Tests: timeline unit tests, an e2e render of a swatches video.
-- **7.20 Release v0.1.5.** Not started. Format 1.22 is unreleased: designs saved by a dev build
-  open only in a dev build until 0.1.5 ships. Bump the versions and date the changelog once
-  0.1.4 is published and the owner says go.
+- **7.20 Release v0.1.5.** Prepared (2026-12-13), on the owner's go: versions 0.1.5 in
+  `Cargo.toml`, `package.json`, `src-tauri/tauri.conf.json` and the lock files, and the
+  changelog's Unreleased notes dated under 0.1.5. It ships formats 1.22 and 1.23 (folding
+  surfaces, things to show, resizable templates) and Phase 8 (build mode, ticks, tools, have it,
+  what it takes, Choose a size). Done once the owner pushes the tag `v0.1.5` and publishes the
+  draft release the workflow builds.
 
 ### 7c. Bigger bets (owner decides first)
 
