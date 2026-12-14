@@ -1089,6 +1089,59 @@ spec change and nothing leaks into a shared `.woodshop` file or the gallery. Res
   sizes, cut list, tools and the 3D plan page we already export, with Download Woodshop. Hosting
   (GitHub Pages) and the domain are the owner's call.
 
+### 8c. Wood that looks like wood
+
+From a look on 2026-12-13 at 3dbuildplans.com, whose 3D plans the owner finds easier to read. Their
+models are not AI: each is drawn by three.js code from its sizes, as ours are. They read better
+because of how the wood is lit and textured. Rendering only: no spec change, the cut list,
+drawings and checks stay exact. Applies wherever `woodMaterialProvider` and `EditorEngine` draw:
+the editor, the 3D plan, the template pictures, and the build video (`assemblyFilm.ts`, its own
+renderer, to match).
+
+- **8.8 Wood that looks like wood.** Done (2026-12-13), not yet seen by the owner in the real
+  app window. `engine/environment.ts`: ACES filmic tone mapping at a per-theme `exposure`, and a
+  warm workshop of emissive panels as the environment, shared by the editor and the film
+  (Neutral tone mapping was tried and turned maple and cedar orange). `materials.ts`: the face
+  grain is ambientCG Wood048 (CC0, `textures/README.md`), grey, 512 px, 28 KB, inlined, laid on in
+  the shader by the part's size (`GRAIN_TILE` 22") from a per-part offset; it starts white so
+  nothing draws black before it decodes, and the film and step pictures wait for it
+  (`grainReady`). Sawn ends are drawn in the shader, not from a photo (the only CC0 end grain was
+  a whole log slice): rings round an offset pith on lumber, plies with glue lines on every sheet
+  edge, from a `grainSide` attribute `shadeGrain` writes. `partTint` shifts each part a few
+  percent by its id. `withDisplayEase` adds a 1/16" roundover to the edges a part does not ease,
+  in the view only (shaped parts stay sharp); all 33 templates build in 50 ms instead of 10. The
+  template pictures are re-rendered (the script now accepts a resizable template as drawn). Not
+  done: the help screenshots still show the old look; PCFSoft shadows are deprecated in three
+  r185, so the shadows stay as they were. The original notes follow.
+  In order of how much it shows:
+  1. *Real grain.* Replace the 128 px stripe canvas (`createGrainTexture` in
+     `ui/src/engine/materials.ts`) with two photos of wood, face grain and end grain, CC0 (ambientCG
+     or Poly Haven; never a texture taken from another site), about 512 px JPEG each, in
+     `ui/src/engine/textures/` with their source and licence in a `README`. The face photo is the
+     `map` and also a light `bumpMap` and `roughnessMap`; anisotropy at the renderer's maximum;
+     rotated by `grainAxis` as now. End grain gets its own material on the faces `shadeGrain`
+     already finds (a second material group rather than darkening to `END_GRAIN_SHADE`). Paint,
+     glass and metal stay as they are; stain tints the photo. The 3D plan is one offline file, so
+     the textures are inlined (base64, keep the two under about 150 KB together) and the
+     procedural canvas stays as the fallback where no image loads.
+  2. *A slight round on every edge.* A display-only ease of about 1/16" on the edges a part does
+     not already ease, so each edge catches a highlight line and parts read apart without
+     outlines. Reuse the eased-box builder (`easedBoxGeometry` in `geometry/partGeometry.ts`) for
+     plain boxes; leave parts with channels, cutouts or miters square at first rather than risk
+     their geometry, and say which in a code comment. Picking and snapping keep working on the
+     faces (`placement.ts` already ignores bevel faces).
+  3. *No two boards quite alike.* A small tint per part (hue and lightness within a few percent),
+     seeded by the part id so it is stable across reloads, thumbnails and the video.
+  4. *Light.* `ACESFilmicToneMapping` with the exposure set so today's theme colours hold;
+     `PCFSoftShadowMap`; a warmer environment than the stock `RoomEnvironment` (a few emissive
+     panels, bright overhead, warm from one side), and a floor that catches the shadow. Keep the
+     software-renderer fallback (`rich`) as it is.
+  Done when: the template pictures are re-rendered (`npm run thumbnails`, both themes) and the
+  owner prefers them side by side with the old ones; the 3D plan still opens offline from a file
+  (`e2e/viewer.spec.ts`) and stays under its size today plus the textures; the editor opens a
+  design no slower on the software renderer; unit tests for the per-part tint (stable, small) and
+  that end grain gets its own material; checked by eye in the real app window.
+
 ---
 
 ## Owner decisions still open

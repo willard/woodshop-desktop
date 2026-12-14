@@ -256,3 +256,28 @@ export function easeLabel(op: EaseOp, thickness: number, format: (n: number) => 
 
     return op.profile === 'roundover' ? `${size} roundover` : `${size} chamfer`;
 }
+
+/**
+ * How far the view softens every edge a part does not already ease (8.8): the arris a sanded,
+ * hand-handled board actually has. Shown, never cut: the spec, the cut list and the drawings keep
+ * the sharp blank. Each edge then catches a thin highlight, so the parts of a piece read apart.
+ */
+export const DISPLAY_EASE = 1 / 16;
+
+/**
+ * The part as the view draws it: its own ops, plus a `DISPLAY_EASE` roundover on each of the four
+ * edges it does not already ease. Shaped parts (curves, notches, cutouts) stay sharp for now: their
+ * outlines take the loft path, which costs far more per edge. Round stock has no arris to soften.
+ */
+export function withDisplayEase<P extends { ops?: Op[] }>(part: P, thickness: number, round: boolean): P {
+    const ops = part.ops ?? [];
+    if (round || ops.some((op) => op.type === 'curve' || op.type === 'notch' || op.type === 'cutout')) {
+        return part;
+    }
+    const radius = Math.min(DISPLAY_EASE, thickness / 4);
+    const eased = new Set(ops.filter((op) => op.type === 'ease').map((op) => (op as EaseOp).edge));
+    const extra: EaseOp[] = (['l0', 'l1', 'w0', 'w1'] as const)
+        .filter((edge) => !eased.has(edge))
+        .map((edge) => ({ type: 'ease', edge, profile: 'roundover', radius }) as EaseOp);
+    return extra.length === 0 ? part : { ...part, ops: [...ops, ...extra] };
+}

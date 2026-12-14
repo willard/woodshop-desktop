@@ -8,12 +8,12 @@
  * The scene is lit like the editor's (see `EditorEngine.addLighting`).
  */
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { applyFilmicLook, workshopEnvironmentMap } from '@/engine/environment';
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import type { Spec } from '@/spec';
 import { assemblyOrder } from '@/cutlist';
 import { buildPropsGroup, buildSpecGroup } from '@/engine/buildScene';
-import { createGrainTexture, woodMaterialProvider } from '@/engine/materials';
+import { createGrainTexture, disposeOwnMap, grainReady, woodMaterialProvider } from '@/engine/materials';
 import { explodedPositions } from '@/engine/explode';
 import { loadKeptModel } from '@/engine/importedModels';
 import { isSoftwareRenderer } from '@/engine/EditorEngine';
@@ -92,6 +92,7 @@ export async function renderStepPictures(
     if (steps.length === 0) return [];
     const stage = new FilmStage(spec, options.width, options.height, options.theme);
     try {
+        await stage.ready;
         const pictures: string[] = [];
         const placed = new Set<string>();
         for (const step of steps) {
@@ -121,6 +122,7 @@ export async function renderAssemblyFilm(spec: Spec, options: FilmOptions): Prom
     }
     const models = await loadModels(spec, options.loadModel);
     const stage = new FilmStage(spec, width, height, options.theme, models);
+    await stage.ready;
     const card = new CaptionCard(width, height, options.theme, options.title, options.subtitle);
 
     let frames: number;
@@ -254,6 +256,8 @@ class FilmStage {
      */
     private readonly fits: { distance: number; shift: number }[];
     private readonly grain: THREE.Texture | null;
+    /** Resolves once the grain photo is on the wood: draw nothing to keep before then. */
+    readonly ready: Promise<void>;
     /** The props (spec 1.22), such as totes: where each stands, and where it slides in from. */
     private readonly props: THREE.Group;
     private readonly propPaths: { holder: THREE.Object3D; home: THREE.Vector3; from: THREE.Vector3 }[] = [];
@@ -282,13 +286,12 @@ class FilmStage {
         const rich = !isSoftwareRenderer(this.renderer);
         this.renderer.shadowMap.enabled = rich;
         this.renderer.shadowMap.type = THREE.PCFShadowMap;
+        applyFilmicLook(this.renderer, palette.lighting.exposure);
         this.scene.background = new THREE.Color(palette.background);
 
         const light = palette.lighting;
         if (rich) {
-            const pmrem = new THREE.PMREMGenerator(this.renderer);
-            this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-            pmrem.dispose();
+            this.scene.environment = workshopEnvironmentMap(this.renderer);
             this.scene.environmentIntensity = light.environmentIntensity;
         }
         this.scene.add(
@@ -303,6 +306,7 @@ class FilmStage {
         this.scene.add(fill);
 
         this.grain = createGrainTexture();
+        this.ready = grainReady(this.grain);
         this.parts = buildSpecGroup(spec, woodMaterialProvider(this.grain));
         this.scene.add(this.parts);
         const lookOfPart = new Map(
@@ -517,7 +521,7 @@ class FilmStage {
     paint(colour: THREE.Color): void {
         for (const material of this.paintable) {
             if (!this.painted) {
-                material.map?.dispose();
+                disposeOwnMap(material);
                 material.map = null;
                 material.roughness = 0.5;
                 material.metalness = 0;
@@ -545,7 +549,7 @@ class FilmStage {
                 mesh.geometry?.dispose();
                 const material = mesh.material as THREE.Material | THREE.Material[] | undefined;
                 for (const m of Array.isArray(material) ? material : material ? [material] : []) {
-                    (m as THREE.MeshStandardMaterial).map?.dispose();
+                    disposeOwnMap(m);
                     m.dispose();
                 }
             });

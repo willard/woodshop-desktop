@@ -52,10 +52,12 @@ describe('buildPartMesh geometry (§3.1 local frame)', () => {
     it('maps size l→X, w→Y and material thickness→Z', () => {
         const part = parseSpec(recordStand).parts.find((p) => p.id === 'p_top') as Part;
         const mesh = buildPartMesh(part, material, () => new THREE.MeshBasicMaterial({ color: 0 }));
-        const geo = mesh.geometry as THREE.BoxGeometry;
-        expect(geo.parameters.width).toBeCloseTo(part.size.l);
-        expect(geo.parameters.height).toBeCloseTo(part.size.w);
-        expect(geo.parameters.depth).toBeCloseTo(material.thickness);
+        // The view softens the edges (8.8), so read the size off the bounds, not box parameters.
+        mesh.geometry.computeBoundingBox();
+        const size = mesh.geometry.boundingBox!.getSize(new THREE.Vector3());
+        expect(size.x).toBeCloseTo(part.size.l);
+        expect(size.y).toBeCloseTo(part.size.w);
+        expect(size.z).toBeCloseTo(material.thickness);
     });
 
     it('applies transform.pos and rot (degrees→radians, XYZ)', () => {

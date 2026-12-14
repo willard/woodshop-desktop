@@ -49,6 +49,10 @@ test('render every template', async ({ page }) => {
                 .filter({ has: page.getByRole('heading', { name, exact: true }) })
                 .getByTestId('use-template')
                 .click();
+            // A resizable template asks for a size first: the picture shows it as drawn.
+            const asDrawn = page.getByTestId('resize-create');
+            await expect(asDrawn.or(page.getByTestId('parts-count'))).toBeVisible();
+            if (await asDrawn.isVisible()) await asDrawn.click();
             await expect(page.getByTestId('parts-count')).not.toHaveText('0 parts');
             // Let holes be cut and the first frames settle.
             await page.waitForTimeout(2500);

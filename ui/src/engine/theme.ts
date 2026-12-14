@@ -48,6 +48,8 @@ export interface ScenePalette {
         environmentIntensity: number;
         /** How dark the contact shadow on the floor is (0 = none). */
         shadowOpacity: number;
+        /** Filmic tone mapping's exposure (8.8): what keeps the wood as bright as before. */
+        exposure: number;
     };
 }
 
@@ -73,6 +75,7 @@ export const DARK_SCENE: ScenePalette = {
         fillIntensity: 0.25,
         environmentIntensity: 0.35,
         shadowOpacity: 0.5,
+        exposure: 1.25,
     },
 };
 
@@ -105,6 +108,7 @@ export const LIGHT_SCENE: ScenePalette = {
         fillIntensity: 0.3,
         environmentIntensity: 0.5,
         shadowOpacity: 0.32,
+        exposure: 1.2,
     },
 };
 

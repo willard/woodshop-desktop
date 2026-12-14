@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import type { Spec, Part, Material, Vec3 } from '../spec/types';
 import { createFlatWoodMaterial, shadeGrain, type MaterialProvider } from './materials';
 import { buildPartGeometry } from './geometry/partGeometry';
+import { withDisplayEase } from './ease';
 import {
     pocketScrewGeometry,
     woodScrewGeometry,
@@ -42,7 +43,12 @@ export function buildPartMesh(
     material: Material,
     materialProvider: MaterialProvider,
 ): THREE.Mesh {
-    const geometry = buildPartGeometry(part, material.thickness, material.type === 'round');
+    const round = material.type === 'round';
+    const geometry = buildPartGeometry(
+        withDisplayEase(part, material.thickness, round),
+        material.thickness,
+        round,
+    );
     shadeGrain(geometry, part.grainAxis);
     const mesh = new THREE.Mesh(geometry, materialProvider(material, part));
     // Parts cast onto the floor and onto each other: the shadow inside a cabinet is most of what

@@ -10,6 +10,7 @@
  * flat colour, so the scene-graph builder stays testable without WebGL.
  */
 import * as THREE from 'three';
+import faceGrainUrl from './textures/face-grain.jpg?inline';
 import type { Appearance, AppearanceKind, Material, Part, Species } from '../spec/types';
 
 /** Warm shop-friendly wood tones (linear-ish sRGB hex). */
@@ -146,65 +147,205 @@ export function shadeGrain(geometry: THREE.BufferGeometry, grainAxis: Part['grai
     const along = grainAxis === 'w' ? 1 : 0;
     const across = along === 0 ? 1 : 0;
     const colors = new Float32Array(normals.count * 3);
+    const sides = new Float32Array(normals.count);
     for (let i = 0; i < normals.count; i += 1) {
         const n = [normals.getX(i), normals.getY(i), normals.getZ(i)];
-        const shade = Math.abs(n[along]) > 0.6 ? END_GRAIN_SHADE : Math.abs(n[across]) > 0.6 ? EDGE_SHADE : 1;
+        const side =
+            Math.abs(n[along]) > 0.6 ? GRAIN_END : Math.abs(n[across]) > 0.6 ? GRAIN_EDGE : GRAIN_FACE;
+        const shade = side === GRAIN_END ? END_GRAIN_SHADE : side === GRAIN_EDGE ? EDGE_SHADE : 1;
         colors[i * 3] = shade;
         colors[i * 3 + 1] = shade;
         colors[i * 3 + 2] = shade;
+        sides[i] = side;
     }
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    geometry.setAttribute(GRAIN_SIDE_ATTRIBUTE, new THREE.BufferAttribute(sides, 1));
+}
+
+/** Which side of the board a vertex is on, in `GRAIN_SIDE_ATTRIBUTE` (8.8). */
+export const GRAIN_FACE = 0;
+/** A long edge: along the grain, across the width. */
+export const GRAIN_EDGE = 1;
+/** The sawn end, across the grain. */
+export const GRAIN_END = 2;
+export const GRAIN_SIDE_ATTRIBUTE = 'grainSide';
+
+/**
+ * Draws what a saw reveals where the photo of the face grain would only smear (8.8): on lumber,
+ * the growth rings across a sawn end, arcs round a pith below the board; on sheet goods, the
+ * plies along every edge. Patched into the standard material so lights, shadows and the
+ * environment stay as they are. `seed` moves the pith, so no two boards show the same rings.
+ */
+export function withSawnEnds(
+    mat: THREE.MeshStandardMaterial,
+    kind: 'lumber' | 'sheet',
+    thickness: number,
+    grainAlongWidth: boolean,
+    seed: number,
+): void {
+    mat.onBeforeCompile = (shader) => {
+        shader.uniforms.uThickness = { value: thickness };
+        shader.uniforms.uSeed = { value: seed };
+        shader.vertexShader = shader.vertexShader
+            .replace(
+                '#include <common>',
+                `#include <common>\nattribute float ${GRAIN_SIDE_ATTRIBUTE};\nvarying float vGrainSide;\nvarying vec3 vLocal;`,
+            )
+            .replace(
+                '#include <begin_vertex>',
+                `#include <begin_vertex>\nvGrainSide = ${GRAIN_SIDE_ATTRIBUTE};\nvLocal = position;`,
+            );
+        const across = grainAlongWidth ? 'vLocal.x' : 'vLocal.y';
+        const pattern =
+            kind === 'sheet'
+                ? `if (vGrainSide > 0.5) {
+                    // Plies: thin layers through the thickness, every other one a shade darker, with a
+                    // dark glue line between.
+                    float plies = max(3.0, floor(uThickness / 0.11));
+                    float at = (vLocal.z / uThickness + 0.5) * plies;
+                    float layer = mod(floor(at), 2.0);
+                    float glue = smoothstep(0.08, 0.0, abs(fract(at) - 0.5) - 0.42);
+                    diffuseColor.rgb = diffuse * (0.92 + 0.08 * layer) * (1.0 - 0.35 * glue);
+                }`
+                : `if (vGrainSide > 1.5) {
+                    // Rings round a pith a little below the board and off to one side.
+                    vec2 pith = vec2((fract(uSeed * 0.137) - 0.5) * 4.0, -uThickness * (1.2 + fract(uSeed * 0.071) * 2.0));
+                    float r = length(vec2(${across}, vLocal.z) - pith);
+                    float ring = fract(r * 7.0 + sin(atan(vLocal.z - pith.y, ${across} - pith.x) * 9.0) * 0.04);
+                    float late = smoothstep(0.55, 0.85, ring) * (1.0 - smoothstep(0.85, 1.0, ring));
+                    diffuseColor.rgb = diffuse * (0.97 - 0.22 * late);
+                }`;
+        const along = grainAlongWidth ? 'vLocal.y' : 'vLocal.x';
+        // The photo laid on by the part's own size, not its texture coordinates (which stretch one
+        // copy over a whole face): GRAIN_TILE inches a copy, from a different spot on each board.
+        const faceGrain = `#ifdef USE_MAP
+                vec2 grainAt = vec2(${along}, vGrainSide < 0.5 ? ${across} : vLocal.z) / ${GRAIN_TILE.toFixed(1)};
+                diffuseColor *= texture2D(map, grainAt + vec2(fract(uSeed * 0.618), fract(uSeed * 0.377)));
+            #endif`;
+        shader.fragmentShader = shader.fragmentShader
+            .replace(
+                '#include <common>',
+                '#include <common>\nvarying float vGrainSide;\nvarying vec3 vLocal;\nuniform float uThickness;\nuniform float uSeed;',
+            )
+            .replace('#include <map_fragment>', `${faceGrain}\n${pattern}`);
+    };
+    // One program per pattern, shared by every part that draws it.
+    mat.customProgramCacheKey = () => `sawn-${kind}-${grainAlongWidth ? 'w' : 'l'}`;
 }
 
 /**
- * Builds a tiled procedural grain texture, or null when no 2D canvas context exists.
- * The texture runs vertically; callers rotate it per part to match grainAxis.
+ * The face grain (8.8): a photo of flat-sawn wood (ambientCG Wood048, CC0; see
+ * `textures/README.md`), made grey and light so it adds figure without changing the wood's own
+ * tone, which comes from the material. Inlined, so the 3D plan stays one file that works offline.
+ * The grain runs along the image's width. Null where there is no DOM (tests); `onLoad` runs once
+ * the image is decoded, for a view that draws only on request.
  */
-export function createGrainTexture(): THREE.Texture | null {
+export function createGrainTexture(onLoad?: () => void): THREE.Texture | null {
     if (typeof document === 'undefined') {
         return null;
     }
-    const size = 128;
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    if (ctx === null) {
-        return null;
+    // White until the photo has decoded: an image three cannot upload yet samples as black.
+    const blank = document.createElement('canvas');
+    blank.width = blank.height = 1;
+    const ctx = blank.getContext('2d');
+    if (ctx !== null) {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 1, 1);
     }
-
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, size, size);
-    // Subtle vertical streaks; multiplied against the base colour via .map.
-    for (let x = 0; x < size; x += 1) {
-        const n = (Math.sin(x * 0.7) + Math.sin(x * 0.13) + Math.sin(x * 2.3)) / 3;
-        const shade = 200 + Math.round(n * 40);
-        ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
-        ctx.fillRect(x, 0, 1, size);
-    }
-
-    const texture = new THREE.CanvasTexture(canvas);
+    const texture = new THREE.Texture<HTMLCanvasElement | HTMLImageElement>(blank);
+    texture.needsUpdate = true;
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;
-    texture.center.set(0.5, 0.5);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    // Sharp at a glancing angle; three clamps this to what the GPU allows.
+    texture.anisotropy = 8;
+    texture.userData.shared = true;
+    texture.userData.ready = new Promise<void>((resolve) => {
+        const image = new Image();
+        image.onload = () => {
+            // Drop the 1 px GPU copy so the photo is uploaded at its own size.
+            texture.dispose();
+            texture.image = image;
+            texture.needsUpdate = true;
+            onLoad?.();
+            resolve();
+        };
+        // Without the photo the wood is plain, never stuck: carry on.
+        image.onerror = () => resolve();
+        image.src = faceGrainUrl;
+    });
     return texture;
 }
 
+/** Resolves once the grain photo is on the texture (or failed to load). */
+export function grainReady(texture: THREE.Texture | null): Promise<void> {
+    return (texture?.userData.ready as Promise<void> | undefined) ?? Promise.resolve();
+}
+
 /**
- * Returns a MaterialProvider that applies wood colour plus, when supplied, a grain
- * texture rotated to each part's grainAxis. Pass `grain: null` for the flat fallback.
+ * Frees a part material's texture unless it is the shared grain photo, which every part draws
+ * with and its owner (the view, the film) disposes once at the end.
+ */
+export function disposeOwnMap(material: THREE.Material): void {
+    const map = (material as THREE.MeshStandardMaterial).map;
+    if (map && map.userData.shared !== true) {
+        map.dispose();
+    }
+}
+
+/** How many inches of board one copy of the grain photo covers, along and across the grain. */
+export const GRAIN_TILE = 22;
+
+/** How far a part's wood may drift from its material's tone (8.8), as HSL offsets. */
+export const TINT_HUE = 0.008;
+export const TINT_SATURATION = 0.05;
+export const TINT_LIGHTNESS = 0.035;
+
+/**
+ * Each board a slightly different tone, as no two boards from a stack match: hue, saturation and
+ * lightness offsets within ±TINT_*, from a hash of the part id, so the same part always gets the
+ * same tint (in the editor, the 3D plan, the pictures and the video).
+ */
+export function partTint(id: string): { h: number; s: number; l: number } {
+    // Three draws in [-1, 1) from the bytes of the id's hash.
+    const hash = hashId(id);
+    const draw = (shift: number): number => ((hash >>> shift) & 0xff) / 128 - 1;
+    return { h: draw(0) * TINT_HUE, s: draw(8) * TINT_SATURATION, l: draw(16) * TINT_LIGHTNESS };
+}
+
+/** A part's own tint, and its sawn ends drawn (8.8), on bare and stained wood. */
+function tinted(mat: THREE.MeshStandardMaterial, material: Material, part: Part): THREE.MeshStandardMaterial {
+    if (showsGrain(material)) {
+        const t = partTint(part.id);
+        mat.color.offsetHSL(t.h, t.s, t.l);
+        if (material.type === 'lumber' || material.type === 'sheet') {
+            withSawnEnds(
+                mat,
+                material.type,
+                material.thickness,
+                part.grainAxis === 'w',
+                hashId(part.id) % 1000,
+            );
+        }
+    }
+    return mat;
+}
+
+/**
+ * Returns a MaterialProvider that applies wood colour plus, when supplied, the shared grain
+ * texture, laid on by each part's size and grainAxis. Pass `grain: null` for the flat fallback.
  */
 export function woodMaterialProvider(grain: THREE.Texture | null): MaterialProvider {
     return (material, part) => {
         if (grain === null || !showsGrain(material)) {
-            return createFlatWoodMaterial(material);
+            return tinted(createFlatWoodMaterial(material), material, part);
         }
-        const map = grain.clone();
-        map.needsUpdate = true;
-        // grainAxis "w" runs along local +Y → rotate the vertical streaks 90°.
-        map.rotation = part.grainAxis === 'w' ? Math.PI / 2 : 0;
-        const mat = createFlatWoodMaterial(material);
-        mat.map = map;
+        const mat = tinted(createFlatWoodMaterial(material), material, part);
+        // One shared photo: the shader lays it on by each part's size and grain direction
+        // (`withSawnEnds`). Round stock has no faces to lay it on, so a dowel stays plain.
+        if (material.type !== 'round') {
+            mat.map = grain;
+        }
         return mat;
     };
 }

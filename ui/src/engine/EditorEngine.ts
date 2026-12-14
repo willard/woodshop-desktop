@@ -8,13 +8,19 @@ import * as THREE from 'three';
 import { buildHardwareGeometry, foldingBracketGeometry } from './geometry/hardwareModels';
 import { findItem, mountFrame, sideExtent, type HardwareModel } from '@/hardware/catalog';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { applyFilmicLook, workshopEnvironmentMap } from './environment';
 import type { Spec, Part, Material, Op, HardwareMount } from '../spec/types';
 import { derivedHoleOps } from '../spec/movables';
 import { buildPropsGroup, buildSpecGroup } from './buildScene';
 import { loadKeptModel } from './importedModels';
 import { place, type PlacedSize, type SizeCandidate, type SizeGroup } from './sizeLabels';
-import { woodMaterialProvider, createGrainTexture, shadeGrain, type MaterialProvider } from './materials';
+import {
+    woodMaterialProvider,
+    createGrainTexture,
+    disposeOwnMap,
+    shadeGrain,
+    type MaterialProvider,
+} from './materials';
 import { computeSnap, clampAnchorToWorkspace, aabbFromPart, type AABB, type Vec3 } from './snapping';
 import { DEFAULT_SNAP_CONFIG, WORKSPACE_POS_BOUND, type SnapConfig } from './config';
 import { explodedPositions } from './explode';
@@ -319,7 +325,8 @@ export class EditorEngine {
     constructor(canvas: HTMLCanvasElement, options: EditorEngineOptions) {
         this.canvas = canvas;
         this.palette = options.scenePalette ?? DARK_SCENE;
-        this.grain = createGrainTexture();
+        // The grain photo decodes after the first frame: draw again once it has.
+        this.grain = createGrainTexture(() => this.requestRender());
         this.materialProvider = options.materialProvider ?? woodMaterialProvider(this.grain);
         this.csgWorkerFactory = options.csgWorkerFactory;
 
@@ -337,6 +344,7 @@ export class EditorEngine {
         this.rich = !isSoftwareRenderer(this.renderer);
         this.renderer.shadowMap.enabled = this.rich;
         this.renderer.shadowMap.type = THREE.PCFShadowMap;
+        applyFilmicLook(this.renderer, this.palette.lighting.exposure);
 
         this.scene = new THREE.Scene();
         this.scene.background = new THREE.Color(this.palette.background);
@@ -1670,9 +1678,7 @@ export class EditorEngine {
         // A soft room all round (image-based light): faces turned different ways separate, and
         // metal has something to reflect. Built once; the palette only scales it.
         if (this.rich) {
-            const pmrem = new THREE.PMREMGenerator(this.renderer);
-            this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-            pmrem.dispose();
+            this.scene.environment = workshopEnvironmentMap(this.renderer);
             this.scene.environmentIntensity = light.environmentIntensity;
         }
 
@@ -1759,6 +1765,7 @@ export class EditorEngine {
     setScenePalette(palette: ScenePalette): void {
         this.palette = palette;
         (this.scene.background as THREE.Color).setHex(palette.background);
+        this.renderer.toneMappingExposure = palette.lighting.exposure;
 
         if (this.grid !== null) {
             // GridHelper bakes its two colours into vertex colours, so retinting means rebuilding
@@ -2629,8 +2636,7 @@ function disposeObject(root: THREE.Object3D): void {
 }
 
 function disposeMaterial(material: THREE.Material): void {
-    const withMap = material as THREE.MeshStandardMaterial;
-    withMap.map?.dispose();
+    disposeOwnMap(material);
     material.dispose();
 }
 

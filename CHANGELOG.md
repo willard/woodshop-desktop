@@ -6,6 +6,14 @@ All notable changes to Woodshop are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Wood that looks like wood: the 3D view, the 3D plan, the template pictures and the build video
+  draw the face grain from a photo of real wood, the growth rings on sawn ends of boards and the
+  plies along plywood edges, a slightly different tone for each board, and a soft round on every
+  edge that catches the light. The wood is lit by a warm workshop with filmic tone mapping. Only
+  the look changes: sizes, the cut list and the drawings stay exact.
+
 ## [0.1.5] — 2026-12-13
 
 ### Added
