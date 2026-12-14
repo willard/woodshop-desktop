@@ -13,7 +13,8 @@
                 "w": 48
             },
             "grain": true,
-            "costPerSheet": 78
+            "costPerSheet": 78,
+            "species": "birch"
         },
         {
             "id": "mat_leg",

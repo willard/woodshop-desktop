@@ -615,9 +615,25 @@ const SPECIES_LABEL: Record<Species, string> = {
     walnut: 'Walnut',
     cherry: 'Cherry',
     cedar: 'Cedar',
+    birch: 'Birch',
 };
 
-const SPECIES_NAME_PREFIX = /^(Pine|Oak|Maple|Walnut|Cherry|Cedar) — /;
+const SPECIES_NAME_PREFIX = /^(Pine|Oak|Maple|Walnut|Cherry|Cedar|Birch) — /;
+/** A name that starts with its species: "Birch Plywood 3/4\"", "Cedar 2x6". */
+const SPECIES_NAME_LEAD = /^(Pine|Oak|Maple|Walnut|Cherry|Cedar|Birch) (?!—)/;
+
+/**
+ * The name for a copy of a material in another species: the species word swapped when the name
+ * starts with one ("Birch Plywood" → "Oak Plywood"), else the species in front ("Oak — Shop ply").
+ */
+export function renameForSpecies(name: string, species: Species): string {
+    const label = SPECIES_LABEL[species];
+    const base = name.replace(SPECIES_NAME_PREFIX, '');
+    const renamed = SPECIES_NAME_LEAD.test(base)
+        ? base.replace(SPECIES_NAME_LEAD, `${label} `)
+        : `${label} — ${base}`;
+    return renamed.slice(0, 80);
+}
 
 /** True when two materials describe the same physical stock, species aside. */
 function sameStock(a: Material, b: Material): boolean {
@@ -666,13 +682,11 @@ export class SetPartSpecies implements Command {
                     created: null,
                 };
             } else {
-                const label = SPECIES_LABEL[this.species];
-                const baseName = current.name.replace(SPECIES_NAME_PREFIX, '');
                 const created: Material = {
                     ...current,
                     id: uniqueMaterialId(spec, `${current.id}_${this.species}`),
                     species: this.species,
-                    name: `${label} — ${baseName}`.slice(0, 80),
+                    name: renameForSpecies(current.name, this.species),
                 };
                 this.plan = {
                     prevMaterialId: part.materialId,

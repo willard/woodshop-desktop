@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { EditorDocument } from '@/engine/EditorDocument';
-import { SetPartSpecies } from '@/engine/commands';
+import { SetPartSpecies, renameForSpecies } from '@/engine/commands';
 import { parseSpec } from '@/spec';
 import recordStand from '@fixtures/specs/record-stand.spec.json';
 
@@ -97,5 +97,20 @@ describe('SetPartSpecies', () => {
         const before = JSON.stringify(d.spec);
         d.execute(new SetPartSpecies('p_ghost', 'pine'));
         expect(JSON.stringify(d.spec)).toBe(before);
+    });
+});
+
+describe('renameForSpecies', () => {
+    it('swaps the species word at the front of a name', () => {
+        expect(renameForSpecies('Birch Plywood 3/4"', 'oak')).toBe('Oak Plywood 3/4"');
+        expect(renameForSpecies('Birch Plywood 1/2" (drawer boxes)', 'walnut')).toBe(
+            'Walnut Plywood 1/2" (drawer boxes)',
+        );
+        expect(renameForSpecies('Cedar 2x6', 'pine')).toBe('Pine 2x6');
+    });
+
+    it('puts the species in front of a name that does not start with one', () => {
+        expect(renameForSpecies('Shop ply', 'birch')).toBe('Birch — Shop ply');
+        expect(renameForSpecies('Oak — Shop ply', 'cherry')).toBe('Cherry — Shop ply');
     });
 });

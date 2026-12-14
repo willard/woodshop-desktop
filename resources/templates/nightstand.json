@@ -7,7 +7,7 @@
       "id": "ply_birch",
       "name": "Birch Plywood",
       "type": "sheet",
-      "species": "maple",
+      "species": "birch",
       "sheetSize": {
         "l": 96,
         "w": 48
@@ -18,7 +18,7 @@
       "id": "ply_birch_drawer",
       "name": "Birch Plywood (drawer parts)",
       "type": "sheet",
-      "species": "maple",
+      "species": "birch",
       "sheetSize": {
         "l": 96,
         "w": 48

@@ -128,6 +128,20 @@ const SPECIES_OPTIONS: { value: Species; label: string }[] = [
     { value: 'walnut', label: 'Walnut' },
     { value: 'cherry', label: 'Cherry' },
     { value: 'cedar', label: 'Cedar' },
+    { value: 'birch', label: 'Birch' },
+];
+
+/**
+ * A sheet's species is the thin face veneer over its core, so plywood offers the veneers sold:
+ * birch (the usual), oak, maple, walnut, cherry, and pine for sheathing-grade sheets.
+ */
+const VENEER_OPTIONS: { value: Species; label: string }[] = [
+    { value: 'birch', label: 'Birch' },
+    { value: 'oak', label: 'Oak' },
+    { value: 'maple', label: 'Maple' },
+    { value: 'walnut', label: 'Walnut' },
+    { value: 'cherry', label: 'Cherry' },
+    { value: 'pine', label: 'Pine' },
 ];
 
 const EDGE_LABELS: { value: Edge; label: string }[] = [
@@ -998,7 +1012,7 @@ export function PartInspector(p: PartInspectorProps) {
             <div className="text-muted mb-3 text-xs">{p.materialName}</div>
 
             <div className="mb-4 grid grid-cols-2 gap-2.5">
-                <Field label="Wood species">
+                <Field label={p.sheet === true ? 'Face veneer' : 'Wood species'}>
                     <Select
                         h="md"
                         value={p.species ?? ''}
@@ -1006,9 +1020,9 @@ export function PartInspector(p: PartInspectorProps) {
                         onChange={(e) => e.target.value !== '' && p.onSpecies(e.target.value as Species)}
                     >
                         <option value="" disabled>
-                            — pick a species —
+                            {p.sheet === true ? '— pick a veneer —' : '— pick a species —'}
                         </option>
-                        {SPECIES_OPTIONS.map((s) => (
+                        {(p.sheet === true ? VENEER_OPTIONS : SPECIES_OPTIONS).map((s) => (
                             <option key={s.value} value={s.value}>
                                 {s.label}
                             </option>

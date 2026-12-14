@@ -476,7 +476,8 @@ fn set_part_species(w: &Woodshop, args: &Args) -> Outcome {
             .map(|m| text(m, "id").to_owned());
         let target = existing.unwrap_or_else(|| {
             let current_name = text(&current, "name");
-            let base_name = ["Pine", "Oak", "Maple", "Walnut", "Cherry", "Cedar"]
+            const LABELS: [&str; 7] = ["Pine", "Oak", "Maple", "Walnut", "Cherry", "Cedar", "Birch"];
+            let base_name = LABELS
                 .iter()
                 .find_map(|s| current_name.strip_prefix(&format!("{s} — ")))
                 .unwrap_or(current_name);
@@ -484,11 +485,14 @@ fn set_part_species(w: &Woodshop, args: &Args) -> Outcome {
             let mut material = current.clone();
             material["id"] = id.clone().into();
             material["species"] = species.into();
-            material["name"] = format!("{} — {base_name}", species_label(species))
-                .chars()
-                .take(80)
-                .collect::<String>()
-                .into();
+            // A name that starts with its species ("Birch Plywood", "Cedar 2x6") swaps that word;
+            // any other name is prefixed ("Oak — Shop ply").
+            let renamed = LABELS
+                .iter()
+                .find_map(|s| base_name.strip_prefix(&format!("{s} ")))
+                .map(|rest| format!("{} {rest}", species_label(species)))
+                .unwrap_or_else(|| format!("{} — {base_name}", species_label(species)));
+            material["name"] = renamed.chars().take(80).collect::<String>().into();
             crate::ctx::push(spec, "materials", material);
             id
         });

@@ -13,7 +13,8 @@
                 "w": 60
             },
             "grain": true,
-            "costPerSheet": 95
+            "costPerSheet": 95,
+            "species": "birch"
         }
     ],
     "parts": [

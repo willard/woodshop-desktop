@@ -19,7 +19,13 @@ pub const SCREW_TIP_CLEARANCE: f64 = 0.125;
 pub const POCKET_BITE_FRACTION: f64 = 0.45;
 
 /// Species that want a fine thread; everything else (and every sheet good) takes coarse.
-pub const HARDWOOD_SPECIES: [Species; 4] = [Species::Oak, Species::Maple, Species::Walnut, Species::Cherry];
+pub const HARDWOOD_SPECIES: [Species; 5] = [
+    Species::Oak,
+    Species::Maple,
+    Species::Walnut,
+    Species::Cherry,
+    Species::Birch,
+];
 
 /// Pocket screws are driven at this angle off the face — the jig's angle.
 pub const POCKET_ANGLE: f64 = 15.0 * std::f64::consts::PI / 180.0;

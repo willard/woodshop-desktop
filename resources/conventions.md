@@ -66,8 +66,10 @@ Conventions (build-plan §3.1), all dimensions in decimal inches:
   Then confirm the assembled overall width × depth × height equals what the user asked for.
 - Every part references a material by id; a dado that receives a mate must be as wide as the
   mate's thickness.
-- Materials may optionally set `species` (pine|oak|maple|walnut|cherry|cedar) — do so when the user
-  names a wood ("walnut nightstand"). Parts with `locked: true` keep their materialId untouched.
+- Materials may optionally set `species` (pine|oak|maple|walnut|cherry|cedar|birch) — do so when
+  the user names a wood ("walnut nightstand"). On a sheet good the species is its face veneer:
+  birch plywood is `birch`, oak plywood `oak`; the core and the stiffness stay the sheet's. Parts
+  with `locked: true` keep their materialId untouched.
 - A material may set `appearance` (1.20) for how it looks once finished: `{ "kind": "paint",
   "color": "#8a9a5b", "name": "Sage green" }`. Kinds: `wood` (bare or clear, the same as no
   appearance), `paint` (opaque, the grain hidden), `stain` (a tint over the grain), `glass` and

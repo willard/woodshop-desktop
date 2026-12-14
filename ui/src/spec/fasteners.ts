@@ -14,7 +14,7 @@ export const STOCK_SCREW_LENGTHS: readonly number[] = [0.625, 0.75, 1, 1.25, 1.5
 export const POCKET_BITE_FRACTION = 0.45;
 
 /** Species that want a fine thread; everything else (and every sheet good) takes coarse. */
-export const HARDWOOD_SPECIES: readonly Species[] = ['oak', 'maple', 'walnut', 'cherry'];
+export const HARDWOOD_SPECIES: readonly Species[] = ['oak', 'maple', 'walnut', 'cherry', 'birch'];
 
 export type ScrewGauge = '#6' | '#8' | '#10';
 export type ScrewThread = 'coarse' | 'fine';

@@ -7,7 +7,7 @@
 use serde_json::{Map, Value};
 use thiserror::Error;
 
-pub const CURRENT_SPEC_VERSION: &str = "1.23";
+pub const CURRENT_SPEC_VERSION: &str = "1.24";
 
 #[derive(Debug, Error, PartialEq)]
 pub enum MigrateError {
@@ -49,10 +49,37 @@ const STEPS: &[(&str, &str, Step)] = &[
     ("1.20", "1.21", |s| stamp(s, "1.21")), // the plan's author
     ("1.21", "1.22", |s| stamp(s, "1.22")), // cutouts
     ("1.22", "1.23", |s| stamp(s, "1.23")), // stretch planes
+    ("1.23", "1.24", birch_veneer),         // birch
 ];
 
 fn stamp(mut spec: Map<String, Value>, to: &str) -> Map<String, Value> {
     spec.insert("specVersion".into(), Value::String(to.into()));
+    spec
+}
+
+/// 1.24: birch joins the species. Until now a birch plywood sheet could only be given the
+/// nearest pale species, maple, so a sheet named for birch and marked maple becomes birch. A
+/// sheet's species is its face veneer; nothing but the name and the look depend on it.
+///
+/// A name the editor gave when someone picked maple ("Maple — Birch Plywood 3/4\"") records
+/// that choice, so it stays maple.
+fn birch_veneer(spec: Map<String, Value>) -> Map<String, Value> {
+    let mut spec = stamp(spec, "1.24");
+    let Some(Value::Array(materials)) = spec.get_mut("materials") else {
+        return spec;
+    };
+    for material in materials.iter_mut() {
+        let Value::Object(record) = material else { continue };
+        let sheet = record.get("type").and_then(Value::as_str) == Some("sheet");
+        let maple = record.get("species").and_then(Value::as_str) == Some("maple");
+        let birch_name = record
+            .get("name")
+            .and_then(Value::as_str)
+            .is_some_and(|n| n.to_lowercase().contains("birch") && !n.starts_with("Maple — "));
+        if sheet && maple && birch_name {
+            record.insert("species".into(), Value::String("birch".into()));
+        }
+    }
     spec
 }
 
@@ -158,7 +185,7 @@ mod tests {
         let out = migrate_to_latest(v).unwrap();
         assert_eq!(
             out,
-            json!({"specVersion": "1.23", "meta": {"notes": "n"}, "joints": []})
+            json!({"specVersion": "1.24", "meta": {"notes": "n"}, "joints": []})
         );
     }
 
@@ -168,7 +195,7 @@ mod tests {
         let out = migrate_to_latest(v).unwrap();
         assert_eq!(
             out,
-            json!({"specVersion": "1.23", "materials": [{"id": "m", "species": "oak"}]})
+            json!({"specVersion": "1.24", "materials": [{"id": "m", "species": "oak"}]})
         );
     }
 
@@ -176,19 +203,44 @@ mod tests {
     fn a_1_20_design_opens_as_current_with_no_author() {
         let v = json!({"specVersion": "1.20", "meta": {"tags": ["shelf"]}});
         let out = migrate_to_latest(v).unwrap();
-        assert_eq!(out, json!({"specVersion": "1.23", "meta": {"tags": ["shelf"]}}));
+        assert_eq!(out, json!({"specVersion": "1.24", "meta": {"tags": ["shelf"]}}));
     }
 
     #[test]
     fn a_1_22_design_opens_as_1_23_at_a_fixed_size() {
         let v = json!({"specVersion": "1.22", "meta": {"tags": ["shelf"]}});
         let out = migrate_to_latest(v).unwrap();
-        assert_eq!(out, json!({"specVersion": "1.23", "meta": {"tags": ["shelf"]}}));
+        assert_eq!(out, json!({"specVersion": "1.24", "meta": {"tags": ["shelf"]}}));
     }
 
     #[test]
     fn current_is_untouched() {
-        let v = json!({"specVersion": "1.23", "joints": [{"type": "butt"}]});
+        let v = json!({"specVersion": "1.24", "joints": [{"type": "butt"}]});
         assert_eq!(migrate_to_latest(v.clone()).unwrap(), v);
+    }
+
+    #[test]
+    fn a_birch_plywood_sheet_marked_maple_becomes_birch() {
+        let v = json!({"specVersion": "1.23", "materials": [
+            {"id": "a", "type": "sheet", "name": "Birch Plywood 3/4\"", "species": "maple"},
+            {"id": "b", "type": "sheet", "name": "Maple Plywood", "species": "maple"},
+            {"id": "c", "type": "lumber", "name": "Birch 1x4", "species": "maple"},
+            {"id": "d", "type": "sheet", "name": "Baltic Birch 18mm"},
+            {"id": "e", "type": "sheet", "name": "Maple — Birch Plywood 3/4\"", "species": "maple"}
+        ]});
+        let out = migrate_to_latest(v).unwrap();
+        let species: Vec<_> = out["materials"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|m| m.get("species").and_then(Value::as_str))
+            .collect();
+        // Only the sheet named for birch changes; a sheet with no species stays unspecified, and
+        // one someone gave a maple veneer in the editor keeps it.
+        assert_eq!(
+            species,
+            [Some("birch"), Some("maple"), Some("maple"), None, Some("maple")]
+        );
+        assert_eq!(out["specVersion"], "1.24");
     }
 }

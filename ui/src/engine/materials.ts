@@ -25,6 +25,8 @@ export const SPECIES_TONES: Record<Species, number> = {
     walnut: 0x7a5234,
     cherry: 0xa85d3a,
     cedar: 0xc07a52,
+    // Pale and warm, a touch more yellow than maple: birch plywood's face.
+    birch: 0xe2c28c,
 };
 
 /** A material factory the scene builder calls per part. */

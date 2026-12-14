@@ -80,12 +80,13 @@ function analyzeShelf(shelf: PlacedPart, placed: PlacedPart[], config: StructCon
         return null; // continuously supported (or a single support with small overhangs)
     }
 
+    // A sheet's species is only its face veneer: the stiffness is the panel's, whatever it says.
     const species = shelf.material.species;
     const modulus =
-        species !== undefined
-            ? config.speciesE[species]
-            : shelf.material.type === 'sheet'
-              ? config.sheetE
+        shelf.material.type === 'sheet'
+            ? config.sheetE
+            : species !== undefined
+              ? config.speciesE[species]
               : config.lumberDefaultE;
     const inertia = rectangleInertia(depth, shelf.thickness);
     return {

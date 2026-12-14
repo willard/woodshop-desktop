@@ -7,7 +7,7 @@
       "id": "ply_birch",
       "name": "Birch Plywood",
       "type": "sheet",
-      "species": "maple",
+      "species": "birch",
       "thickness": 0.75,
       "sheetSize": {
         "l": 96,
@@ -18,7 +18,7 @@
       "id": "ply_birch_half",
       "name": "Birch Plywood 1/2\" (drawer boxes)",
       "type": "sheet",
-      "species": "maple",
+      "species": "birch",
       "thickness": 0.5,
       "sheetSize": {
         "l": 96,

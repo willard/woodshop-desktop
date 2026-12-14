@@ -17,6 +17,11 @@ All notable changes to Woodshop are listed here. The format follows
   it bridges the gap between them and lifts off, held in place by a 2x2 cleat under each end that
   drops inside the planter. The seat is a 2x6 (it sagged about 1/4" under two adults on 5/4
   decking), with a 1/4" gap between the boards and 2 1/2" pocket screws in the 2x2 frame.
+- Plywood and other sheet goods offer a "Face veneer" (birch, oak, maple, walnut, cherry or pine)
+  instead of a "Wood species", because on a sheet only the thin face is that wood. Birch is new
+  (format 1.24): the birch plywood templates now look like birch instead of maple, and a design
+  saved with "Birch Plywood" marked maple opens as birch. Changing the veneer renames the material
+  sensibly ("Birch Plywood" becomes "Oak Plywood", not "Oak — Birch Plywood").
 
 ### Fixed
 
@@ -28,6 +33,8 @@ All notable changes to Woodshop are listed here. The format follows
 - A shelf sitting in a dado, rabbet or groove is no longer listed under "Overlapping parts" for
   the panel it is let into. Only an overlap deeper than the cut, or one with no joint to explain
   it, is listed.
+- The sag check judges plywood by the panel's stiffness whatever its face veneer, instead of as
+  solid maple or walnut when a veneer was set.
 
 ## [0.1.5] — 2026-12-13
 

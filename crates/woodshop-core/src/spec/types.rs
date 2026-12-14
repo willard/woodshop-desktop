@@ -181,6 +181,9 @@ pub enum Species {
     Cherry,
     /// Western red cedar (1.19): light, soft and weather-resistant, for outdoor work.
     Cedar,
+    /// Birch (1.24): solid yellow birch, or on a sheet good the birch face veneer of birch
+    /// plywood. A sheet's species is only its face veneer; its core is whatever the sheet is.
+    Birch,
 }
 
 impl Species {
@@ -192,6 +195,7 @@ impl Species {
             Self::Walnut => "walnut",
             Self::Cherry => "cherry",
             Self::Cedar => "cedar",
+            Self::Birch => "birch",
         }
     }
 }

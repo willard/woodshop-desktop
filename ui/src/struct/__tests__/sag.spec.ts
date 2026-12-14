@@ -80,3 +80,18 @@ describe('assessSturdiness — shelf sag', () => {
         expect(report.issues.map((i) => i.code)).toEqual(['struct.sag']);
     });
 });
+
+describe("assessSturdiness — a sheet's face veneer", () => {
+    it('judges plywood by its panel stiffness, whatever veneer it is faced with', () => {
+        const ply = (species?: 'maple' | 'birch' | 'walnut') =>
+            assessSturdiness(
+                makeSpec(shelfBetweenSides(24), {
+                    materials: [{ id: 'mat_ply', type: 'sheet', thickness: 0.75, species }],
+                }),
+            ).shelves[0].deflection;
+        // Maple-faced birch plywood is not solid maple: a veneer is a fortieth of an inch.
+        expect(ply('maple')).toBeCloseTo(ply(), 6);
+        expect(ply('birch')).toBeCloseTo(ply(), 6);
+        expect(ply('walnut')).toBeCloseTo(ply(), 6);
+    });
+});

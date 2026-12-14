@@ -13,7 +13,7 @@
     ],
     "properties": {
         "specVersion": {
-            "const": "1.23"
+            "const": "1.24"
         },
         "units": {
             "const": "in",
@@ -300,9 +300,10 @@
                         "maple",
                         "walnut",
                         "cherry",
-                        "cedar"
+                        "cedar",
+                        "birch"
                     ],
-                    "description": "Wood species preset (added in 1.3); drives the renderer tint and cut-list labels. Omit for unspecified."
+                    "description": "Wood species preset (added in 1.3; birch in 1.24); drives the renderer tint and cut-list labels. On a sheet good it is the face veneer (birch plywood, oak plywood), not the core. Omit for unspecified."
                 },
                 "costPerSheet": {
                     "type": "number",

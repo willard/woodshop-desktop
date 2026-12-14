@@ -66,8 +66,16 @@ describe('agreement with the rest of the app', () => {
         }
     });
 
-    it('covers exactly the five species the spec schema can name', () => {
-        expect([...SPEC_SPECIES].sort()).toEqual(['cedar', 'cherry', 'maple', 'oak', 'pine', 'walnut']);
+    it('covers exactly the species the spec schema can name', () => {
+        expect([...SPEC_SPECIES].sort()).toEqual([
+            'birch',
+            'cedar',
+            'cherry',
+            'maple',
+            'oak',
+            'pine',
+            'walnut',
+        ]);
         for (const id of SPEC_SPECIES) {
             expect(speciesById(id)).toBeDefined();
         }

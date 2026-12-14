@@ -86,5 +86,6 @@ export const DEFAULT_STRUCT_CONFIG: StructConfig = {
         walnut: modulusOf('walnut'),
         cherry: modulusOf('cherry'),
         cedar: modulusOf('cedar'),
+        birch: modulusOf('birch'),
     },
 };

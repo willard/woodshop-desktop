@@ -258,7 +258,7 @@ fn authoring_session() {
         .find(|m| m["id"] == seat["materialId"])
         .unwrap();
     assert_eq!(walnut["species"], "walnut");
-    assert_eq!(walnut["name"], "Walnut — Birch Ply");
+    assert_eq!(walnut["name"], "Walnut Ply");
     ok(
         &w,
         "rename_material",
