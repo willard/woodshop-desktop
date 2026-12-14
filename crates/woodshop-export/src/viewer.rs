@@ -97,9 +97,30 @@ fn escape_html(s: &str) -> String {
         .replace('"', "&quot;")
 }
 
-pub fn render_viewer_html(input: &ViewerInput<'_>) -> String {
+/// The same page with the bundle linked rather than inlined, for a website that serves many
+/// plans (Phase 8.7): `css` and `js` are the URLs of `viewer.css` and `viewer.js`, so the 3.5 MB
+/// bundle is fetched once and cached. Unlike the exported file, it needs a web server.
+pub fn render_viewer_html_linked(input: &ViewerInput<'_>, css: &str, js: &str) -> String {
+    let payload = payload(input);
+    let page = VIEWER_HTML
+        .replace("<style>{{css}}</style>", "<link rel=\"stylesheet\" href=\"{{css}}\">")
+        .replace("<script>{{js}}</script>", "<script src=\"{{js}}\"></script>");
+    fill(
+        &page,
+        &[
+            ("theme", payload.theme),
+            ("title", &escape_html(input.title)),
+            ("css", &escape_html(css)),
+            ("payload", &script_safe_json(&payload)),
+            ("js", &escape_html(js)),
+            ("ar", &ar_link(input.ar_model)),
+        ],
+    )
+}
+
+fn payload<'a>(input: &'a ViewerInput<'a>) -> Payload<'a> {
     let theme = if input.theme == "light" { "light" } else { "dark" };
-    let payload = Payload {
+    Payload {
         version: PAYLOAD_VERSION,
         exported_at: input.exported_at,
         project: ProjectName { name: input.title },
@@ -116,7 +137,12 @@ pub fn render_viewer_html(input: &ViewerInput<'_>) -> String {
                 (hash.as_str(), base64::engine::general_purpose::STANDARD.encode(glb))
             })
             .collect(),
-    };
+    }
+}
+
+pub fn render_viewer_html(input: &ViewerInput<'_>) -> String {
+    let payload = payload(input);
+    let theme = payload.theme;
     // A bundle can never contain a literal closing tag that would end the inline script early.
     let js = VIEWER_JS.replace("</script", "<\\/script");
     let css = VIEWER_CSS.replace("</style", "<\\/style");
@@ -245,5 +271,29 @@ mod tests {
             models: vec![("ab".repeat(32), b"glTF".to_vec())],
         });
         assert!(html.contains(&format!("\"models\":{{\"{}\":\"Z2xURg==\"}}", "ab".repeat(32))));
+    }
+
+    #[test]
+    fn a_website_plan_links_the_shared_bundle_and_carries_the_design() {
+        let html = render_viewer_html_linked(
+            &ViewerInput {
+                title: "Box",
+                spec: serde_json::json!({ "name": "</script>" }),
+                kerf: 0.125,
+                theme: "light",
+                exported_at: "",
+                notes: vec![],
+                units: Default::default(),
+                ar_model: None,
+                models: vec![],
+            },
+            "viewer.css",
+            "viewer.js",
+        );
+        assert!(html.contains("<link rel=\"stylesheet\" href=\"viewer.css\">"));
+        assert!(html.contains("<script src=\"viewer.js\"></script>"));
+        assert!(html.contains("\"name\":\"\\u003c/script\\u003e\""));
+        assert!(!html.contains("{{"), "every key filled");
+        assert!(html.len() < 10_000, "no bundle inlined: {} bytes", html.len());
     }
 }

@@ -8,6 +8,10 @@ All notable changes to Woodshop are listed here. The format follows
 
 ### Added
 
+- A web page per template: the website has a Plans page and a page for each template with its
+  picture, size, what it takes, the front and side drawings, what to buy, the cut list, the tools
+  and a 3D plan to turn around, worked out by the same core as the app, so the site and the app
+  never disagree. A Download Woodshop button on every one.
 - Choose a size: the bookshelf, the bookcase with doors and the workbench open with their width,
   depth and height to type, each within a range, and every part follows. Shelves stay evenly
   spaced, doors grow with their opening, cuts and hardware move with their end of a part, and the

@@ -1,6 +1,8 @@
-// Builds the project website into site/dist: a landing page, a download page and the docs.
-// The docs are the in-app help articles and the gallery is the bundled templates, so the site
-// says what the app says. No dependencies: `npm run site`, then serve site/dist.
+// Builds the project website into site/dist: a landing page, a download page, the docs and a page
+// per template. The docs are the in-app help articles and the template pages are worked out by
+// the core (`cargo run -p woodshop-export --example site`), so the site says what the app says.
+// Needs Rust and the viewer bundle (`npm run build:viewer`): `npm run site`, then serve site/dist.
+import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,6 +28,7 @@ const themed = (dir, name, alt, cls = '') =>
 function page({ title, description, body, depth = 0, current }) {
     const up = depth === 0 ? '' : '../'.repeat(depth);
     const nav = [
+        ['Plans', `${up}plans/index.html`, 'plans'],
         ['Docs', `${up}docs/index.html`, 'docs'],
         ['Download', `${up}download.html`, 'download'],
         ['Source', REPO, 'source'],
@@ -63,15 +66,21 @@ No account, no telemetry. <a href="${REPO}/blob/main/PRIVACY.md">Privacy</a> ·
 
 // --- Content ---
 const articles = JSON.parse(read('ui/src/help/articles.json'));
-const gallery = JSON.parse(read('resources/template-gallery.json'));
+// Each template's facts, cut list and 3D plan, from the core.
+for (const f of ['viewer.js', 'viewer.css'])
+    if (!existsSync(join(root, 'viewer/dist', f)))
+        throw new Error(`viewer/dist/${f} is missing: run \`npm run build:viewer\` first.`);
+const facts = join(root, 'target/site-templates');
+rmSync(facts, { recursive: true, force: true });
+execFileSync('cargo', ['run', '--quiet', '-p', 'woodshop-export', '--example', 'site', '--', facts], {
+    cwd: root,
+    stdio: 'inherit',
+});
 const templates = readdirSync(join(root, 'resources/templates'))
     .filter((f) => f.endsWith('.json'))
-    .map((f) => {
-        const id = f.replace(/\.json$/, '');
-        const spec = JSON.parse(read(`resources/templates/${f}`));
-        return { id, name: spec.name, summary: gallery[id] ?? '' };
-    })
+    .map((f) => JSON.parse(readFileSync(join(facts, f), 'utf8')))
     .sort((a, b) => a.name.localeCompare(b.name));
+const TITLE_CASE = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced' };
 
 function block(b) {
     switch (b.type) {
@@ -132,11 +141,11 @@ ${themed('images/help', 'editor', 'The Woodshop editor: a parts list, a 3D view 
 </div></section>
 <section><div class="wrap">
 <h2>Start from one of ${templates.length} templates</h2>
-<p class="muted">Every template passes the design checks and lists real hardware. Open one and it becomes your own copy to change.</p>
+<p class="muted">Every template passes the design checks and lists real hardware. Each has its cut list, tools and a 3D plan to turn around here; open one in Woodshop and it becomes your own copy to change.</p>
 <ul class="gallery">${templates
         .map(
             (t) =>
-                `<li>${themed('images/templates', t.id, t.name)}<h3>${esc(t.name)}</h3><p>${esc(t.summary)}</p></li>`,
+                `<li><a href="plans/${t.id}.html">${themed('images/templates', t.id, t.name)}<h3>${esc(t.name)}</h3></a><p>${esc(t.summary ?? '')}</p></li>`,
         )
         .join('')}</ul>
 </div></section>
@@ -195,9 +204,104 @@ const docsIndex = page({
         .join('')}</ul></div></section>`,
 });
 
+/** A table of rows, the first column the thing and the rest its facts. */
+const table = (head, rows) =>
+    `<table><thead><tr>${head.map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows
+        .map(
+            (r) =>
+                `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('')}</tr>`,
+        )
+        .join('')}</tbody></table>`;
+
+function templatePage(t) {
+    const facts = [
+        t.overall,
+        t.difficulty && TITLE_CASE[t.difficulty],
+        `${t.parts.reduce((n, p) => n + p.qty, 0)} parts`,
+    ]
+        .filter(Boolean)
+        .join(' · ');
+    const needed = t.tools.filter((tool) => tool.required);
+    const nice = t.tools.filter((tool) => !tool.required);
+    const toolItem = (tool) =>
+        `<li><strong>${esc(tool.name)}</strong>: ${esc(tool.usedFor.charAt(0).toLowerCase() + tool.usedFor.slice(1))}${tool.detail ? `. ${esc(tool.detail)}` : ''}</li>`;
+    const credit = t.author
+        ? `<p class="muted">Plan by ${t.author.url ? `<a href="${esc(t.author.url)}">${esc(t.author.name)}</a>` : esc(t.author.name)}${t.author.license ? ` (${esc(t.author.license)})` : ''}.</p>`
+        : '';
+    const body = `
+<section><div class="wrap plan">
+<p class="crumbs"><a href="index.html">Plans</a></p>
+<div class="plan-head">
+<div>
+<h1>${esc(t.name)}</h1>
+<p class="lede">${esc(t.summary ?? '')}</p>
+<p class="facts" data-facts>${esc(facts)}</p>
+<p class="muted">${esc(t.takes)}</p>
+${t.resize.length ? `<p class="muted" data-resize>Resizable in Woodshop: ${esc(t.resize.join(', '))}. Every part follows.</p>` : ''}
+${credit}
+<p class="cta"><a class="button" href="${t.id}-3d.html">Turn it around in 3D</a><a class="button ghost" href="../download.html">Download Woodshop</a></p>
+</div>
+${themed('../images/templates', t.id, t.name, 'plan-picture')}
+</div>
+<h2>Drawings</h2>
+<div class="drawings"><figure>${t.front}<figcaption>Front</figcaption></figure><figure>${t.side}<figcaption>Side</figcaption></figure></div>
+<h2>What to buy</h2>
+<ul>${t.buy.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+${
+    t.hardware.length
+        ? table(
+              ['Hardware', 'Qty'],
+              t.hardware.map((h) => [h.description, String(h.qty)]),
+          )
+        : ''
+}
+<h2>Cut list</h2>
+${table(
+    ['Part', 'Qty', 'Size (L × W × T)', 'Material'],
+    t.parts.map((p) => [p.name, String(p.qty), p.size, p.material]),
+)}
+<h2>Tools</h2>
+<ul>${needed.map(toolItem).join('')}</ul>
+${nice.length ? `<p class="muted">Nice to have:</p><ul>${nice.map(toolItem).join('')}</ul>` : ''}
+${t.notes ? `<h2>Notes</h2><p>${esc(t.notes)}</p>` : ''}
+<h2>Build it</h2>
+<p>Woodshop lays the parts out on your sheets and boards, orders the assembly step by step with a picture of each, and prints it all as a PDF plan. In the app, open <strong>Templates</strong> and choose <strong>${esc(t.name)}</strong>${t.resize.length ? ', then the size you want' : ''}: it opens as your own copy to change.</p>
+<p class="cta"><a class="button" href="../download.html">Download Woodshop</a><a class="button ghost" href="../docs/index.html">Read the docs</a></p>
+</div></section>`;
+    return page({
+        title: `${t.name} plans: cut list, tools and 3D — Woodshop`,
+        description: `Free ${t.name.toLowerCase()} plans${t.overall ? `, ${t.overall}` : ''}: ${t.summary ?? ''} Cut list, what to buy, tools and a 3D plan.`,
+        depth: 1,
+        current: 'plans',
+        body,
+    });
+}
+
+const plansIndex = page({
+    title: 'Free woodworking plans — Woodshop',
+    description: `${templates.length} free furniture plans, each with a cut list, what to buy, the tools and a 3D plan.`,
+    depth: 1,
+    current: 'plans',
+    body: `<section><div class="wrap"><h1>Plans</h1>
+<p class="lede">${templates.length} designs, free. Each has a cut list, what to buy, the tools it takes and a 3D plan, and opens in Woodshop to change.</p>
+<ul class="gallery">${templates
+        .map(
+            (t) =>
+                `<li><a href="${t.id}.html">${themed('../images/templates', t.id, t.name)}<h3>${esc(t.name)}</h3></a><p>${esc([t.overall, t.takes.split(' · ')[0]].filter(Boolean).join(' · '))}</p></li>`,
+        )
+        .join('')}</ul></div></section>`,
+});
+
 // --- Write ---
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'docs'), { recursive: true });
+mkdirSync(join(out, 'plans'), { recursive: true });
+writeFileSync(join(out, 'plans/index.html'), plansIndex);
+for (const t of templates) {
+    writeFileSync(join(out, `plans/${t.id}.html`), templatePage(t));
+    cpSync(join(facts, `${t.id}.html`), join(out, `plans/${t.id}-3d.html`));
+}
+for (const f of ['viewer.js', 'viewer.css']) cpSync(join(root, 'viewer/dist', f), join(out, `plans/${f}`));
 writeFileSync(join(out, 'index.html'), home);
 writeFileSync(join(out, 'download.html'), download);
 writeFileSync(join(out, 'docs/index.html'), docsIndex);
@@ -223,4 +327,4 @@ for (const t of templates)
     for (const theme of ['light', 'dark'])
         if (!existsSync(join(out, `images/templates/${t.id}-${theme}.webp`)))
             throw new Error(`No ${theme} picture for template ${t.id}`);
-console.log(`Built site/dist: ${articles.length} docs pages, ${templates.length} templates.`);
+console.log(`Built site/dist: ${articles.length} docs pages, ${templates.length} template plans.`);

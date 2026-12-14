@@ -1071,7 +1071,17 @@ spec change and nothing leaks into a shared `.woodshop` file or the gallery. Res
   Resize panel on the template page (width, depth, height and the allowed range, with a live
   view and the cut list and cost following), and the result is an ordinary design. Done when: the
   chosen templates lint clean across a grid of sizes (a property test, as quick build's).
-- **8.7 A web page per template.** Build Plans is found through search ("2x4 workbench plans");
+- **8.7 A web page per template.** Done (2026-12-13), not yet published: `npm run site` writes
+  `plans/index.html` and `plans/<id>.html` for each template (picture, size, difficulty, what it
+  takes, resize ranges, front and side drawings, what to buy, hardware, cut list grouped as the app
+  groups it, tools, notes, credit, Download Woodshop) and `plans/<id>-3d.html`, the exported 3D
+  plan with the viewer bundle linked once (`woodshop-export::render_viewer_html_linked`) rather
+  than 3.5 MB inlined per page. The facts come from the core through
+  `crates/woodshop-export/examples/site.rs`, so the pages say what the app says; the Pages
+  workflow (`site.yml`, run by hand) now sets up Rust and builds the viewer. Still the owner's
+  call: turning on Pages, the domain, and then a `sitemap.xml` and canonical links, which need
+  the final address. The original notes follow.
+  Build Plans is found through search ("2x4 workbench plans");
   a desktop app is not. A static site, built in CI from the templates: each template's picture,
   sizes, cut list, tools and the 3D plan page we already export, with Download Woodshop. Hosting
   (GitHub Pages) and the domain are the owner's call.
@@ -1092,7 +1102,7 @@ Ask before starting the phase that needs them. Do not guess.
 | Hosted crash reporting (Sentry) or GitHub issues only | Phase 3 |
 | Plans from known makers: who, and under what licence | Phase 7.14 |
 | Translation: whether to take on French (touches nearly every file) | Phase 7.15 |
-| A website of template pages: whether, where it is hosted, and the domain | Phase 8.7 |
+| Publishing the website: turn on GitHub Pages (the Website workflow is ready) and the domain | Phase 8.7 |
 
 Decided: repository `willard/woodshop-desktop`, public (2026-11-12); updater key
 password-protected, backed up by the owner (2026-11-12); design gallery in a GitHub Discussions
