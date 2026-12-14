@@ -84,6 +84,31 @@ async function openSample(page: Page, theme: Theme): Promise<void> {
     await page.waitForTimeout(2000); // holes cut, frames settled
 }
 
+/** A fresh library in `theme` with a template opened as a new design. */
+async function openTemplate(page: Page, theme: Theme, name: string): Promise<void> {
+    await page.goto('/?empty#/');
+    await page.evaluate((t) => {
+        localStorage.setItem('woodshop.theme', t);
+        localStorage.setItem('woodshop.outline', '1');
+        localStorage.removeItem('woodshop.inspector.closed');
+    }, theme);
+    await page.reload(); // the theme is read as the app loads
+    await page.goto('/?empty#/templates');
+    await page
+        .getByTestId('template-card')
+        .filter({ has: page.getByRole('heading', { name, exact: true }) })
+        .getByTestId('use-template')
+        .click();
+    await expect(page.getByTestId('parts-count')).not.toHaveText('0 parts');
+    const tour = page.getByTestId('tour');
+    if (await tour.isVisible()) await page.keyboard.press('Escape');
+    await expect(tour).toHaveCount(0);
+    await page.waitForTimeout(2000); // holes cut, frames settled
+}
+
+/** Shots of another design than the sample nightstand: the website's front page shows this one. */
+const OPENS: Record<string, string> = { editor: 'Desk with Drawers' };
+
 async function select(page: Page, name: string): Promise<void> {
     await page
         .getByTestId('outline-row')
@@ -190,7 +215,8 @@ test('take the Help Center screenshots', async ({ page }) => {
     for (const theme of ['light', 'dark'] as const) {
         for (const [name, shoot] of Object.entries(SHOTS)) {
             if (ONLY && !ONLY.includes(name)) continue;
-            await openSample(page, theme);
+            if (OPENS[name]) await openTemplate(page, theme, OPENS[name]);
+            else await openSample(page, theme);
             await save(page, name, theme, await shoot(page, theme));
         }
     }

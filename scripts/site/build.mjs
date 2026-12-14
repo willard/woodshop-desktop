@@ -133,7 +133,7 @@ const home = page({
 <h1>Design furniture you can actually build.</h1>
 <p class="lede">Woodshop is a free desktop app for macOS, Windows and Linux. Draw a piece in 3D, let it check the joinery, and take a cut list, sheet layouts and a printable plan to the shop.</p>
 <p class="cta"><a class="button" href="download.html">Download Woodshop</a><a class="button ghost" href="docs/index.html">Read the docs</a></p>
-${themed('images/help', 'editor', 'The Woodshop editor: a parts list, a 3D view of a nightstand and its cut list.', 'shot')}
+${themed('images/help', 'editor', 'The Woodshop editor: a parts list, a 3D view of a desk with drawers and its cut list.', 'shot')}
 </div></section>
 <section><div class="wrap">
 <h2>What it does</h2>
