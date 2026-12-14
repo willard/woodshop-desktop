@@ -51,6 +51,7 @@ pub static TOOLS: &[ToolDef] = &[
     authoring::RENAME_MATERIAL,
     authoring::SET_MATERIAL_THICKNESS,
     authoring::SET_MATERIAL_APPEARANCE,
+    authoring::SET_PART_APPEARANCE,
     authoring::DELETE_MATERIAL,
     authoring::ADD_PART,
     authoring::ADD_PARTS,

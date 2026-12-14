@@ -249,6 +249,18 @@ impl Material {
     }
 }
 
+impl Part {
+    /// How the part looks finished: its own appearance (1.25) if it has one, else its material's.
+    pub fn appearance_on<'a>(&'a self, material: &'a Material) -> Option<&'a Appearance> {
+        self.appearance.as_ref().or(material.appearance.as_ref())
+    }
+
+    /// The kind of finish the part has, bare wood when neither it nor its material sets one.
+    pub fn look_on(&self, material: &Material) -> AppearanceKind {
+        self.appearance_on(material).map_or(AppearanceKind::Wood, |a| a.kind)
+    }
+}
+
 /// How a material looks once finished (1.20).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -332,6 +344,11 @@ pub struct Part {
     /// Edges covered with edge banding (1.16).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub edge_band: Option<Vec<Edge>>,
+    /// This part's own finish (1.25), over its material's: a door painted a different colour from
+    /// the carcase, or a clear top on a painted base. Wood, paint or stain only. `None` = as the
+    /// material.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub appearance: Option<Appearance>,
 }
 
 impl Part {

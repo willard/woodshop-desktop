@@ -8,7 +8,7 @@
  */
 import * as THREE from 'three';
 import type { Spec, Part, Material, Vec3 } from '../spec/types';
-import { createFlatWoodMaterial, shadeGrain, type MaterialProvider } from './materials';
+import { createFlatWoodMaterial, finishedMaterial, shadeGrain, type MaterialProvider } from './materials';
 import { buildPartGeometry } from './geometry/partGeometry';
 import { withDisplayEase } from './ease';
 import {
@@ -51,7 +51,7 @@ export function buildPartMesh(
         round,
     );
     shadeGrain(geometry, part.grainAxis);
-    const mesh = new THREE.Mesh(geometry, materialProvider(material, part));
+    const mesh = new THREE.Mesh(geometry, materialProvider(finishedMaterial(material, part), part));
     // Parts cast onto the floor and onto each other: the shadow inside a cabinet is most of what
     // makes it read as a box rather than a pile of panels.
     mesh.castShadow = true;

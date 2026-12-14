@@ -55,6 +55,15 @@ function appearanceOf(material: Material): Appearance | undefined {
     return material.appearance as Appearance | undefined;
 }
 
+/**
+ * The material as this part is finished: with the part's own appearance (spec 1.25) over the
+ * material's, a door painted a different colour from its carcase. The same object when the part
+ * has none, so everything keyed on the material still sees one material.
+ */
+export function finishedMaterial(material: Material, part: Pick<Part, 'appearance'>): Material {
+    return part.appearance === undefined ? material : { ...material, appearance: part.appearance };
+}
+
 /** The colour each look takes when none is given. */
 export const DEFAULT_LOOK_COLORS: Record<Exclude<AppearanceKind, 'wood'>, string> = {
     paint: '#f1ede4',

@@ -8,6 +8,8 @@ export type { Spec };
 
 export type Material = Spec['materials'][number];
 export type Part = Spec['parts'][number];
+/** A part's own finish over its material's (1.25): wood, paint or stain. */
+export type PartAppearance = NonNullable<Part['appearance']>;
 export type Joint = NonNullable<Spec['joints']>[number];
 export type Group = NonNullable<Spec['groups']>[number];
 export type Movable = NonNullable<Spec['movables']>[number];

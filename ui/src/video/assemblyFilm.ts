@@ -13,7 +13,13 @@ import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import type { Spec } from '@/spec';
 import { assemblyOrder } from '@/cutlist';
 import { buildPropsGroup, buildSpecGroup } from '@/engine/buildScene';
-import { createGrainTexture, disposeOwnMap, grainReady, woodMaterialProvider } from '@/engine/materials';
+import {
+    createGrainTexture,
+    disposeOwnMap,
+    finishedMaterial,
+    grainReady,
+    woodMaterialProvider,
+} from '@/engine/materials';
 import { explodedPositions } from '@/engine/explode';
 import { loadKeptModel } from '@/engine/importedModels';
 import { isSoftwareRenderer } from '@/engine/EditorEngine';
@@ -312,7 +318,7 @@ class FilmStage {
         const lookOfPart = new Map(
             spec.parts.map((p) => {
                 const material = spec.materials.find((m) => m.id === p.materialId);
-                return [p.id, material === undefined ? 'wood' : lookOf(material)];
+                return [p.id, material === undefined ? 'wood' : lookOf(finishedMaterial(material, p))];
             }),
         );
         for (const child of this.parts.children) {

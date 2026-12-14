@@ -157,6 +157,48 @@ export class SetPositions implements Command {
 }
 
 type Edge = 'l0' | 'l1' | 'w0' | 'w1';
+type PartAppearance = NonNullable<Part['appearance']>;
+
+/**
+ * Gives parts their own finish over their material's (spec 1.25): a door painted a different
+ * colour from the carcase. `undefined` takes them back to their material's look.
+ */
+export class SetPartAppearance implements Command {
+    readonly label: string;
+    private readonly before = new Map<string, PartAppearance | undefined>();
+
+    constructor(
+        private readonly partIds: readonly string[],
+        private readonly appearance: PartAppearance | undefined,
+    ) {
+        this.label = partIds.length === 1 ? 'Finish' : `Finish ${partIds.length} parts`;
+    }
+
+    do(spec: Spec): Spec {
+        const ids = new Set(this.partIds);
+        return {
+            ...spec,
+            parts: spec.parts.map((p) => {
+                if (!ids.has(p.id)) return p;
+                this.before.set(p.id, p.appearance);
+                const { appearance: _, ...rest } = p;
+                return this.appearance === undefined ? rest : { ...rest, appearance: { ...this.appearance } };
+            }),
+        };
+    }
+
+    undo(spec: Spec): Spec {
+        return {
+            ...spec,
+            parts: spec.parts.map((p) => {
+                if (!this.before.has(p.id)) return p;
+                const was = this.before.get(p.id);
+                const { appearance: _, ...rest } = p;
+                return was === undefined ? rest : { ...rest, appearance: was };
+            }),
+        };
+    }
+}
 
 /** Sets which edges of a part are covered with edge banding (an empty list removes it). */
 export class SetEdgeBand implements Command {

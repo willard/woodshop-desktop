@@ -5,6 +5,7 @@
 import { Lock, LockOpen, X } from 'lucide-react';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { HardwareMount, Movable, Op, Part, Species } from '@/spec';
+import type { Appearance, PartAppearance } from '@/spec/types';
 import type { HardwarePatch, PlacementRequest } from '@/engine';
 import { MovableFittings, PartHardware } from './HardwareFittings';
 import { MirrorButtons } from './MirrorButtons';
@@ -25,6 +26,7 @@ import {
 import { opSummary } from '@/spec/opLabel';
 import { movableKindLabel } from '@/spec/movables';
 import { Section } from './InspectorSection';
+import { PartLook } from './MaterialLook';
 import { Popover } from './Popover';
 import {
     DOWEL_SIZES,
@@ -52,6 +54,10 @@ export interface PartInspectorProps {
     sheet?: boolean;
     /** Sets the edges covered with edge banding. */
     onEdgeBand(edges: Edge[]): void;
+    /** The material's own finish, which the part takes unless it has its own (spec 1.25). */
+    materialLook?: Appearance;
+    /** Sets the part's own finish; `undefined` goes back to the material's. */
+    onAppearance(appearance: PartAppearance | undefined): void;
     dowel: string | null;
     /** False while exploded/open — click-to-place is blocked there. */
     canPlace: boolean;
@@ -1274,6 +1280,15 @@ export function PartInspector(p: PartInspectorProps) {
                     onRemove={p.onRemoveHardware}
                     selectedId={p.selectedHardwareId}
                     onSelect={p.onSelectHardware}
+                />
+            </Section>
+
+            <Section id="finish" title="Finish">
+                <PartLook
+                    appearance={part.appearance as Appearance | undefined}
+                    materialLook={p.materialLook}
+                    label={part.name}
+                    onChange={p.onAppearance}
                 />
             </Section>
 

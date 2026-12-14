@@ -1,7 +1,7 @@
 //! How much surface there is to finish: both faces and all four edges of every part (a round part's
 //! barrel and ends), joinery and hidden faces counted too, so finish bought on it is never short.
 //! Painted parts need paint instead of a clear coat, stained parts a stain under it, and glass and
-//! metal nothing (1.20).
+//! metal nothing (1.20). A part can carry its own finish over its material's (1.25).
 
 use super::Coating;
 use crate::spec::{AppearanceKind, Material, MaterialType, Part, Spec};
@@ -33,7 +33,7 @@ fn parts_with_material(spec: &Spec) -> impl Iterator<Item = (&Part, &Material)> 
 /// and metal are left out.
 pub fn finish_area(spec: &Spec) -> f64 {
     parts_with_material(spec)
-        .filter(|(_, m)| matches!(m.look(), AppearanceKind::Wood | AppearanceKind::Stain))
+        .filter(|(p, m)| matches!(p.look_on(m), AppearanceKind::Wood | AppearanceKind::Stain))
         .map(|(p, m)| part_area(p, m))
         .sum()
 }
@@ -42,7 +42,7 @@ pub fn finish_area(spec: &Spec) -> f64 {
 pub fn coatings(spec: &Spec) -> Vec<Coating> {
     let mut rows: Vec<Coating> = Vec::new();
     for (part, material) in parts_with_material(spec) {
-        let Some(look) = material.appearance.as_ref() else {
+        let Some(look) = part.appearance_on(material) else {
             continue;
         };
         if !matches!(look.kind, AppearanceKind::Paint | AppearanceKind::Stain) {
@@ -125,5 +125,31 @@ mod tests {
         assert_eq!(rows[1].kind, AppearanceKind::Stain);
         // Only the stained rail takes a clear coat: paint covers the panels and glass needs none.
         assert!((finish_area(&spec) - one).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_part_painted_its_own_colour_buys_its_own_paint() {
+        let raw = json!({
+            "specVersion": spec::migrate::CURRENT_SPEC_VERSION, "name": "Cabinet", "units": "in",
+            "materials": [{ "id": "ply", "name": "Plywood", "type": "sheet", "thickness": 0.75,
+                "appearance": { "kind": "paint", "color": "#ffffff", "name": "White" } }],
+            "parts": [
+                { "id": "side", "name": "Side", "materialId": "ply", "size": { "l": 24, "w": 12 },
+                  "transform": { "pos": [0, 0, 0] } },
+                { "id": "door", "name": "Door", "materialId": "ply", "size": { "l": 24, "w": 12 },
+                  "transform": { "pos": [0, 0, 2] },
+                  "appearance": { "kind": "paint", "color": "#8a9a5b", "name": "Sage green" } },
+                { "id": "top", "name": "Top", "materialId": "ply", "size": { "l": 24, "w": 12 },
+                  "transform": { "pos": [0, 0, 4] }, "appearance": { "kind": "wood" } },
+            ],
+        });
+        let spec = spec::from_value(spec::migrate_to_latest(raw).unwrap()).unwrap();
+        let each = (2.0 * 288.0 + 2.0 * (24.0 * 0.75 + 12.0 * 0.75)) / 144.0;
+        let rows = coatings(&spec);
+        let names: Vec<_> = rows.iter().map(|r| r.name.as_deref().unwrap_or("")).collect();
+        assert_eq!(names, ["White", "Sage green"]);
+        assert!(rows.iter().all(|r| (r.area - each).abs() < 1e-9));
+        // The clear top over a painted material takes a clear coat; the painted parts don't.
+        assert!((finish_area(&spec) - each).abs() < 1e-9);
     }
 }

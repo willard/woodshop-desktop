@@ -36,7 +36,7 @@ fn part(w: &Woodshop, project: i64, id: &str) -> Value {
 
 #[test]
 fn every_tool_has_a_unique_name_and_an_object_schema() {
-    assert_eq!(tools::TOOLS.len(), 44);
+    assert_eq!(tools::TOOLS.len(), 45);
     let mut names: Vec<_> = tools::TOOLS.iter().map(|t| t.name).collect();
     names.sort_unstable();
     names.dedup();
@@ -1135,6 +1135,41 @@ fn a_material_can_be_painted_and_back_to_bare_wood() {
     ok(&w, "set_material_appearance", bare);
     let material = &ok(&w, "get_design", json!({ "project_id": id }))["spec"]["materials"][0];
     assert!(material.get("appearance").is_none(), "{material}");
+}
+
+#[test]
+fn some_parts_can_be_painted_their_own_colour_and_back() {
+    let w = woodshop();
+    let id = ok(&w, "start_from_template", json!({ "template": "record-stand" }))["projectId"]
+        .as_i64()
+        .unwrap();
+    let spec = ok(&w, "get_design", json!({ "project_id": id }))["spec"].clone();
+    let parts: Vec<String> = spec["parts"].as_array().unwrap()[..2]
+        .iter()
+        .map(|p| p["id"].as_str().unwrap().to_owned())
+        .collect();
+    let paint = json!({ "project_id": id, "part_ids": parts, "kind": "paint",
+        "color": "#1f3a5f", "name": "Navy" });
+    let done = ok(&w, "set_part_appearance", paint);
+    assert!(done["summary"].as_str().unwrap().ends_with("are now paint, Navy."), "{done}");
+    let after = ok(&w, "get_design", json!({ "project_id": id }))["spec"].clone();
+    assert_eq!(
+        after["parts"][0]["appearance"],
+        json!({ "kind": "paint", "color": "#1f3a5f", "name": "Navy" })
+    );
+    assert!(after["parts"][2].get("appearance").is_none());
+    // The material is untouched: same stock, same cut list.
+    assert_eq!(after["materials"], spec["materials"]);
+
+    let bad = json!({ "project_id": id, "part_ids": [parts[0]], "kind": "glass" });
+    assert!(err(&w, "set_part_appearance", bad).starts_with("kind must be one of"));
+    let missing = json!({ "project_id": id, "part_ids": ["p_nope"], "kind": "paint" });
+    assert!(err(&w, "set_part_appearance", missing).starts_with("No part \"p_nope\""));
+
+    let back = json!({ "project_id": id, "part_ids": parts, "kind": "material" });
+    ok(&w, "set_part_appearance", back);
+    let after = ok(&w, "get_design", json!({ "project_id": id }))["spec"].clone();
+    assert!(after["parts"][0].get("appearance").is_none(), "{}", after["parts"][0]);
 }
 
 #[test]

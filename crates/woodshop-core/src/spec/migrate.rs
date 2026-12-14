@@ -7,7 +7,7 @@
 use serde_json::{Map, Value};
 use thiserror::Error;
 
-pub const CURRENT_SPEC_VERSION: &str = "1.24";
+pub const CURRENT_SPEC_VERSION: &str = "1.25";
 
 #[derive(Debug, Error, PartialEq)]
 pub enum MigrateError {
@@ -50,6 +50,7 @@ const STEPS: &[(&str, &str, Step)] = &[
     ("1.21", "1.22", |s| stamp(s, "1.22")), // cutouts
     ("1.22", "1.23", |s| stamp(s, "1.23")), // stretch planes
     ("1.23", "1.24", birch_veneer),         // birch
+    ("1.24", "1.25", |s| stamp(s, "1.25")), // a part's own finish
 ];
 
 fn stamp(mut spec: Map<String, Value>, to: &str) -> Map<String, Value> {
@@ -185,7 +186,7 @@ mod tests {
         let out = migrate_to_latest(v).unwrap();
         assert_eq!(
             out,
-            json!({"specVersion": "1.24", "meta": {"notes": "n"}, "joints": []})
+            json!({"specVersion": "1.25", "meta": {"notes": "n"}, "joints": []})
         );
     }
 
@@ -195,7 +196,7 @@ mod tests {
         let out = migrate_to_latest(v).unwrap();
         assert_eq!(
             out,
-            json!({"specVersion": "1.24", "materials": [{"id": "m", "species": "oak"}]})
+            json!({"specVersion": "1.25", "materials": [{"id": "m", "species": "oak"}]})
         );
     }
 
@@ -203,19 +204,19 @@ mod tests {
     fn a_1_20_design_opens_as_current_with_no_author() {
         let v = json!({"specVersion": "1.20", "meta": {"tags": ["shelf"]}});
         let out = migrate_to_latest(v).unwrap();
-        assert_eq!(out, json!({"specVersion": "1.24", "meta": {"tags": ["shelf"]}}));
+        assert_eq!(out, json!({"specVersion": "1.25", "meta": {"tags": ["shelf"]}}));
     }
 
     #[test]
     fn a_1_22_design_opens_as_1_23_at_a_fixed_size() {
         let v = json!({"specVersion": "1.22", "meta": {"tags": ["shelf"]}});
         let out = migrate_to_latest(v).unwrap();
-        assert_eq!(out, json!({"specVersion": "1.24", "meta": {"tags": ["shelf"]}}));
+        assert_eq!(out, json!({"specVersion": "1.25", "meta": {"tags": ["shelf"]}}));
     }
 
     #[test]
     fn current_is_untouched() {
-        let v = json!({"specVersion": "1.24", "joints": [{"type": "butt"}]});
+        let v = json!({"specVersion": "1.25", "joints": [{"type": "butt"}]});
         assert_eq!(migrate_to_latest(v.clone()).unwrap(), v);
     }
 
@@ -241,6 +242,6 @@ mod tests {
             species,
             [Some("birch"), Some("maple"), Some("maple"), None, Some("maple")]
         );
-        assert_eq!(out["specVersion"], "1.24");
+        assert_eq!(out["specVersion"], "1.25");
     }
 }

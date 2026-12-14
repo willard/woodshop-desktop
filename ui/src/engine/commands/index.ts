@@ -37,6 +37,7 @@ export {
     CopyPart,
     SetPositions,
     SetEdgeBand,
+    SetPartAppearance,
     SpliceOps,
     copyStep,
     copyNames,

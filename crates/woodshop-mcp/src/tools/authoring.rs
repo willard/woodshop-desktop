@@ -155,7 +155,7 @@ pub const SET_MATERIAL_APPEARANCE: ToolDef = ToolDef {
         stock) or `wood` (bare or clear-finished, the default). Every part of the material takes it, in \
         the 3D view, the exports and the video. Give a paint or stain its colour as #rrggbb and, \
         optionally, the name on the can: the cut list then lists the paint by name with the area it \
-        covers. To paint only some parts, add a second material for them and set_part_material.",
+        covers. To paint only some parts (a door a different colour), use set_part_appearance.",
     read_only: false,
     schema: || {
         object(
@@ -214,6 +214,93 @@ pub const SET_MATERIAL_APPEARANCE: ToolDef = ToolDef {
 
 /// The looks a material can have (spec 1.20).
 const APPEARANCES: &[&str] = &["wood", "paint", "stain", "glass", "metal"];
+
+/// The looks a part can take over its material's (spec 1.25), and `material` to go back to it.
+const PART_APPEARANCES: &[&str] = &["wood", "paint", "stain", "material"];
+
+pub const SET_PART_APPEARANCE: ToolDef = ToolDef {
+    name: "set_part_appearance",
+    description: "Give some parts their own finish, over their material's: paint a door a different \
+        colour from the carcase, stain a top, or leave a top bare (`wood`) on a painted base. `paint` \
+        hides the grain, `stain` tints it; give the colour as #rrggbb and, optionally, the name on the \
+        can, and the cut list lists each paint by name with the area it covers. `material` takes the \
+        parts back to their material's look. The parts keep their material, so the cut list and \
+        sheet layouts don't change. For glass or metal, use set_material_appearance on a material.",
+    read_only: false,
+    schema: || {
+        object(
+            json!({
+                "project_id": integer(PROJECT_ID),
+                "part_ids": array(json!({ "type": "string" }), "The parts to finish (from get_design)."),
+                "kind": one_of(PART_APPEARANCES, "wood, paint, stain, or material to go back to the material's look."),
+                "color": string("Optional colour as #rrggbb, e.g. \"#8a9a5b\" for a sage green paint."),
+                "name": string("Optional: what the colour is called on the can, e.g. \"Sage green\"."),
+            }),
+            &["project_id", "part_ids", "kind"],
+        )
+    },
+    run: |w, args| {
+        let project_id = args.project_id(PROVIDE_PROJECT)?;
+        let wanted: Vec<String> = args
+            .opt_array("part_ids", 500)?
+            .ok_or("Provide part_ids: the parts to finish (see get_design).")?
+            .iter()
+            .map(|v| {
+                v.as_str()
+                    .map(str::to_owned)
+                    .ok_or("part_ids must be a list of part ids.")
+            })
+            .collect::<Result<_, _>>()?;
+        if wanted.is_empty() {
+            return Err("Provide at least one part id in part_ids.".into());
+        }
+        let kind = args.enumerated(
+            "kind",
+            PART_APPEARANCES,
+            "kind must be one of wood, paint, stain or material.",
+            "Provide kind: wood, paint, stain or material.",
+        )?;
+        let color = args.opt_str("color")?;
+        if let Some(c) = color
+            && !(c.len() == 7 && c.starts_with('#') && c[1..].chars().all(|ch| ch.is_ascii_hexdigit()))
+        {
+            return Err(format!("color must be #rrggbb, e.g. \"#8a9a5b\"; got \"{c}\"."));
+        }
+        let colour_name = args.opt_str_max("name", 60)?.map(str::trim).filter(|n| !n.is_empty());
+        let design = w.load_editable(project_id)?;
+        let mut names = Vec::new();
+        for id in &wanted {
+            let part = find(&design.draft, "parts", id).ok_or_else(|| no_part(id))?;
+            names.push(text(part, "name").to_owned());
+        }
+        let look = (kind != "material").then(|| compact(json!({ "kind": kind, "color": color, "name": colour_name })));
+        let label = if names.len() == 1 {
+            names[0].clone()
+        } else {
+            format!("{} parts", names.len())
+        };
+        let result = w.apply(&design, &format!("Finish {label}"), true, |spec| {
+            for id in &wanted {
+                map_one(spec, "parts", id, |p| match &look {
+                    Some(look) => {
+                        p.insert("appearance".into(), look.clone());
+                    }
+                    None => {
+                        p.remove("appearance");
+                    }
+                });
+            }
+        });
+        let what = match (kind, colour_name.or(color)) {
+            ("material", _) => "finished as its material".to_owned(),
+            ("wood", _) => "bare wood".to_owned(),
+            (k, Some(c)) => format!("{k}, {c}"),
+            (k, None) => k.to_owned(),
+        };
+        let verb = if names.len() == 1 { "is" } else { "are" };
+        w.render(result, &design, &format!("{} {verb} now {what}.", names.join(", ")))
+    },
+};
 
 pub const SET_MATERIAL_THICKNESS: ToolDef = ToolDef {
     name: "set_material_thickness",

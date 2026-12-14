@@ -22,6 +22,11 @@ All notable changes to Woodshop are listed here. The format follows
   (format 1.24): the birch plywood templates now look like birch instead of maple, and a design
   saved with "Birch Plywood" marked maple opens as birch. Changing the veneer renames the material
   sensibly ("Birch Plywood" becomes "Oak Plywood", not "Oak — Birch Plywood").
+- Paint or stain a single part (format 1.25): the Inspector has a Finish section where a part can
+  be painted or stained its own colour, or left bare on a painted piece, instead of taking its
+  material's look. Select several parts to finish them all at once. The part keeps its material,
+  so the cut list and sheet layouts don't change, and the shopping list names each paint with the
+  area it covers. The assistant can do the same with `set_part_appearance`.
 - Hinges and drawer slides move like the real ones when you open a door, lid or drawer. Each comes
   in two halves: the half on the door or drawer moves with it, and the half screwed to the cabinet
   stays put. A concealed hinge keeps its mounting plate and arm on the cabinet side, with a link to

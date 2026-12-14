@@ -126,6 +126,7 @@ export {
     CopyPart,
     SetPositions,
     SetEdgeBand,
+    SetPartAppearance,
     SpliceOps,
     MirrorCopy,
     copyStep,

@@ -1330,6 +1330,26 @@ test('banded edges add edge banding to the cut list', async ({ page }) => {
     await expect(page.getByTestId('hardware-line').filter({ hasText: 'edge banding' })).toHaveCount(0);
 });
 
+test('one part can be painted its own colour, and the cut list names that paint', async ({ page }) => {
+    await page.goto('/#/projects/1');
+    await page.getByTestId('outline').getByRole('button', { name: 'Top', exact: true }).click();
+    await page.getByTestId('inspector-tab').click();
+    const kind = page.getByTestId('part-look-kind');
+    await expect(kind).toHaveValue('material');
+    await kind.selectOption('paint');
+    await page.getByTestId('part-look').getByRole('button', { name: 'Navy' }).click();
+    await expect(page.getByTestId('lint-badge')).toContainText('Buildable');
+
+    // Only the top is painted: the rest of the material still takes a clear finish.
+    await page.getByTestId('cutlist-toggle').click();
+    await expect(page.getByTestId('cutlist-coating')).toContainText('Paint, Navy:');
+    await expect(page.getByTestId('cutlist-finish')).toContainText('Clear finish:');
+
+    await page.getByTestId('undo').click();
+    await page.getByTestId('undo').click();
+    await expect(page.getByTestId('cutlist-coating')).toHaveCount(0);
+});
+
 test('the inspector adds a cut from one menu, says it in plain words, and remembers folded sections', async ({
     page,
 }) => {

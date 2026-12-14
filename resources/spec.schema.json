@@ -13,7 +13,7 @@
     ],
     "properties": {
         "specVersion": {
-            "const": "1.24"
+            "const": "1.25"
         },
         "units": {
             "const": "in",
@@ -486,6 +486,35 @@
                     "uniqueItems": true,
                     "maxItems": 4,
                     "description": "Edges covered with edge banding (1.16): l0/l1 run the part's length, w0/w1 its width. The cut list totals the banding to buy."
+                },
+                "appearance": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                        "kind"
+                    ],
+                    "properties": {
+                        "kind": {
+                            "enum": [
+                                "wood",
+                                "paint",
+                                "stain"
+                            ],
+                            "description": "wood = bare or clear-finished, even on a painted material; paint = opaque, grain hidden; stain = a tint the grain shows through."
+                        },
+                        "color": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-fA-F]{6}$",
+                            "description": "The paint, or the stain's tint, as #rrggbb."
+                        },
+                        "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60,
+                            "description": "What the colour is called on the can, e.g. Sage green; the shopping list names it."
+                        }
+                    },
+                    "description": "This part's own finish (1.25), over its material's: a door painted a different colour from the carcase, or a clear top on a painted base. Absent = as the material."
                 }
             }
         },

@@ -36,6 +36,7 @@ import {
     evenPositions,
     SetPositions,
     SetEdgeBand,
+    SetPartAppearance,
     DuplicatePart,
     MirrorCopy,
     EditorDocument,
@@ -135,6 +136,8 @@ import { AddPartDialog } from './AddPartDialog';
 import { CutListPanel } from './CutListPanel';
 import { GroupInspector } from './GroupInspector';
 import { MirrorButtons } from './MirrorButtons';
+import { MultiPartLook } from './MaterialLook';
+import type { Appearance, PartAppearance } from '@/spec/types';
 import { HardwareDialog } from './HardwareDialog';
 import { PropsDialog } from './PropsDialog';
 import { api } from '@/app/api';
@@ -502,6 +505,12 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
             setBuildStep(null);
             engine.setHidden(hiddenIds);
             engine.setHighlight([]);
+        }
+
+        function finishSelection(look: PartAppearance | undefined): void {
+            const ids = [...doc.selectedIds];
+            if (ids.length === 0) return;
+            tryExecute(() => doc.execute(new SetPartAppearance(ids, look)));
         }
 
         function hideSelection(): void {
@@ -1374,6 +1383,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                                 </div>
                             </div>
                         )}
+                        <MultiPartLook spec={spec} ids={selectedIds} onChange={finishSelection} />
                         <MirrorButtons onMirror={mirror} />
                         <button
                             className="border-fg/10 text-muted hover:bg-fg/5 h-9 rounded-lg border text-xs"
@@ -1404,6 +1414,10 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                         sheet={selectedMaterial?.type === 'sheet'}
                         onEdgeBand={(edges) =>
                             tryExecute(() => doc.execute(new SetEdgeBand(selected.id, edges)))
+                        }
+                        materialLook={selectedMaterial?.appearance as Appearance | undefined}
+                        onAppearance={(look) =>
+                            tryExecute(() => doc.execute(new SetPartAppearance([selected.id], look)))
                         }
                         dowel={
                             selectedMaterial?.type === 'round'

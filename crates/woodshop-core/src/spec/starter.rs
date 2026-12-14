@@ -155,6 +155,7 @@ pub fn minimal(name: &str, opts: &StarterOptions) -> Spec {
             qty: None,
             locked: None,
             edge_band: None,
+            appearance: None,
         }],
         materials: vec![material],
         joints: Some(vec![]),

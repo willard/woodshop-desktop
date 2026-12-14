@@ -73,8 +73,13 @@ Conventions (build-plan §3.1), all dimensions in decimal inches:
 - A material may set `appearance` (1.20) for how it looks once finished: `{ "kind": "paint",
   "color": "#8a9a5b", "name": "Sage green" }`. Kinds: `wood` (bare or clear, the same as no
   appearance), `paint` (opaque, the grain hidden), `stain` (a tint over the grain), `glass` and
-  `metal`. `color` is `#rrggbb`; `name` is what the can says, for the shopping list. To paint only
-  some parts, give them a material of their own. Use `set_material_appearance`.
+  `metal`. `color` is `#rrggbb`; `name` is what the can says, for the shopping list. Use
+  `set_material_appearance`.
+- A part's own finish (1.25): a part can carry `appearance` too, over its material's, with kind
+  `wood`, `paint` or `stain` only: a door painted a different colour from the carcase, or a bare
+  top on a painted base. The part keeps its material, so the cut list and sheet layouts don't
+  change; the paint is listed by colour with the area it covers. Use `set_part_appearance`
+  (`kind: "material"` removes it).
 - Curved edges: `{ "type": "curve", "edge": "l1", "kind": "arc", "height": 4 }` domes the named
   edge — its corners drop inward by `height` while the midpoint stays (a headboard top). `kind:
   "round"` with `radius` rounds the edge's corners; add `"corner": "w1"` (an adjacent edge) to
