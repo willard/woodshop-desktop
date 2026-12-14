@@ -918,7 +918,9 @@ the owner to check, as computer use of the app is declined.
   `<name> for the gallery.zip` (the `.woodshop` file without versions or notes, and the 3D plan
   without shop notes) and `<name>.png` beside it, shows them, and opens
   `discussions/new?category=gallery` with the title and the size, materials and pieces filled in.
-  Done when the owner has made the Gallery category (slug `gallery`) and posted one design.
+  Done (2026-12-13): Discussions are on, the Gallery category (slug `gallery`) is made, and the
+  first post is up (discussions/2, Mobile Miter Saw Table). Its zip holds the `.woodshop` file
+  (no versions or notes) and the 3D plan (no shop notes), as intended.
 - **7.13 See it in your room.** three's `USDZExporter`; the exported 3D plan gets a View in your
   room link (`rel="ar"`, AR Quick Look) on iPad and iPhone, and Android's Scene Viewer takes the
   glTF. A plan opened from the Files app runs without scripts (Phase 6), so this needs Safari.
