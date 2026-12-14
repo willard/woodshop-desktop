@@ -169,6 +169,7 @@ pub fn minimal(name: &str, opts: &StarterOptions) -> Spec {
             tags: None,
             build_steps: None,
             author: None,
+            resize: None,
         }),
     }
 }

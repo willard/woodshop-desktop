@@ -372,6 +372,19 @@ their stock, and a fully connected assembly with no floating parts.
   two, or a step naming a part that is gone. `delete_part` takes a deleted part out of the steps.
   These are the user's: leave them as they are unless asked.
 
+## Stretch planes (spec 1.23)
+
+- `meta.resize` makes a design resizable: for `width` (world x), `depth` (z) and `height` (y), an
+  object `{ "at": [planes], "min", "max" }`, inches. `at` lists world coordinates on that axis;
+  `min` and `max` bound the overall size. Resizing shares the change equally between the planes:
+  a part crossing a plane grows along its length or width, a part past it moves, and its ops and
+  hardware past the plane move with that end. The piece stays centred across x and z and on the
+  floor, and the planes move into the middle of what grew.
+- Put each plane in a gap, or through the parts that should grow, never on a part's face. Every
+  part a plane crosses must be square to the axis and grow along its length or width; lumber and
+  dowels only along their length. `resize_design` refuses a design without planes, a size out of
+  range, or a part that cannot stretch, naming it. Never add or move planes unless asked.
+
 ## Credit (spec 1.21)
 
 - `meta.author` credits the maker a plan comes from: `{ "name", "url"?, "license"? }`, with

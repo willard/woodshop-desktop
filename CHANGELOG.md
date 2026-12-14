@@ -8,6 +8,12 @@ All notable changes to Woodshop are listed here. The format follows
 
 ### Added
 
+- Choose a size: the bookshelf, the bookcase with doors and the workbench open with their width,
+  depth and height to type, each within a range, and every part follows. Shelves stay evenly
+  spaced, doors grow with their opening, cuts and hardware move with their end of a part, and the
+  drawing and what to buy change as you type. A template says where it may stretch (format 1.23),
+  so a design made from it can be resized again, and agents can do it with `resize_design` or by
+  giving the sizes to `start_from_template`.
 - What it takes: each template card says roughly how many hours it takes in the shop, the kinds
   of cut ("straight cuts, dados") and joint ("screwed joints, pocket holes") and how many tools,
   and the templates filter by time (an afternoon, a day, a weekend) and by no router. The same

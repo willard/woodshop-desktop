@@ -13,7 +13,7 @@
     ],
     "properties": {
         "specVersion": {
-            "const": "1.22"
+            "const": "1.23"
         },
         "units": {
             "const": "in",
@@ -149,6 +149,22 @@
                                 "maxLength": 1000,
                                 "description": "Anything to say about the step, printed first under it."
                             }
+                        }
+                    }
+                },
+                "resize": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "description": "Where the design may stretch, and how far (added in 1.23): a template made resizable. Resizing moves the planes into the middle of what grew, so a resized design can be resized again.",
+                    "properties": {
+                        "width": {
+                            "$ref": "#/$defs/stretch"
+                        },
+                        "depth": {
+                            "$ref": "#/$defs/stretch"
+                        },
+                        "height": {
+                            "$ref": "#/$defs/stretch"
                         }
                     }
                 }
@@ -1618,6 +1634,38 @@
                 }
             },
             "description": "A simple shape you size yourself, shown as a prop (added in 1.22). Its `color` is the body; its `accent` a tote's lid and rim, or a box or round's lid."
+        },
+        "stretch": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "at",
+                "min",
+                "max"
+            ],
+            "description": "Planes across one world axis where the design stretches, and the overall size it may take (added in 1.23). A part crossing a plane grows; a part past it moves. A change in size is shared equally between the planes.",
+            "properties": {
+                "at": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 12,
+                    "uniqueItems": true,
+                    "items": {
+                        "type": "number"
+                    },
+                    "description": "Each plane's world coordinate on the axis, in inches: x for width, z for depth, y for height. Put each in a gap or across the parts that should grow, never on a part's face."
+                },
+                "min": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "The smallest overall size, in inches."
+                },
+                "max": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "The largest overall size, in inches."
+                }
+            }
         }
     }
 }

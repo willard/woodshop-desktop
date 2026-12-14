@@ -8,7 +8,7 @@ use serde::Serialize;
 
 use crate::cutlist::{CutListConfig, compute_cut_list};
 use crate::geometry::{OverallSize, overall_size};
-use crate::spec::{self, Author, Difficulty, Spec};
+use crate::spec::{self, Author, Difficulty, Resize, Spec};
 
 /// What the gallery says about each template, for someone choosing one: kept apart from the
 /// design's own `meta.notes`, which are build notes for the maker (and for agents).
@@ -45,6 +45,8 @@ pub struct TemplateSummary {
     pub tools: Vec<String>,
     /// What it takes: hours, kinds of cut and joint, the tool count.
     pub effort: crate::effort::Effort,
+    /// Where it may stretch and how far (`meta.resize`); `None` = a fixed size.
+    pub resize: Option<Resize>,
 }
 
 /// Every template, sorted by name.
@@ -59,6 +61,7 @@ pub fn all() -> Vec<TemplateSummary> {
                 tags: None,
                 build_steps: None,
                 author: None,
+                resize: None,
             });
             let totals = compute_cut_list(&spec, CutListConfig::default()).totals;
             Some(TemplateSummary {
@@ -75,6 +78,7 @@ pub fn all() -> Vec<TemplateSummary> {
                 board_feet: totals.board_feet,
                 tools: crate::tools::card_tools(&spec),
                 effort: crate::effort::effort(&spec),
+                resize: meta.resize,
             })
         })
         .collect();

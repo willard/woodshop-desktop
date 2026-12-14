@@ -92,14 +92,20 @@ pub const START_FROM_TEMPLATE: ToolDef = ToolDef {
     name: "start_from_template",
     description: "Start a NEW Woodshop design from a built-in template (side table, bookshelf, workbench, \
         …). Call with no arguments to list the available templates; pass a template id to create a \
-        project from it, then reshape it with the edit and authoring tools. Returns the new design id. \
-        Instant.",
+        project from it, then reshape it with the edit and authoring tools. A resizable template (its \
+        listing has `resize`, with each size's range) also takes width, depth and height in inches and \
+        comes out at that size, as resize_design would make it. Returns the new design id. Instant.",
     read_only: false,
     schema: || {
         object(
-            json!({ "template": string(
-                "Template id to start from (e.g. \"side-table\"). Omit to list the available templates."
-            ) }),
+            json!({
+                "template": string(
+                    "Template id to start from (e.g. \"side-table\"). Omit to list the available templates."
+                ),
+                "width": number("Resizable templates only: overall width (world x), inches."),
+                "depth": number("Resizable templates only: overall depth (world z), inches."),
+                "height": number("Resizable templates only: overall height (world y), inches."),
+            }),
             &[],
         )
     },
@@ -120,6 +126,16 @@ fn start_from_template(w: &Woodshop, args: &Args) -> Outcome {
         let ids: Vec<&str> = templates::all().iter().map(|t| t.id).collect();
         format!("No template \"{id}\". Available: {}.", ids.join(", "))
     })?;
+    let to = woodshop_core::resize::ResizeTo {
+        width: args.opt_num("width", 1.0, 240.0)?,
+        depth: args.opt_num("depth", 1.0, 240.0)?,
+        height: args.opt_num("height", 1.0, 240.0)?,
+    };
+    let spec = if to == woodshop_core::resize::ResizeTo::default() {
+        spec
+    } else {
+        woodshop_core::resize::resize(&spec, &to, woodshop_core::units::Units::Decimal)?
+    };
     let project = seed(w, &spec.name, &spec, "From template")?;
     Ok(json!({
         "projectId": project.id,

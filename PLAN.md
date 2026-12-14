@@ -1044,7 +1044,22 @@ spec change and nothing leaks into a shared `.woodshop` file or the gallery. Res
 
 ### 8b. Bigger bets (owner decides first)
 
-- **8.6 Resize a template.** Build Plans' core idea: three sliders and the whole plan follows.
+- **8.6 Resize a template.** Done (2026-12-13) with stretch planes, the owner's choice. Spec 1.23
+  `meta.resize` (`Resize`, `Stretch`: `at`, `min`, `max` per width, depth and height);
+  `woodshop-core::resize` (`resize(spec, ResizeTo, units)`): parts crossing a plane grow along
+  their length or width with their ops and mounts past it remapped, parts and props past it move,
+  the piece stays centred in x and z and on the floor, and the planes move to the middle of the
+  stretch so it resizes again (and back exactly). Refused in words: no planes, out of range, a part
+  at an angle, through its thickness, or lumber getting wider. Planes on the bookshelf, the
+  bookcase with doors (one plane per door, so both grow) and the workbench;
+  `tests/resize.rs` resizes each across its range (5 sizes per axis) with no new design check, no
+  new overlap, the size asked for, and back. WASM `resizeSpec`; `TemplateSummary.resize`; Tauri
+  `get_template`; `ResizeTemplateDialog` on the template page (Choose a size: the three sizes with
+  their ranges, the front or side drawing and what to buy following); MCP `resize_design` (44
+  tools) and sizes on `start_from_template`. Note for the owner: the bookshelf's widest (42") draws
+  the app's sag advisory on its shelves past about 36", as it should; narrow the range if a
+  template should never warn. The original notes follow.
+  Build Plans' core idea: three sliders and the whole plan follows.
   Quick build (7.4) does it for four plain kinds; a template is fixed JSON. Two ways:
   - Stretch planes: a template names its stretch planes (`meta.resize`, spec 1.23: for each of
     width, depth and height, a plane and a range), and a part crossing a plane grows while a part
@@ -1077,12 +1092,12 @@ Ask before starting the phase that needs them. Do not guess.
 | Hosted crash reporting (Sentry) or GitHub issues only | Phase 3 |
 | Plans from known makers: who, and under what licence | Phase 7.14 |
 | Translation: whether to take on French (touches nearly every file) | Phase 7.15 |
-| Resizable templates: stretch planes (spec 1.23) or a generator per template | Phase 8.6 |
 | A website of template pages: whether, where it is hosted, and the domain | Phase 8.7 |
 
 Decided: repository `willard/woodshop-desktop`, public (2026-11-12); updater key
 password-protected, backed up by the owner (2026-11-12); design gallery in a GitHub Discussions
-category on the repository, moderated by the owner (2026-11-23); fully free and open source, no paid
+category on the repository, moderated by the owner (2026-11-23); resizable templates by stretch
+planes, spec 1.23 (2026-12-13); fully free and open source, no paid
 tier; GPL-3.0-or-later; DCO; commits from the GitHub noreply address (2026-11-13).
 
 ## Known issues and debts

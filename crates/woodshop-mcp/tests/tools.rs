@@ -36,7 +36,7 @@ fn part(w: &Woodshop, project: i64, id: &str) -> Value {
 
 #[test]
 fn every_tool_has_a_unique_name_and_an_object_schema() {
-    assert_eq!(tools::TOOLS.len(), 43);
+    assert_eq!(tools::TOOLS.len(), 44);
     let mut names: Vec<_> = tools::TOOLS.iter().map(|t| t.name).collect();
     names.sort_unstable();
     names.dedup();
@@ -1428,4 +1428,42 @@ fn the_cut_list_names_the_tools_for_the_build() {
             "{takes}"
         );
     }
+}
+
+#[test]
+fn a_resizable_template_starts_at_a_size_and_resizes_again() {
+    let w = woodshop();
+    let listing = ok(&w, "start_from_template", json!({}));
+    let shelf = listing["templates"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["id"] == "bookshelf")
+        .unwrap();
+    assert_eq!(shelf["resize"]["height"]["max"], json!(84.0));
+
+    let id = ok(
+        &w,
+        "start_from_template",
+        json!({ "template": "bookshelf", "width": 36, "height": 60 }),
+    )["projectId"]
+        .as_i64()
+        .unwrap();
+    assert!((part(&w, id, "p_top")["size"]["l"].as_f64().unwrap() - 34.5).abs() < 1e-6);
+
+    let resized = ok(&w, "resize_design", json!({ "project_id": id, "depth": 14 }));
+    assert!(
+        resized["summary"].as_str().unwrap().contains("36 × 14 × 60"),
+        "{resized}"
+    );
+    assert!((part(&w, id, "p_side_l")["size"]["l"].as_f64().unwrap() - 14.0).abs() < 1e-6);
+
+    assert_eq!(
+        err(&w, "resize_design", json!({ "project_id": id, "height": 120 })),
+        "The height of Bookshelf can be 36\" to 84\"."
+    );
+    let fixed = ok(&w, "start_from_template", json!({ "template": "nightstand" }))["projectId"]
+        .as_i64()
+        .unwrap();
+    assert!(err(&w, "resize_design", json!({ "project_id": fixed, "width": 20 })).contains("size is fixed"));
 }

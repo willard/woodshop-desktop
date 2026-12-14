@@ -123,7 +123,12 @@ export interface TemplateSummary {
     tools: string[];
     /** What it takes to build. */
     effort: Effort;
+    /** Where it may stretch and how far (`meta.resize`, spec 1.23); null for a fixed size. */
+    resize: SpecResize | null;
 }
+
+/** A design's stretch planes and the overall sizes it may take, inches (spec 1.23). */
+export type SpecResize = NonNullable<NonNullable<Spec['meta']>['resize']>;
 
 /** What a build takes (the core's `effort`): rough hours in the shop, not counting the finish. */
 export interface Effort {
@@ -214,6 +219,8 @@ export const api = {
 
     listProjects: (trashed = false) => invoke<ProjectSummary[]>('list_projects', { trashed }),
     listTemplates: () => invoke<TemplateSummary[]>('list_templates'),
+    /** A template's design, to preview it resized before making a project. */
+    getTemplate: (id: string) => invoke<Spec>('get_template', { id }),
     createProject: (name: string, template?: string) =>
         invoke<Project>('create_project', {
             name,

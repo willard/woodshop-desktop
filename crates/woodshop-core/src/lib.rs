@@ -15,6 +15,7 @@ pub mod joinery;
 pub mod lint;
 pub mod movables;
 pub mod quickbuild;
+pub mod resize;
 pub mod spec;
 #[cfg(feature = "validate")]
 pub mod templates;

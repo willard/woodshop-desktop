@@ -76,6 +76,14 @@ pub fn list_templates() -> Vec<TemplateSummary> {
     templates::all()
 }
 
+/// A template's design, for a preview before a project is made from it (resizing, 8.6).
+#[tauri::command]
+pub fn get_template(id: String) -> CmdResult<Spec> {
+    templates::find(&id).ok_or_else(|| CommandError::NotFound {
+        message: format!("Template \"{id}\" not found."),
+    })
+}
+
 /// A new project: blank (a single base board), or started from a gallery template.
 #[tauri::command]
 /// `metric`: a blank project starts on metric stock (18 mm plywood, 2440 × 1220 sheets).

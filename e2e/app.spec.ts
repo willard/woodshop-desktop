@@ -189,11 +189,12 @@ test('a template becomes a new project', async ({ page }) => {
     }
     const card = cards.filter({ has: page.getByRole('heading', { name: 'Bookshelf', exact: true }) });
     await expect(card).toContainText('A tall, open five-bay bookshelf');
-    await expect(card.getByTestId('template-facts')).toHaveText('32" × 11 1/4" × 72" · 2 sheets');
+    await expect(card.getByTestId('template-facts')).toHaveText('32" × 11 1/4" × 72" · 2 sheets · resizable');
     // The two record stands are told apart.
     await expect(cards.filter({ hasText: 'Simple Record Stand' })).toHaveCount(1);
     await expect(cards.filter({ hasText: 'Dado Build' })).toHaveCount(1);
     await card.getByTestId('use-template').click();
+    await page.getByTestId('resize-create').click();
 
     await expect(page).toHaveURL(/#\/projects\/\d+$/);
     await expect(page.getByTestId('parts-count')).not.toHaveText('0 parts');
@@ -334,6 +335,8 @@ test('the sheet layouts can show the order to make the saw cuts', async ({ page 
         .filter({ has: page.getByRole('heading', { name: 'Bookshelf', exact: true }) })
         .getByTestId('use-template')
         .click();
+    // A resizable template asks for a size first; as drawn.
+    await page.getByTestId('resize-create').click();
     await page.getByTestId('cutlist-toggle').click();
     const sheet = page.getByTestId('cutlist-sheet').first();
     await expect(sheet).toBeVisible();
@@ -361,6 +364,8 @@ test('sheet edges can be trimmed before the parts are cut', async ({ page }) => 
         .filter({ has: page.getByRole('heading', { name: 'Bookshelf', exact: true }) })
         .getByTestId('use-template')
         .click();
+    // A resizable template asks for a size first; as drawn.
+    await page.getByTestId('resize-create').click();
     await page.getByTestId('cutlist-toggle').click();
     const sheet = page.getByTestId('cutlist-sheet').first();
     await expect(sheet).toBeVisible();
@@ -545,6 +550,8 @@ test('parts are ticked off as they are cut, and stay ticked', async ({ page }) =
         .filter({ has: page.getByRole('heading', { name: 'Bookshelf', exact: true }) })
         .getByTestId('use-template')
         .click();
+    // A resizable template asks for a size first; as drawn.
+    await page.getByTestId('resize-create').click();
     await page.getByTestId('cutlist-toggle').click();
     await expect(page.getByTestId('cutlist-progress')).toHaveCount(0);
     // The two sides are one row: ticking it marks both pieces cut.
@@ -1090,6 +1097,8 @@ test('Sizes labels each part with its cut size, each size once, never overlappin
         .filter({ has: page.getByRole('heading', { name: 'Bookshelf', exact: true }) })
         .getByTestId('use-template')
         .click();
+    // A resizable template asks for a size first; as drawn.
+    await page.getByTestId('resize-create').click();
     await expect(page.getByTestId('parts-count')).toHaveText('8 parts');
     await page.getByTestId('view-sizes').click();
     const labels = page.getByTestId('size-label');
@@ -2070,6 +2079,37 @@ test('a template card says what it takes, and the templates filter by time and r
     await page.getByTestId('template-filter-no-router').uncheck();
     await expect(cards).toHaveCount(total);
     await expect(page.getByTestId('template-filter-count')).toHaveCount(0);
+});
+
+test('a resizable template is sized before it opens, and every part follows', async ({ page }) => {
+    await page.goto('/#/templates');
+    const card = page
+        .getByTestId('template-card')
+        .filter({ has: page.getByRole('heading', { name: 'Bookshelf', exact: true }) });
+    await expect(card).toContainText('Choose a size');
+    await card.getByTestId('use-template').click();
+    const dialog = page.getByTestId('resize-template');
+    await expect(dialog.getByTestId('resize-width-range')).toHaveText('20" to 42"');
+    await expect(dialog.getByTestId('resize-preview').locator('svg')).toBeVisible();
+
+    // Too wide is refused in words, and nothing can be made.
+    await dialog.getByTestId('resize-width').fill('60');
+    await expect(dialog.getByTestId('resize-problem')).toHaveText(
+        'The width of Bookshelf can be 20" to 42".',
+    );
+    await expect(dialog.getByTestId('resize-create')).toBeDisabled();
+
+    await dialog.getByTestId('resize-width').fill('36');
+    await dialog.getByTestId('resize-height').fill('48');
+    await expect(dialog.getByTestId('resize-summary')).toContainText('8 parts · 2 sheets');
+    await dialog.getByTestId('resize-create').click();
+
+    // An ordinary design at that size: the shelves run the new width, the sides the new height.
+    await expect(page.getByTestId('parts-count')).toHaveText('8 parts');
+    await page.getByTestId('cutlist-toggle').click();
+    await expect(page.getByText('36" × 11 1/4" × 48"', { exact: true })).toBeVisible();
+    await expect(page.getByText('34 1/2" × 10 1/2" × 3/4"', { exact: true })).toBeVisible();
+    await expect(page.getByText('11 1/4" × 48" × 3/4"', { exact: true })).toBeVisible();
 });
 
 test('what you already have comes off the shopping list, in the design and on the shopping page', async ({

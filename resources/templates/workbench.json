@@ -1,5 +1,5 @@
 {
-    "specVersion": "1.14",
+    "specVersion": "1.23",
     "units": "in",
     "name": "Workbench",
     "materials": [
@@ -463,6 +463,29 @@
         "tags": [
             "shop",
             "table"
-        ]
+        ],
+        "resize": {
+            "width": {
+                "at": [
+                    0
+                ],
+                "min": 36,
+                "max": 96
+            },
+            "depth": {
+                "at": [
+                    0
+                ],
+                "min": 18,
+                "max": 36
+            },
+            "height": {
+                "at": [
+                    19
+                ],
+                "min": 28,
+                "max": 42
+            }
+        }
     }
 }

@@ -256,7 +256,7 @@ test('a plan carries the 3D models a design imported and draws them offline', as
     const hash = 'ab'.repeat(32);
     const spec = {
         ...recordStand,
-        specVersion: '1.22',
+        specVersion: '1.23',
         models: [
             {
                 id: 'm_tri',

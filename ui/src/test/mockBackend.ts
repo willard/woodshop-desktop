@@ -54,6 +54,7 @@ export function installMockBackend(): void {
                 boardFeet: totals.boardFeet,
                 tools: wasm.cardTools(spec) as string[],
                 effort: wasm.effort(spec) as TemplateSummary['effort'],
+                resize: spec.meta?.resize ?? null,
                 spec,
             };
         })
@@ -123,6 +124,11 @@ export function installMockBackend(): void {
                 .sort((x, y) => y.draftUpdatedAt - x.draftUpdatedAt)
                 .map(summary),
         list_templates: () => templates.map(({ spec: _spec, ...t }) => t),
+        get_template: (a) => {
+            const found = templates.find((t) => t.id === a.id);
+            if (!found) throw { kind: 'notFound', message: `Template "${String(a.id)}" not found.` };
+            return structuredClone(found.spec);
+        },
         create_project: (a) => {
             const template = a.template as string | null;
             const spec = template

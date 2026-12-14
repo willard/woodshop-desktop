@@ -39,6 +39,7 @@ pub static TOOLS: &[ToolDef] = &[
     start::START_FROM_TEMPLATE,
     start::QUICK_BUILD,
     edit::RESIZE_PART,
+    edit::RESIZE_DESIGN,
     edit::MOVE_PART,
     edit::EDIT_PARTS,
     edit::RENAME_PART,

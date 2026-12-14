@@ -190,6 +190,17 @@ pub fn quick_build(input: JsValue, name: &str) -> JsResult<JsValue> {
     to_js(&spec)
 }
 
+/// The design at new overall sizes by its stretch planes (`woodshop-core::resize`): `{ width?,
+/// depth?, height? }` in inches. Throws what stops it, in words, with lengths in `units`.
+#[wasm_bindgen(js_name = resizeSpec)]
+pub fn resize_spec(spec: JsValue, to: JsValue, units: Option<String>) -> JsResult<JsValue> {
+    let spec = spec_from_js(spec)?;
+    let to: woodshop_core::resize::ResizeTo = from_js(to)?;
+    let units = units_of(units.as_deref().unwrap_or("fraction"));
+    let resized = woodshop_core::resize::resize(&spec, &to, units).map_err(|e| JsError::new(&e))?;
+    to_js(&resized)
+}
+
 /// The whole piece from the front, side or top as an SVG drawing with its sizes, in `units`.
 #[wasm_bindgen(js_name = elevationSvg)]
 pub fn elevation_svg(spec: JsValue, view: &str, units: Option<String>) -> JsResult<String> {

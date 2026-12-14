@@ -107,7 +107,7 @@ describe('a prop that shows an imported model', () => {
     };
     const base = (): Spec =>
         parseSpec({
-            specVersion: '1.22',
+            specVersion: '1.23',
             units: 'in',
             name: 'Shelf',
             materials: [

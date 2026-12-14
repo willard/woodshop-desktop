@@ -1,5 +1,5 @@
 {
-  "specVersion": "1.15",
+  "specVersion": "1.23",
   "units": "in",
   "name": "Bookcase with Doors",
   "materials": [
@@ -648,6 +648,11 @@
       "cabinet",
       "living-room",
       "storage"
-    ]
+    ],
+    "resize": {
+      "width": { "at": [-7.625, 7.625], "min": 24, "max": 44 },
+      "depth": { "at": [0], "min": 10, "max": 16 },
+      "height": { "at": [16.875, 37.25, 51, 64.75], "min": 60, "max": 84 }
+    }
   }
 }

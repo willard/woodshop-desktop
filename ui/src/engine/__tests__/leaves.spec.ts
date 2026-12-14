@@ -11,7 +11,7 @@ import type { Spec } from '@/spec/types';
 /** A cart top with a 24"-deep wing raised level off its right end (+X), hinged on its w0 edge. */
 function cart(leaf: Record<string, unknown> = {}): Spec {
     return parseSpec({
-        specVersion: '1.22',
+        specVersion: '1.23',
         units: 'in',
         name: 'Cart',
         materials: [{ id: 'ply', type: 'sheet', name: 'Ply', thickness: 0.75, sheetSize: { l: 96, w: 48 } }],

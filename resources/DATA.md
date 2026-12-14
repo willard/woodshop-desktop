@@ -196,6 +196,28 @@ page, or their message saying it may be shared under the licence given. Woodshop
 the templates are data and keep their own terms; a licence that forbids changes (`ND`) does not
 fit, because a template is meant to be changed.
 
+### A template people can resize
+
+A template can let the person choosing it set its width, depth and height (format 1.23). Name
+where it stretches in `meta.resize`, one entry per size that may change:
+
+```json
+"resize": {
+    "width": { "at": [0], "min": 20, "max": 42 },
+    "height": { "at": [9.1875, 27, 45, 62.8125], "min": 36, "max": 84 }
+}
+```
+
+`at` is where each plane stands: a world x for width, y for height, z for depth, in inches. A part
+the plane crosses grows and a part past it moves, so put a plane through what should grow (the
+top, the shelves, a door) and through no part that cannot: one at an angle, or a board that would
+need to get wider than it is sold. To keep shelves evenly spaced, put a plane in the middle of
+each opening; a change in size is shared equally between them. `min` and `max` are the overall
+sizes it may take; keep them where every part still fits its stock, and set the file's
+`specVersion` to `1.23`. `crates/woodshop-core/tests/resize.rs` resizes every resizable template
+across its range and fails on a new design check, overlapping parts, or a size that comes out
+wrong.
+
 ## Review checklist
 
 For the contributor and the reviewer of a hardware or template pull request:

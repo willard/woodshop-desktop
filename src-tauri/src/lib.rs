@@ -147,6 +147,7 @@ pub fn run() {
             backups::restore_from_backup,
             commands::list_projects,
             commands::list_templates,
+            commands::get_template,
             commands::create_project,
             commands::get_project,
             commands::rename_project,

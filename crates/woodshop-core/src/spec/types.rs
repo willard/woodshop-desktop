@@ -91,6 +91,35 @@ pub struct Meta {
     /// Who drew the plan this design is from (1.21), credited on the PDF and in the gallery.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub author: Option<Author>,
+    /// Where the design may stretch, and how far (1.23): a template made resizable.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resize: Option<Resize>,
+}
+
+/// A design's stretch planes (1.23), one set per overall size. See `crate::resize`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Resize {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub width: Option<Stretch>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub depth: Option<Stretch>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub height: Option<Stretch>,
+}
+
+/// Planes across one world axis (x for width, z for depth, y for height) where the design
+/// stretches, and the overall size it may take. A part crossing a plane grows; a part past it
+/// moves. A change in size is shared equally between the planes.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Stretch {
+    /// Each plane's world coordinate on the axis, in inches.
+    pub at: Vec<f64>,
+    /// The smallest overall size, in inches.
+    pub min: f64,
+    /// The largest overall size, in inches.
+    pub max: f64,
 }
 
 /// The maker a design's plan comes from (1.21).

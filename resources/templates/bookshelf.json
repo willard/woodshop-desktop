@@ -1,5 +1,5 @@
 {
-    "specVersion": "1.14",
+    "specVersion": "1.23",
     "units": "in",
     "name": "Bookshelf",
     "materials": [
@@ -522,6 +522,32 @@
         "tags": [
             "bookshelf",
             "storage"
-        ]
+        ],
+        "resize": {
+            "width": {
+                "at": [
+                    0
+                ],
+                "min": 20,
+                "max": 42
+            },
+            "depth": {
+                "at": [
+                    0.5
+                ],
+                "min": 8,
+                "max": 16
+            },
+            "height": {
+                "at": [
+                    9.1875,
+                    27,
+                    45,
+                    62.8125
+                ],
+                "min": 36,
+                "max": 84
+            }
+        }
     }
 }

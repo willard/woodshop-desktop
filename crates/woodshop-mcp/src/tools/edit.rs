@@ -594,3 +594,50 @@ pub(super) fn remove_part(spec: &mut Value, part_id: &str) {
         });
     }
 }
+
+pub const RESIZE_DESIGN: ToolDef = ToolDef {
+    name: "resize_design",
+    description: "Resize a whole design to a new overall width, depth and/or height, in decimal inches, by \
+        its stretch planes (`meta.resize`, set on resizable templates such as the bookshelf, the bookcase \
+        with doors and the workbench). At each plane a part crossing it grows and a part past it moves, \
+        cuts and hardware included, so shelves stay evenly spaced and doors grow with their opening; the \
+        piece stays centred and on the floor. get_design shows the planes and each size's range under \
+        meta.resize. Refused, saying why, for a design without stretch planes, a size out of its range, or \
+        a part that cannot stretch (at an angle, or lumber that would need a wider board). Locked parts \
+        are kept as they are, so a resize that would change one is refused: ask the user to unlock it.",
+    read_only: false,
+    schema: || {
+        object(
+            json!({
+                "project_id": integer(PROJECT_ID),
+                "width": number("New overall width (world x), inches. Omit to keep it."),
+                "depth": number("New overall depth (world z), inches. Omit to keep it."),
+                "height": number("New overall height (world y), inches. Omit to keep it."),
+            }),
+            &["project_id"],
+        )
+    },
+    run: |w, args| {
+        let project_id = args.project_id(PROVIDE_PROJECT)?;
+        let to = woodshop_core::resize::ResizeTo {
+            width: args.opt_num("width", 1.0, 240.0)?,
+            depth: args.opt_num("depth", 1.0, 240.0)?,
+            height: args.opt_num("height", 1.0, 240.0)?,
+        };
+        if to == woodshop_core::resize::ResizeTo::default() {
+            return Err("Give at least one of width, depth or height.".into());
+        }
+        let design = w.load_editable(project_id)?;
+        let resized = woodshop_core::resize::resize(design.spec(), &to, woodshop_core::units::Units::Decimal)?;
+        let size = woodshop_core::geometry::overall_size(&resized)
+            .map(|s| format!("{} × {} × {}", num(s.width), num(s.depth), num(s.height)))
+            .unwrap_or_default();
+        let next = serde_json::to_value(&resized).map_err(|e| e.to_string())?;
+        let result = w.apply(&design, &format!("Resize to {size}"), true, |spec| *spec = next);
+        w.render(
+            result,
+            &design,
+            &format!("Resized to {size} in (width × depth × height)."),
+        )
+    },
+};

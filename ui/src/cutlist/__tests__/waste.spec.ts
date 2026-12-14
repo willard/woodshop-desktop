@@ -9,7 +9,7 @@ import type { Spec } from '../../spec/types';
  */
 function mixedStockSpec(): Spec {
     return {
-        specVersion: '1.22',
+        specVersion: '1.23',
         units: 'in',
         name: 'Mixed stock',
         materials: [

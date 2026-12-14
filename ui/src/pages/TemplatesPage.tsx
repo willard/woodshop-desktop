@@ -8,6 +8,8 @@ import { dims, useUnits } from '@/lib/display';
 import { activeTheme, onThemeChange } from '@/lib/theme';
 import { useToast } from '@/components/Toast';
 import { BlankThumbnail } from '@/components/BlankThumbnail';
+import { ResizeTemplateDialog } from '@/components/ResizeTemplateDialog';
+import type { Spec } from '@/spec';
 
 const DIFFICULTY_COLOR: Record<string, string> = {
     beginner: 'text-ok-fg',
@@ -52,14 +54,17 @@ export function TemplatesPage() {
     const [using, setUsing] = useState<string | null>(null);
     const [time, setTime] = useState<TimeKey>('any');
     const [noRouter, setNoRouter] = useState(false);
+    const [sizing, setSizing] = useState<TemplateSummary | null>(null);
     const all = templates.data ?? [];
     const shown = filterTemplates(all, time, noRouter);
     const filtering = time !== 'any' || noRouter;
 
-    async function startFromTemplate(id: string, name: string): Promise<void> {
+    async function startFromTemplate(id: string, name: string, resized?: Spec): Promise<void> {
         setUsing(id);
         try {
-            const project = await api.createProject(name, id);
+            const project = resized
+                ? await api.createProjectFromSpec(name, resized)
+                : await api.createProject(name, id);
             await queryClient.invalidateQueries({ queryKey: ['projects'] });
             navigate({ to: '/projects/$id', params: { id: String(project.id) } });
         } catch (e) {
@@ -141,10 +146,22 @@ export function TemplatesPage() {
                         template={t}
                         busy={using === t.id}
                         disabled={using !== null}
-                        onUse={() => void startFromTemplate(t.id, t.name)}
+                        onUse={() =>
+                            t.resize && t.overall ? setSizing(t) : void startFromTemplate(t.id, t.name)
+                        }
                     />
                 ))}
             </ul>
+            {sizing?.resize && sizing.overall && (
+                <ResizeTemplateDialog
+                    template={{ ...sizing, resize: sizing.resize, overall: sizing.overall }}
+                    onCreate={(name, spec) => {
+                        setSizing(null);
+                        void startFromTemplate(sizing.id, name, spec);
+                    }}
+                    onClose={() => setSizing(null)}
+                />
+            )}
         </>
     );
 }
@@ -168,6 +185,7 @@ function TemplateCard({
         // Sheets for a design in sheet goods; board feet (a lumber measure) only for one in lumber.
         t.sheetCount > 0 ? plural(t.sheetCount, 'sheet') : null,
         t.sheetCount === 0 && t.boardFeet > 0 ? `${t.boardFeet.toFixed(1)} bd ft` : null,
+        t.resize ? 'resizable' : null,
     ].filter((f): f is string => f !== null);
 
     return (
@@ -243,7 +261,7 @@ function TemplateCard({
                     aria-hidden="true"
                     className={`border-fg/12 text-fg/75 mt-2 self-start rounded-md border px-2.5 py-1 text-xs ${busy ? 'opacity-60' : ''}`}
                 >
-                    {busy ? 'Creating…' : 'Use template'}
+                    {busy ? 'Creating…' : t.resize ? 'Choose a size' : 'Use template'}
                 </span>
             </div>
         </li>

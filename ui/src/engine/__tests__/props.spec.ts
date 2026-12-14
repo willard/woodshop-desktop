@@ -20,7 +20,7 @@ function rack(): Spec {
         transform: { pos: [x, 16.25, -1.5], rot: [0, 90, 0] },
     });
     return parseSpec({
-        specVersion: '1.22',
+        specVersion: '1.23',
         units: 'in',
         name: 'Rack',
         materials: [

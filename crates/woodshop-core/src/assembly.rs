@@ -624,6 +624,7 @@ mod tests {
                 tags: None,
                 build_steps: None,
                 author: None,
+                resize: None,
             })
             .build_steps = Some(vec![
             crate::spec::BuildStep {

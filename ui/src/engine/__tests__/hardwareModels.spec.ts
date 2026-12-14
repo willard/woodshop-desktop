@@ -111,7 +111,7 @@ describe('catalog hardware geometry', () => {
 
 function specWith(extra: Partial<Spec>): Spec {
     return parseSpec({
-        specVersion: '1.22',
+        specVersion: '1.23',
         units: 'in',
         name: 'T',
         materials: [
