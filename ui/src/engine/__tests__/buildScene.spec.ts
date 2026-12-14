@@ -347,13 +347,17 @@ describe('movable hardware in the scene (spec 1.12)', () => {
                     panelPartId: 'p_door',
                     hingeEdge: 'w0',
                     style: 'overlay',
+                    hinge: 'hinge.butt-2-5in',
                 },
             ],
         });
     }
 
+    /** The hardware riding a part: its moving halves, not cabinet halves left on it for want of a cabinet. */
     const hardwareOf = (group: THREE.Group, partId: string): THREE.Object3D[] =>
-        (group.getObjectByName(partId)?.children ?? []).filter((c) => c.userData.hardware !== undefined);
+        (group.getObjectByName(partId)?.children ?? []).filter(
+            (c) => c.userData.hardware !== undefined && c.userData.cabinetHalf !== true,
+        );
 
     it('hangs the hinges and knob off the door, not the carcase', () => {
         const group = buildSpecGroup(cabinet());
@@ -432,7 +436,8 @@ describe('movable hardware in the scene (spec 1.12)', () => {
         expect(under.found).toHaveLength(2);
         for (const rail of under.found) {
             expect(rail.position.y + 0.25).toBeCloseTo(16.75 - under.t / 2 - 19.75, 6);
-            expect(Math.abs(rail.position.x)).toBeCloseTo(9.75 + under.t / 2 - 0.6, 6);
+            // The drawer member: the inner half of the rail's section.
+            expect(Math.abs(rail.position.x)).toBeCloseTo(9.75 + under.t / 2 - 0.6 - 1.2 / 4, 6);
         }
         const side = rails('slide.side-mount');
         for (const rail of side.found) expect(rail.position.y).toBe(0);

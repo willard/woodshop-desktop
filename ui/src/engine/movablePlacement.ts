@@ -16,7 +16,7 @@ import {
 } from '../spec/movables';
 import { localAxesWorld } from '../spec/geometry';
 import { hingeLineLocal, leafHinge } from './open';
-import { findItem } from '@/hardware/catalog';
+import { DEFAULT_HINGE, findItem } from '@/hardware/catalog';
 
 /** One piece of hardware, placed in the local frame of the part it mounts on. */
 export interface HardwarePlacement {
@@ -34,6 +34,13 @@ export interface HardwarePlacement {
      * part's local frame. Replaces `spinZ`.
      */
     basis?: { x: Vec3; z: Vec3 };
+    /**
+     * For a hinge drawn in two halves: the thickness of the door or leaf it hangs, and which side
+     * of the hinge line (the piece's local ±Y) that door or leaf is on. The other half belongs to
+     * the cabinet and stays put when it opens.
+     */
+    thickness?: number;
+    movingSide?: 1 | -1;
 }
 
 /** From each hinge edge toward the middle of the panel. */
@@ -45,6 +52,12 @@ const INWARD: Record<'l0' | 'l1' | 'w0' | 'w1', Vec3> = {
 };
 const FRONT: Vec3 = [0, 0, 1];
 const neg = (v: Vec3): Vec3 => [-v[0], -v[1], -v[2]];
+
+/** Which side of a piece's local Y the door is on, for a piece laid along `x` facing `z`. */
+function sideOf(x: Vec3, z: Vec3, inward: Vec3): 1 | -1 {
+    const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+    return y[0] * inward[0] + y[1] * inward[1] + y[2] * inward[2] >= 0 ? 1 : -1;
+}
 
 /** Hinges sit this far in from each end of the hinge edge. */
 const HINGE_INSET = 3;
@@ -80,7 +93,11 @@ export function hardwarePlacements(spec: Spec, movable: Movable): HardwarePlacem
         // Evenly spaced between the two inset positions; a middle hinge lands in the centre.
         const reach = Math.max(0, span / 2 - HINGE_INSET);
         const alongX = line.direction[0] !== 0;
-        const hinge = findItem(movable.hinge);
+        // No hinge chosen: the one the cut list names for the style ("overlay cabinet hinges",
+        // "inset butt hinges"), so the door hangs on real-looking metal either way.
+        const hinge = findItem(
+            movable.hinge ?? DEFAULT_HINGE[movable.style === 'inset' ? 'inset' : 'overlay'],
+        );
         const hingeItem = hinge?.role === 'hinge' ? hinge : undefined;
         const shape = hingeItem?.model.shape;
         const inward = INWARD[movable.hingeEdge as keyof typeof INWARD];
@@ -94,6 +111,8 @@ export function hardwarePlacements(spec: Spec, movable: Movable): HardwarePlacem
                 length: Math.max(1, span - 1),
                 itemId: hingeItem.id,
                 basis: { x: line.direction, z: FRONT },
+                thickness,
+                movingSide: sideOf(line.direction, FRONT, inward),
             });
         } else {
             for (let i = 0; i < count; i += 1) {
@@ -122,6 +141,8 @@ export function hardwarePlacements(spec: Spec, movable: Movable): HardwarePlacem
                         spinZ: 0,
                         itemId: hingeItem.id,
                         basis: { x: neg(inward), z: neg(FRONT) },
+                        thickness,
+                        movingSide: 1,
                     });
                 } else {
                     // Surface hinges: the knuckle on the hinge line. A T-hinge's strap reaches
@@ -133,6 +154,8 @@ export function hardwarePlacements(spec: Spec, movable: Movable): HardwarePlacem
                         spinZ: 0,
                         itemId: hingeItem.id,
                         basis: { x: shape === 'teeHinge' ? inward : line.direction, z: FRONT },
+                        thickness,
+                        movingSide: sideOf(line.direction, FRONT, inward),
                     });
                 }
             }
@@ -230,6 +253,8 @@ function leafPlacements(
             length: Math.max(1, span - 1),
             itemId: hinge.id,
             basis: { x: line.direction, z: down },
+            thickness,
+            movingSide: sideOf(line.direction, down, INWARD[edge]),
         });
     } else if (hinge !== undefined) {
         for (const offset of spread(HINGE_INSET)) {
@@ -240,6 +265,8 @@ function leafPlacements(
                 spinZ: 0,
                 itemId: hinge.id,
                 basis: { x: line.direction, z: down },
+                thickness,
+                movingSide: sideOf(line.direction, down, INWARD[edge]),
             });
         }
     }

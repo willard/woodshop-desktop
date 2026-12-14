@@ -137,9 +137,10 @@ function specWith(extra: Partial<Spec>): Spec {
     });
 }
 
+/** The hardware riding a part: its moving halves, not cabinet halves left on it for want of a cabinet. */
 const hardwareOn = (spec: Spec, partId: string) =>
     (buildSpecGroup(spec).getObjectByName(partId)?.children ?? []).filter(
-        (c) => c.userData.hardware !== undefined,
+        (c) => c.userData.hardware !== undefined && c.userData.cabinetHalf !== true,
     );
 
 describe('hardware in the scene', () => {

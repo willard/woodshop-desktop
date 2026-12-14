@@ -11,7 +11,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { applyFilmicLook, workshopEnvironmentMap } from './environment';
 import type { Spec, Part, Material, Op, HardwareMount } from '../spec/types';
 import { derivedHoleOps } from '../spec/movables';
-import { buildPropsGroup, buildSpecGroup } from './buildScene';
+import { buildPropsGroup, buildSpecGroup, updateHingeLinks } from './buildScene';
 import { loadKeptModel } from './importedModels';
 import { place, type PlacedSize, type SizeCandidate, type SizeGroup } from './sizeLabels';
 import {
@@ -2015,6 +2015,7 @@ export class EditorEngine {
                     child.position.set(pos[0], pos[1], pos[2]);
                 }
             }
+            updateHingeLinks(this.partsGroup, true);
             return;
         }
 
@@ -2029,6 +2030,7 @@ export class EditorEngine {
             }
         }
         this.foldLeafBrackets(this.explodeFactor > 0 ? 0 : this.openFactor);
+        updateHingeLinks(this.partsGroup, false);
     }
 
     /**

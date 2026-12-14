@@ -20,18 +20,19 @@ import {
     createBoreMaterial,
     POCKET_BORE_RADIUS,
 } from './geometry/screwGeometry';
-import { fastenerSegments, type FastenerOp } from './fastenerPlacement';
+import { fastenerSegments, partMatrix, type FastenerOp } from './fastenerPlacement';
 import { hardwarePlacements } from './movablePlacement';
-import { buildHardwareGeometry } from './geometry/hardwareModels';
+import {
+    buildHardwareGeometry,
+    hardwareHalves,
+    linkGeometry,
+    type HingeLink,
+} from './geometry/hardwareModels';
+import { aabbFromPart } from './snapping';
 import { SHAPE_COLOURS, buildPropGeometry, buildShapeGeometry } from './geometry/propModels';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { findItem, mountFrame } from '@/hardware/catalog';
-import {
-    hingeGeometry,
-    knobGeometry,
-    slideRailGeometry,
-    hardwareMaterials,
-} from './geometry/movableHardware';
+import { hingeGeometry, knobGeometry, hardwareMaterials } from './geometry/movableHardware';
 import { POCKET_ANGLE, pocketFits } from '../spec/fasteners';
 
 const DEG2RAD = Math.PI / 180;
@@ -411,6 +412,10 @@ function addMountedHardware(
  * Hangs each movable's hardware off the part it mounts on (§3.3). Children in the part's local
  * frame, like the fasteners above: the metal then rides every view transform — a drag, the
  * exploded view, and the door swing itself — without anyone having to move it.
+ *
+ * Hinges and slides come in two halves, as the real ones do. The half on the door, leaf or drawer
+ * rides it; the half screwed to the cabinet is hung on the cabinet part it meets, so it stays put
+ * when the door opens and the hinge folds or the slide extends between them.
  */
 function addMovableHardware(spec: Spec, meshesById: Map<string, THREE.Mesh>): void {
     const movables = spec.movables ?? [];
@@ -419,47 +424,156 @@ function addMovableHardware(spec: Spec, meshesById: Map<string, THREE.Mesh>): vo
     }
     const materialFor = hardwareMaterials();
     const hinge = hingeGeometry();
+    const partsById = new Map(spec.parts.map((p) => [p.id, p]));
 
     for (const movable of movables) {
+        const cabinet = cabinetPartFinder(spec, new Set(movable.partIds));
         for (const placement of hardwarePlacements(spec, movable)) {
             // The finish is on the pull and the hinges; slides stay steel.
             const material = materialFor(placement.kind === 'slideRail' ? undefined : movable.finish);
             const mesh = meshesById.get(placement.partId);
-            if (mesh === undefined) {
+            const part = partsById.get(placement.partId);
+            if (mesh === undefined || part === undefined) {
                 continue;
             }
             const item = findItem(placement.itemId);
+            const userData = { hardware: placement.kind, movableId: movable.id, itemId: placement.itemId };
             let piece: THREE.Mesh;
-            if (item !== undefined && placement.kind === 'slideRail') {
-                // A rail keeps its place down the side of the box; the item sets its section.
-                const t = typeof item.model.thickness === 'number' ? item.model.thickness : 0.5;
-                const h = typeof item.model.height === 'number' ? item.model.height : 1.77;
-                piece = new THREE.Mesh(
-                    new THREE.BoxGeometry(t, h, Math.max(placement.length ?? 1, 0.5)),
-                    material,
-                );
-                piece.position.set(placement.pos[0], placement.pos[1], placement.pos[2]);
+            let fixed: THREE.Mesh | null = null;
+            if (placement.kind === 'slideRail') {
+                // The drawer member rides the box; the cabinet member beside it, a little taller,
+                // stays on the cabinet as the drawer pulls out of it. Sections as the item sets them.
+                const t = typeof item?.model.thickness === 'number' ? item.model.thickness : 0.2;
+                const h = typeof item?.model.height === 'number' ? item.model.height : 0.75;
+                const length = Math.max(placement.length ?? 1, 0.5);
+                const out = Math.sign(placement.pos[0]) || 1;
+                const [x, y, z] = placement.pos;
+                piece = new THREE.Mesh(new THREE.BoxGeometry(t / 2, h * 0.8, length), material);
+                piece.position.set(x - (out * t) / 4, y, z);
+                fixed = new THREE.Mesh(new THREE.BoxGeometry(t / 2, h, length), material);
+                fixed.position.set(x + (out * t) / 4, y, z);
             } else if (item !== undefined && placement.basis !== undefined) {
-                piece = new THREE.Mesh(buildHardwareGeometry(item.model, placement.length), material);
+                const halves = hardwareHalves(item.model, {
+                    length: placement.length,
+                    thickness: placement.thickness ?? 0.75,
+                    movingSide: placement.movingSide ?? 1,
+                });
+                piece = new THREE.Mesh(halves.moving, material);
                 orient(piece, placement.pos, placement.basis.x, placement.basis.z);
+                if (halves.fixed !== null) {
+                    fixed = new THREE.Mesh(halves.fixed, material);
+                    orient(fixed, placement.pos, placement.basis.x, placement.basis.z);
+                    if (halves.link !== undefined) {
+                        const bar = new THREE.Mesh(
+                            linkGeometry(halves.link, halves.link.from, halves.link.to),
+                            material,
+                        );
+                        bar.userData = { ...userData, hingeLink: true };
+                        HINGE_LINKS.set(bar, { link: halves.link, fixed });
+                        piece.add(bar);
+                    }
+                }
             } else {
-                const geometry =
-                    placement.kind === 'hinge'
-                        ? hinge
-                        : placement.kind === 'knob'
-                          ? knobGeometry()
-                          : slideRailGeometry(placement.length ?? 1);
+                const geometry = placement.kind === 'hinge' ? hinge : knobGeometry();
                 piece = new THREE.Mesh(geometry, material);
                 piece.position.set(placement.pos[0], placement.pos[1], placement.pos[2]);
                 piece.rotation.z = placement.spinZ;
             }
-            piece.userData = { hardware: placement.kind, movableId: movable.id, itemId: placement.itemId };
+            piece.userData = { ...userData };
             if (movable.kind === 'leaf' && item?.model.shape === 'foldingBracket') {
                 // The arm rides the leaf; the Open view folds the leg back onto the post.
                 piece.userData.bracketModel = item.model;
                 piece.userData.fold = 0;
             }
             mesh.add(piece);
+            if (fixed !== null) {
+                fixed.userData = { ...userData, cabinetHalf: true };
+                hangOnCabinet(fixed, part, mesh, cabinet, meshesById);
+            }
         }
     }
+}
+
+/** Each hinge link bar (a child of its moving half) and the fixed half it reaches to. */
+const HINGE_LINKS = new WeakMap<THREE.Object3D, { link: HingeLink; fixed: THREE.Object3D }>();
+
+/**
+ * Redraws every hinge link under `root` between its two halves as they now stand: called after
+ * the Open view has turned the doors. In the exploded view the halves fly apart, so the links
+ * are hidden there rather than stretched across the gap.
+ */
+export function updateHingeLinks(root: THREE.Object3D, exploded: boolean): void {
+    root.updateMatrixWorld(true);
+    root.traverse((object) => {
+        const entry = HINGE_LINKS.get(object);
+        if (entry === undefined || !(object instanceof THREE.Mesh) || object.parent === null) return;
+        object.visible = !exploded;
+        if (exploded) return;
+        const { link, fixed } = entry;
+        // The fixed end, carried from the fixed half's frame into the moving half's.
+        const to = link.to
+            .clone()
+            .applyMatrix4(fixed.matrixWorld)
+            .applyMatrix4(object.parent.matrixWorld.clone().invert());
+        object.geometry.dispose();
+        object.geometry = linkGeometry(link, link.from, to);
+    });
+}
+
+/** How far a hinge or slide may sit from the cabinet part it is screwed to. */
+const CABINET_REACH = 1.5;
+
+/**
+ * The part a movable's hardware is screwed to on the cabinet side: the nearest part not in the
+ * movable, within reach of a point (in world inches). Null when nothing is close, a door drawn on
+ * its own for instance.
+ */
+function cabinetPartFinder(spec: Spec, members: Set<string>): (world: THREE.Vector3) => Part | null {
+    const thicknessOf = new Map(spec.materials.map((m) => [m.id, m.thickness]));
+    const boxes = spec.parts
+        .filter((p) => !members.has(p.id))
+        .map((p) => ({ part: p, box: aabbFromPart(p, thicknessOf.get(p.materialId) ?? 0.75) }));
+    return (world) => {
+        let best: Part | null = null;
+        let bestDistance = CABINET_REACH;
+        for (const { part, box } of boxes) {
+            const gap = [0, 1, 2].map((i) =>
+                Math.max(box.min[i] - world.getComponent(i), 0, world.getComponent(i) - box.max[i]),
+            );
+            const distance = Math.hypot(gap[0], gap[1], gap[2]);
+            if (distance <= bestDistance) {
+                best = part;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    };
+}
+
+/**
+ * Moves a cabinet half, placed in the moving part's frame as it is when closed, onto the cabinet
+ * part it meets, keeping where it is in the world. With no cabinet part near, it stays on the
+ * moving part, drawn as one piece the way it was before.
+ */
+function hangOnCabinet(
+    fixed: THREE.Mesh,
+    moving: Part,
+    movingMesh: THREE.Mesh,
+    cabinet: (world: THREE.Vector3) => Part | null,
+    meshesById: Map<string, THREE.Mesh>,
+): void {
+    fixed.updateMatrix();
+    const world = partMatrix(moving).multiply(fixed.matrix);
+    // Probe from the middle of the half itself, which sits against the cabinet part.
+    fixed.geometry.computeBoundingBox();
+    const middle = fixed.geometry.boundingBox?.getCenter(new THREE.Vector3()) ?? new THREE.Vector3();
+    const target = cabinet(middle.applyMatrix4(world));
+    const targetMesh = target === null ? undefined : meshesById.get(target.id);
+    if (target === null || targetMesh === undefined) {
+        movingMesh.add(fixed);
+        return;
+    }
+    const local = partMatrix(target).invert().multiply(world);
+    local.decompose(fixed.position, fixed.quaternion, fixed.scale);
+    targetMesh.add(fixed);
 }

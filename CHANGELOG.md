@@ -22,6 +22,13 @@ All notable changes to Woodshop are listed here. The format follows
   (format 1.24): the birch plywood templates now look like birch instead of maple, and a design
   saved with "Birch Plywood" marked maple opens as birch. Changing the veneer renames the material
   sensibly ("Birch Plywood" becomes "Oak Plywood", not "Oak — Birch Plywood").
+- Hinges and drawer slides move like the real ones when you open a door, lid or drawer. Each comes
+  in two halves: the half on the door or drawer moves with it, and the half screwed to the cabinet
+  stays put. A concealed hinge keeps its mounting plate and arm on the cabinet side, with a link to
+  the cup that opens out as the door swings. Butt and piano hinges have a leaf on each side of the
+  knuckle, with screw heads; a T-hinge's crossbar stays on the frame. A slide's cabinet member
+  stays in the cabinet as the drawer pulls out. A door with no hinge chosen now shows the hinge
+  the cut list names for it.
 
 ### Fixed
 

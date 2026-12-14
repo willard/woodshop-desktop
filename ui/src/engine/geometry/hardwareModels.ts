@@ -398,6 +398,140 @@ export function foldingBracketGeometry(m: HardwareModel, fold: number): THREE.Bu
     return merge(foldingBracketParts(m, fold));
 }
 
+/** A bar `w` wide (along Y) and `h` thick from point `a` to point `b`. */
+function bar(a: THREE.Vector3, b: THREE.Vector3, w: number, h: number): THREE.BufferGeometry {
+    const run = b.clone().sub(a);
+    const length = Math.max(run.length(), 0.01);
+    const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), run.normalize());
+    return new THREE.BoxGeometry(length, w, h)
+        .applyQuaternion(turn)
+        .translate((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2);
+}
+
+/**
+ * A two-part piece of hardware: the half that moves with the door, leaf or drawer, and the half
+ * screwed to the cabinet that stays put when it opens. Both are in the same frame as the shape's
+ * own geometry, so they line up exactly when closed.
+ */
+export interface HardwareHalves {
+    moving: THREE.BufferGeometry;
+    /** Null for a shape with nothing on the cabinet side. */
+    fixed: THREE.BufferGeometry | null;
+    /** A bar between the two halves that changes shape as the door opens. */
+    link?: HingeLink;
+}
+
+/**
+ * A bar joining a point on the moving half (`from`, in its frame) to one on the fixed half (`to`,
+ * in the fixed half's frame), both as placed when closed. Its geometry is `linkGeometry`.
+ */
+export interface HingeLink {
+    from: THREE.Vector3;
+    to: THREE.Vector3;
+    width: number;
+    height: number;
+}
+
+/** A link bar between two points in the same frame. */
+export function linkGeometry(link: HingeLink, from: THREE.Vector3, to: THREE.Vector3): THREE.BufferGeometry {
+    return bar(from, to, link.width, link.height);
+}
+
+export interface HalvesOptions {
+    /** A piano hinge cut to fit. */
+    length?: number;
+    /** The door or leaf's thickness: a concealed hinge reaches round it to the hinge line. */
+    thickness: number;
+    /** Which side of the hinge line (local ±Y) the moving part is on, for a butt hinge. */
+    movingSide: 1 | -1;
+}
+
+interface HalvesParts {
+    moving: THREE.BufferGeometry[];
+    fixed: THREE.BufferGeometry[];
+    link?: HingeLink;
+}
+
+const HALVES: Record<string, (m: HardwareModel, o: HalvesOptions) => HalvesParts> = {
+    // Two leaves either side of the knuckle: the one on the door or leaf swings with it, the one
+    // on the cabinet stays. The knuckle turns about its own pin, so it goes with the door.
+    buttHinge: (m, o) => {
+        const h = o.length ?? num(m, 'height', 2.5);
+        const w = num(m, 'width', 1.75);
+        const k = num(m, 'knuckle', 0.22);
+        const leaf = (side: number) => box(h, w / 2 - k / 2, PLATE, 0, side * (w / 4 + k / 4), PLATE / 2);
+        // Screws every 3" or so down a long hinge, two to a leaf on a short one.
+        const count = Math.max(2, Math.round(h / 3));
+        const at = Array.from({ length: count }, (_, i) => -h / 2 + (h * (i + 0.5)) / count);
+        const screws = (side: number) => at.map((x) => screwHead(x, side * (w / 4 + k / 4)));
+        const pin = (x: number) => cyl(k * 0.3, 0.06, 'x', x, 0, k / 2, 10);
+        return {
+            // A butt hinge shows its pin's head and foot; a piano hinge is cut flush at each end.
+            moving: [
+                cyl(k / 2, h, 'x', 0, 0, k / 2),
+                ...(m.shape === 'buttHinge' ? [pin(h / 2 + 0.03), pin(-h / 2 - 0.03)] : []),
+                leaf(o.movingSide),
+                ...screws(o.movingSide),
+            ],
+            fixed: [leaf(-o.movingSide), ...screws(-o.movingSide)],
+        };
+    },
+
+    pianoHinge: (m, o) => HALVES.buttHinge(m, { ...o, length: o.length ?? num(m, 'length', 12) }),
+
+    // The strap is on the door (+X); the crossbar of the T stays on the frame (−X).
+    teeHinge: (m) => {
+        const [leaf, strap, ...rest] = BUILDERS.teeHinge(m);
+        // `rest` is the three barrels, the two pin ends, then the screws: two on the crossbar first.
+        const hardware = rest.slice(0, 5);
+        const screws = rest.slice(5);
+        return { moving: [strap, ...hardware, ...screws.slice(2)], fixed: [leaf, ...screws.slice(0, 2)] };
+    },
+
+    // A concealed hinge: the cup and its boss are in the door, the mounting plate and arm on the
+    // cabinet side. A short link joins the boss to the end of the arm; it is redrawn as the door
+    // turns (see `HardwareHalves.link`), the way the real hinge's linkage opens out. +X runs from
+    // the cup toward the hinge edge, +Z back into the cabinet. The cabinet side's inside face sits
+    // `boring - overlay` from the cup: past the door edge on an inset door, under it on an overlay
+    // one, so the arm runs back along that face and nothing pokes out through the side.
+    euroHinge: (m) => {
+        const cup = num(m, 'cup', 1.378);
+        const boring = num(m, 'boring', 0.886);
+        const wall = boring - num(m, 'overlay', 0.5);
+        const back = Math.min(num(m, 'arm', 2.4), 1.6);
+        return {
+            moving: [cyl(cup / 2 + 0.1, 0.1, 'z', 0, 0, 0.05, 24), box(0.7, 0.55, 0.3, 0.15, 0, 0.25)],
+            fixed: [
+                box(0.4, 0.55, back, wall - 0.32, 0, 0.1 + back / 2),
+                box(0.12, 1.5, 1.4, wall - 0.06, 0, 0.3 + 0.7),
+            ],
+            link: {
+                from: new THREE.Vector3(0.45, 0, 0.25),
+                to: new THREE.Vector3(wall - 0.32, 0, 0.3),
+                width: 0.45,
+                height: 0.2,
+            },
+        };
+    },
+};
+
+/**
+ * A hinge as its two halves, for shapes that have them; any other shape is all `moving`, which is
+ * how it was drawn before: one piece riding the part it is mounted on.
+ */
+export function hardwareHalves(model: HardwareModel | undefined, options: HalvesOptions): HardwareHalves {
+    const split = model === undefined ? undefined : HALVES[model.shape];
+    if (model === undefined || split === undefined) {
+        return { moving: buildHardwareGeometry(model, options.length), fixed: null };
+    }
+    const { moving, fixed, link } = split(model, options);
+    return {
+        moving: merge(moving),
+        fixed: fixed.length > 0 ? merge(fixed) : null,
+        ...(link ? { link } : {}),
+    };
+}
+
 export function buildHardwareGeometry(
     model: HardwareModel | undefined,
     length?: number,
