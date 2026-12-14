@@ -25,6 +25,9 @@ All notable changes to Woodshop are listed here. The format follows
   meets instead"), and adding pocket screws from a narrow part drills the part it meets. The
   Writing Desk now pocket-screws its front and back aprons into the legs, and the Record Stand
   (dado build) screws its tray rails up through the tray base.
+- A shelf sitting in a dado, rabbet or groove is no longer listed under "Overlapping parts" for
+  the panel it is let into. Only an overlap deeper than the cut, or one with no joint to explain
+  it, is listed.
 
 ## [0.1.5] — 2026-12-13
 

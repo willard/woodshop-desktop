@@ -92,9 +92,31 @@ describe('notchForOverlap', () => {
 });
 
 describe('overlappingParts', () => {
-    it('finds the record-stand shelf interpenetrating both sides (and only those)', () => {
+    it('does not list a shelf that sits in its dados, from either side of the joint', () => {
         const spec = parseSpec(recordStand) as Spec;
-        const hits = overlappingParts(spec, 'p_shelf_1');
+        expect(overlappingParts(spec, 'p_shelf_1')).toEqual([]);
+        expect(overlappingParts(spec, 'p_side_l').some((h) => h.part.id === 'p_shelf_1')).toBe(false);
+    });
+
+    it('lists a shelf once it reaches deeper into a side than the dado is cut', () => {
+        const spec = parseSpec(recordStand) as Spec;
+        const moved: Spec = {
+            ...spec,
+            parts: spec.parts.map((p) => {
+                if (p.id !== 'p_shelf_1') return p;
+                // 1/4" further into the left side than its 1/4" dado.
+                const [x, y, z] = p.transform.pos;
+                return { ...p, transform: { ...p.transform, pos: [x - 0.25, y, z] } };
+            }),
+        };
+        const hits = overlappingParts(moved, 'p_shelf_1');
+        expect(hits.map((h) => h.part.id)).toEqual(['p_side_l']);
+    });
+
+    it('lists the same overlap when no dado joint explains it', () => {
+        const spec = parseSpec(recordStand) as Spec;
+        const unjoined: Spec = { ...spec, joints: [] };
+        const hits = overlappingParts(unjoined, 'p_shelf_1');
         expect(hits.map((h) => h.part.id).sort()).toEqual(['p_side_l', 'p_side_r']);
     });
 

@@ -25,7 +25,44 @@ export interface OverlapCandidate {
     worldBox: AABB;
 }
 
-/** Parts whose world AABB genuinely interpenetrates the host's. */
+/** Joint types where one part is let into a cut in the other, so their boxes overlap by design. */
+const HOUSED_JOINTS = new Set(['dado', 'rabbet', 'groove']);
+
+/**
+ * For each part joined to `hostId` by a dado, rabbet or groove, how deep the cut that houses it
+ * is: the overlap that joint is meant to have. Either part may be the one that is cut.
+ */
+function housingDepths(spec: Spec, hostId: string): Map<string, number> {
+    const depths = new Map<string, number>();
+    for (const joint of spec.joints ?? []) {
+        if (!HOUSED_JOINTS.has(joint.type)) {
+            continue;
+        }
+        const other =
+            joint.hostPartId === hostId
+                ? joint.insertPartId
+                : joint.insertPartId === hostId
+                  ? joint.hostPartId
+                  : null;
+        if (other === null) {
+            continue;
+        }
+        const cut = spec.parts.find((p) => p.id === joint.hostPartId)?.ops?.[joint.opRef ?? -1];
+        if (cut === undefined || (cut.type !== 'dado' && cut.type !== 'groove' && cut.type !== 'rabbet')) {
+            continue;
+        }
+        // A rabbet houses its mate across its width or its depth, whichever way it sits.
+        const depth = cut.type === 'rabbet' ? Math.max(cut.depth, cut.width) : cut.depth;
+        depths.set(other, Math.max(depths.get(other) ?? 0, depth));
+    }
+    return depths;
+}
+
+/**
+ * Parts whose world AABB genuinely interpenetrates the host's. A part let into a dado, rabbet or
+ * groove in the other overlaps its box by the depth of that cut and no more, which is the joint
+ * working, not a clash; only an overlap deeper than the cut counts.
+ */
 export function overlappingParts(spec: Spec, hostId: string): OverlapCandidate[] {
     const host = spec.parts.find((p) => p.id === hostId);
     if (host === undefined) {
@@ -33,6 +70,7 @@ export function overlappingParts(spec: Spec, hostId: string): OverlapCandidate[]
     }
     const thickness = new Map(spec.materials.map((m) => [m.id, m.thickness]));
     const hostBox = aabbFromPart(host, thickness.get(host.materialId) ?? 0.75);
+    const housed = housingDepths(spec, hostId);
 
     const hits: OverlapCandidate[] = [];
     for (const part of spec.parts) {
@@ -49,6 +87,14 @@ export function overlappingParts(spec: Spec, hostId: string): OverlapCandidate[]
                 overlaps = false;
                 break;
             }
+        }
+        const depth = housed.get(part.id);
+        if (overlaps && depth !== undefined) {
+            // How far one part goes into the other: the thinnest side of the shared box.
+            const penetration = Math.min(
+                ...[0, 1, 2].map((axis) => intersection.max[axis] - intersection.min[axis]),
+            );
+            overlaps = penetration > depth + OVERLAP_EPS;
         }
         if (overlaps) {
             hits.push({ part, worldBox: intersection });
