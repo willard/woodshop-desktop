@@ -896,88 +896,96 @@ test('pocket holes can be drilled from either face, and changing them keeps the 
     await expect(page.getByTestId('pocket-face')).toHaveValue('back');
 });
 
-test('the assembly video renders as an MP4 to post', async ({ page }) => {
-    // CI draws WebGL and encodes H.264 in software: a 15 s film takes about 25 s there.
-    test.setTimeout(150_000);
-    await page.goto('/#/projects/1');
-    await page.getByTestId('cutlist-toggle').click();
-    await page.getByTestId('cutlist-export-video').click();
-    const dialog = page.getByTestId('video-dialog');
-    await expect(dialog).toBeVisible();
-    await page.getByTestId('video-shape').selectOption('square');
-    await page.getByTestId('video-length').selectOption('short');
-    // A browser without an H.264 encoder says so instead of offering to save.
-    const make = page.getByTestId('video-make');
-    await expect(make.or(page.getByTestId('video-unsupported'))).toBeVisible();
-    await expect(async () => {
-        const unsupported = await page.getByTestId('video-unsupported').isVisible();
-        expect(unsupported || (await make.isEnabled())).toBe(true);
-    }).toPass();
-    if (await page.getByTestId('video-unsupported').isVisible()) {
-        await expect(make).toBeDisabled();
-        test.skip(true, 'This browser cannot encode H.264.');
-    }
-    await make.click();
-    await expect(dialog).toBeHidden({ timeout: 120_000 });
-    await expect(page.getByText('Video saved.')).toBeVisible();
-    const file = await page.evaluate(
-        () => (window as unknown as { __binary: { size: number; head: number[] } }).__binary,
-    );
-    // An MP4 opens with its "ftyp" box.
-    expect(String.fromCharCode(...file.head.slice(4, 8))).toBe('ftyp');
-    expect(file.size).toBeGreaterThan(100_000);
-});
+// CI draws WebGL and encodes H.264 in software, so each film takes a minute or two there. Run
+// them one at a time: side by side on separate workers they starve each other and time out.
+test.describe('videos', () => {
+    test.describe.configure({ mode: 'serial', timeout: 240_000 });
 
-test('the colour swatches video holds the piece still and repaints it', async ({ page }) => {
-    test.setTimeout(150_000);
-    await page.goto('/#/projects/1');
-    await page.getByTestId('cutlist-toggle').click();
-    await page.getByTestId('cutlist-export-video').click();
-    const dialog = page.getByTestId('video-dialog');
-    await page.getByTestId('video-preset').selectOption('swatches');
-    await expect(page.getByTestId('video-about')).toContainText('painted a new colour');
-    await page.getByTestId('video-shape').selectOption('square');
-    await page.getByTestId('video-length').selectOption('short');
-    const make = page.getByTestId('video-make');
-    await expect(async () => {
-        const unsupported = await page.getByTestId('video-unsupported').isVisible();
-        expect(unsupported || (await make.isEnabled())).toBe(true);
-    }).toPass();
-    test.skip(await page.getByTestId('video-unsupported').isVisible(), 'This browser cannot encode H.264.');
-    await make.click();
-    await expect(dialog).toBeHidden({ timeout: 120_000 });
-    await expect(page.getByText('Video saved.')).toBeVisible();
-    const file = await page.evaluate(
-        () => (window as unknown as { __binary: { size: number; head: number[] } }).__binary,
-    );
-    expect(String.fromCharCode(...file.head.slice(4, 8))).toBe('ftyp');
-    expect(file.size).toBeGreaterThan(50_000);
-});
+    test('the assembly video renders as an MP4 to post', async ({ page }) => {
+        await page.goto('/#/projects/1');
+        await page.getByTestId('cutlist-toggle').click();
+        await page.getByTestId('cutlist-export-video').click();
+        const dialog = page.getByTestId('video-dialog');
+        await expect(dialog).toBeVisible();
+        await page.getByTestId('video-shape').selectOption('square');
+        await page.getByTestId('video-length').selectOption('short');
+        // A browser without an H.264 encoder says so instead of offering to save.
+        const make = page.getByTestId('video-make');
+        await expect(make.or(page.getByTestId('video-unsupported'))).toBeVisible();
+        await expect(async () => {
+            const unsupported = await page.getByTestId('video-unsupported').isVisible();
+            expect(unsupported || (await make.isEnabled())).toBe(true);
+        }).toPass();
+        if (await page.getByTestId('video-unsupported').isVisible()) {
+            await expect(make).toBeDisabled();
+            test.skip(true, 'This browser cannot encode H.264.');
+        }
+        await make.click();
+        await expect(dialog).toBeHidden({ timeout: 210_000 });
+        await expect(page.getByText('Video saved.')).toBeVisible();
+        const file = await page.evaluate(
+            () => (window as unknown as { __binary: { size: number; head: number[] } }).__binary,
+        );
+        // An MP4 opens with its "ftyp" box.
+        expect(String.fromCharCode(...file.head.slice(4, 8))).toBe('ftyp');
+        expect(file.size).toBeGreaterThan(100_000);
+    });
 
-test('the showcase video turns the finished piece and opens it up', async ({ page }) => {
-    test.setTimeout(150_000);
-    await page.goto('/#/projects/1');
-    await page.getByTestId('cutlist-toggle').click();
-    await page.getByTestId('cutlist-export-video').click();
-    const dialog = page.getByTestId('video-dialog');
-    await page.getByTestId('video-preset').selectOption('showcase');
-    await expect(page.getByTestId('video-about')).toContainText('turning all the way round');
-    await page.getByTestId('video-shape').selectOption('square');
-    await page.getByTestId('video-length').selectOption('short');
-    const make = page.getByTestId('video-make');
-    await expect(async () => {
-        const unsupported = await page.getByTestId('video-unsupported').isVisible();
-        expect(unsupported || (await make.isEnabled())).toBe(true);
-    }).toPass();
-    test.skip(await page.getByTestId('video-unsupported').isVisible(), 'This browser cannot encode H.264.');
-    await make.click();
-    await expect(dialog).toBeHidden({ timeout: 120_000 });
-    await expect(page.getByText('Video saved.')).toBeVisible();
-    const file = await page.evaluate(
-        () => (window as unknown as { __binary: { size: number; head: number[] } }).__binary,
-    );
-    expect(String.fromCharCode(...file.head.slice(4, 8))).toBe('ftyp');
-    expect(file.size).toBeGreaterThan(100_000);
+    test('the colour swatches video holds the piece still and repaints it', async ({ page }) => {
+        await page.goto('/#/projects/1');
+        await page.getByTestId('cutlist-toggle').click();
+        await page.getByTestId('cutlist-export-video').click();
+        const dialog = page.getByTestId('video-dialog');
+        await page.getByTestId('video-preset').selectOption('swatches');
+        await expect(page.getByTestId('video-about')).toContainText('painted a new colour');
+        await page.getByTestId('video-shape').selectOption('square');
+        await page.getByTestId('video-length').selectOption('short');
+        const make = page.getByTestId('video-make');
+        await expect(async () => {
+            const unsupported = await page.getByTestId('video-unsupported').isVisible();
+            expect(unsupported || (await make.isEnabled())).toBe(true);
+        }).toPass();
+        test.skip(
+            await page.getByTestId('video-unsupported').isVisible(),
+            'This browser cannot encode H.264.',
+        );
+        await make.click();
+        await expect(dialog).toBeHidden({ timeout: 210_000 });
+        await expect(page.getByText('Video saved.')).toBeVisible();
+        const file = await page.evaluate(
+            () => (window as unknown as { __binary: { size: number; head: number[] } }).__binary,
+        );
+        expect(String.fromCharCode(...file.head.slice(4, 8))).toBe('ftyp');
+        expect(file.size).toBeGreaterThan(50_000);
+    });
+
+    test('the showcase video turns the finished piece and opens it up', async ({ page }) => {
+        await page.goto('/#/projects/1');
+        await page.getByTestId('cutlist-toggle').click();
+        await page.getByTestId('cutlist-export-video').click();
+        const dialog = page.getByTestId('video-dialog');
+        await page.getByTestId('video-preset').selectOption('showcase');
+        await expect(page.getByTestId('video-about')).toContainText('turning all the way round');
+        await page.getByTestId('video-shape').selectOption('square');
+        await page.getByTestId('video-length').selectOption('short');
+        const make = page.getByTestId('video-make');
+        await expect(async () => {
+            const unsupported = await page.getByTestId('video-unsupported').isVisible();
+            expect(unsupported || (await make.isEnabled())).toBe(true);
+        }).toPass();
+        test.skip(
+            await page.getByTestId('video-unsupported').isVisible(),
+            'This browser cannot encode H.264.',
+        );
+        await make.click();
+        await expect(dialog).toBeHidden({ timeout: 210_000 });
+        await expect(page.getByText('Video saved.')).toBeVisible();
+        const file = await page.evaluate(
+            () => (window as unknown as { __binary: { size: number; head: number[] } }).__binary,
+        );
+        expect(String.fromCharCode(...file.head.slice(4, 8))).toBe('ftyp');
+        expect(file.size).toBeGreaterThan(100_000);
+    });
 });
 
 test('the 3D view steps through the build, one step at a time', async ({ page }) => {
