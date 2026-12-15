@@ -1151,7 +1151,10 @@ fn some_parts_can_be_painted_their_own_colour_and_back() {
     let paint = json!({ "project_id": id, "part_ids": parts, "kind": "paint",
         "color": "#1f3a5f", "name": "Navy" });
     let done = ok(&w, "set_part_appearance", paint);
-    assert!(done["summary"].as_str().unwrap().ends_with("are now paint, Navy."), "{done}");
+    assert!(
+        done["summary"].as_str().unwrap().ends_with("are now paint, Navy."),
+        "{done}"
+    );
     let after = ok(&w, "get_design", json!({ "project_id": id }))["spec"].clone();
     assert_eq!(
         after["parts"][0]["appearance"],
