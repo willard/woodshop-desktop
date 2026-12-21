@@ -5,18 +5,19 @@
  */
 import type { Spec, Part, Movable, Vec3 } from '../spec/types';
 import {
-    extentAlong,
-    frontNormal,
+    doorHingeItem,
     hingeEdgeLength,
     hingeCountFor,
+    hingeOffsets,
     leafDepth,
     leafDrop,
     leafSupportFor,
     movableAnchorId,
+    slideLengthFor,
 } from '../spec/movables';
 import { localAxesWorld } from '../spec/geometry';
-import { hingeLineLocal, leafHinge } from './open';
-import { DEFAULT_HINGE, findItem } from '@/hardware/catalog';
+import { INWARD, hingeLineLocal, hingePin, leafHinge, type HingePin } from './open';
+import { DEFAULT_SLIDE, findItem } from '@/hardware/catalog';
 
 /** One piece of hardware, placed in the local frame of the part it mounts on. */
 export interface HardwarePlacement {
@@ -25,6 +26,8 @@ export interface HardwarePlacement {
     pos: Vec3;
     /** Rotation about local Z, in radians — enough to lay a hinge barrel along the hinge line. */
     spinZ: number;
+    /** Which side of the box a `slideRail` is on, along its thickness: the way to the cabinet. */
+    side?: 1 | -1;
     /** Rail length (`slideRail`), or the hinge length for one cut to fit (a piano hinge). */
     length?: number;
     /** The catalog item to draw (spec 1.15). Absent: the plain default geometry for `kind`. */
@@ -41,15 +44,13 @@ export interface HardwarePlacement {
      */
     thickness?: number;
     movingSide?: 1 | -1;
+    /**
+     * Where the cabinet's half goes when it is not in line with the door's: a hinge whose leaves
+     * are folded together behind an overlay door.
+     */
+    folded?: { pos: Vec3; basis: { x: Vec3; z: Vec3 } };
 }
 
-/** From each hinge edge toward the middle of the panel. */
-const INWARD: Record<'l0' | 'l1' | 'w0' | 'w1', Vec3> = {
-    l0: [0, 1, 0],
-    l1: [0, -1, 0],
-    w0: [1, 0, 0],
-    w1: [-1, 0, 0],
-};
 const FRONT: Vec3 = [0, 0, 1];
 const neg = (v: Vec3): Vec3 => [-v[0], -v[1], -v[2]];
 
@@ -59,8 +60,42 @@ function sideOf(x: Vec3, z: Vec3, inward: Vec3): 1 | -1 {
     return y[0] * inward[0] + y[1] * inward[1] + y[2] * inward[2] >= 0 ? 1 : -1;
 }
 
-/** Hinges sit this far in from each end of the hinge edge. */
-const HINGE_INSET = 3;
+/**
+ * One surface hinge `offset` along the pin. Flat on two front faces, both halves share a frame; the
+ * leaves lie on the wood and the barrel stands on them. Folded behind an overlay door, each leaf
+ * has its own: back to back about the pin, one let into the door and one into the cabinet's edge.
+ */
+function surfaceHinge(
+    pin: HingePin,
+    offset: number,
+    along: Vec3,
+    inward: Vec3,
+    tee: boolean,
+): Pick<HardwarePlacement, 'pos' | 'basis' | 'movingSide' | 'folded'> {
+    const at = (z: number): Vec3 => [
+        pin.point[0] + along[0] * offset,
+        pin.point[1] + along[1] * offset,
+        pin.point[2] + z,
+    ];
+    const x = tee ? inward : along;
+    if (!pin.folded) {
+        return {
+            pos: at(-pin.radius),
+            basis: { x, z: FRONT },
+            movingSide: sideOf(x, FRONT, inward),
+        };
+    }
+    // A T-hinge's crossbar is on the far side of its pin from the strap, so its frame turns round.
+    return {
+        pos: at(pin.radius),
+        basis: { x, z: neg(FRONT) },
+        movingSide: sideOf(x, neg(FRONT), inward),
+        folded: { pos: at(-pin.radius), basis: { x: tee ? neg(inward) : along, z: FRONT } },
+    };
+}
+
+/** Folding brackets stand this far in from each end of the hinge edge, clear of the hinges. */
+const BRACKET_INSET = 6;
 
 /** How far the knob sits in from the free edge. */
 const KNOB_INSET = 1.5;
@@ -89,35 +124,30 @@ export function hardwarePlacements(spec: Spec, movable: Movable): HardwarePlacem
     if (movable.kind === 'door') {
         const line = hingeLineLocal(anchor, thickness, movable.hingeEdge);
         const span = hingeEdgeLength(anchor, movable.hingeEdge);
-        const count = hingeCountFor(span);
-        // Evenly spaced between the two inset positions; a middle hinge lands in the centre.
-        const reach = Math.max(0, span / 2 - HINGE_INSET);
         const alongX = line.direction[0] !== 0;
-        // No hinge chosen: the one the cut list names for the style ("overlay cabinet hinges",
-        // "inset butt hinges"), so the door hangs on real-looking metal either way.
-        const hinge = findItem(
-            movable.hinge ?? DEFAULT_HINGE[movable.style === 'inset' ? 'inset' : 'overlay'],
-        );
-        const hingeItem = hinge?.role === 'hinge' ? hinge : undefined;
+        // No hinge chosen: the style's default, which the hardware list names and the core bores
+        // for, so the door hangs on the same metal everywhere.
+        const hingeItem = doorHingeItem(movable);
         const shape = hingeItem?.model.shape;
         const inward = INWARD[movable.hingeEdge as keyof typeof INWARD];
-        if (hingeItem !== undefined && shape === 'pianoHinge') {
-            // One continuous hinge, cut to the edge.
-            placements.push({
-                partId: anchor.id,
-                kind: 'hinge',
-                pos: line.point,
-                spinZ: 0,
-                length: Math.max(1, span - 1),
-                itemId: hingeItem.id,
-                basis: { x: line.direction, z: FRONT },
-                thickness,
-                movingSide: sideOf(line.direction, FRONT, inward),
-            });
+        const pin = hingePin(anchor, thickness, movable);
+        if (hingeItem !== undefined && pin !== null) {
+            // A surface hinge, its barrel on the pin the door turns about. A piano hinge is one
+            // continuous piece, cut to the edge; a T-hinge's strap reaches across the door.
+            const piano = shape === 'pianoHinge';
+            for (const offset of piano ? [0] : hingeOffsets(span)) {
+                placements.push({
+                    partId: anchor.id,
+                    kind: 'hinge',
+                    spinZ: 0,
+                    ...(piano ? { length: Math.max(1, span - 1) } : {}),
+                    itemId: hingeItem.id,
+                    thickness,
+                    ...surfaceHinge(pin, offset, line.direction, inward, shape === 'teeHinge'),
+                });
+            }
         } else {
-            for (let i = 0; i < count; i += 1) {
-                const t = count === 1 ? 0 : -1 + (2 * i) / (count - 1);
-                const offset = t * reach;
+            for (const offset of hingeOffsets(span)) {
                 const onLine: Vec3 = alongX
                     ? [line.point[0] + offset, line.point[1], line.point[2]]
                     : [line.point[0], line.point[1] + offset, line.point[2]];
@@ -129,7 +159,7 @@ export function hardwarePlacements(spec: Spec, movable: Movable): HardwarePlacem
                         // The barrel is modelled along local Y; an l-edge hinge line runs along X.
                         spinZ: alongX ? Math.PI / 2 : 0,
                     });
-                } else if (shape === 'euroHinge') {
+                } else {
                     // Concealed: the cup sits in the door's inside face, bored in from the edge,
                     // and the arm reaches back past that edge to the cabinet side.
                     const boring =
@@ -143,19 +173,6 @@ export function hardwarePlacements(spec: Spec, movable: Movable): HardwarePlacem
                         basis: { x: neg(inward), z: neg(FRONT) },
                         thickness,
                         movingSide: 1,
-                    });
-                } else {
-                    // Surface hinges: the knuckle on the hinge line. A T-hinge's strap reaches
-                    // across the door; a butt hinge's leaves lie either side of the line.
-                    placements.push({
-                        partId: anchor.id,
-                        kind: 'hinge',
-                        pos: onLine,
-                        spinZ: 0,
-                        itemId: hingeItem.id,
-                        basis: { x: shape === 'teeHinge' ? inward : line.direction, z: FRONT },
-                        thickness,
-                        movingSide: sideOf(line.direction, FRONT, inward),
                     });
                 }
             }
@@ -171,39 +188,41 @@ export function hardwarePlacements(spec: Spec, movable: Movable): HardwarePlacem
     const members = movable.partIds
         .map((id: string) => partsById.get(id))
         .filter((part: Part | undefined): part is Part => part !== undefined);
-    const depth = extentAlong(members, thicknessOf, frontNormal(anchor));
-    const slide = findItem(movable.slide);
-    const slideItem = slide?.role === 'slide' ? slide : undefined;
-    const railInset = 0.1;
-    if (slideItem?.model.mount === 'under') {
-        // Undermount: a rail under each side of the box, in the recess below its bottom.
-        const box = members.filter((part: Part) => part.id !== anchor.id);
-        const [x, y] = localBounds(anchor, box.length > 0 ? box : [anchor], thicknessOf);
-        const t = typeof slideItem.model.thickness === 'number' ? slideItem.model.thickness : 1.2;
-        const h = typeof slideItem.model.height === 'number' ? slideItem.model.height : 0.5;
-        const middle = (x.lo + x.hi) / 2;
-        const reach = Math.max((x.hi - x.lo) / 2 - t / 2, 0);
-        for (const side of [-1, 1]) {
-            placements.push({
-                itemId: slideItem.id,
-                partId: anchor.id,
-                kind: 'slideRail',
-                pos: [middle + side * reach, y.lo - h / 2, -thickness / 2 - depth / 2],
-                spinZ: 0,
-                length: depth,
-            });
-        }
-        return placements;
-    }
-    for (const side of [-1, 1]) {
+    // The slides are screwed to the box, not to the front hung on it; a front alone stands in.
+    const others = members.filter((part: Part) => part.id !== anchor.id);
+    const bounds = localBounds(anchor, others.length > 0 ? others : [anchor], thicknessOf);
+    const chosen = findItem(movable.slide);
+    const slide = chosen?.role === 'slide' ? chosen : findItem(DEFAULT_SLIDE);
+    if (slide === undefined) return placements;
+    const t = typeof slide.model.thickness === 'number' ? slide.model.thickness : 0.5;
+    const h = typeof slide.model.height === 'number' ? slide.model.height : 1.77;
+
+    // Side to side is whichever of the front's own axes lies level: a front may be cut either way.
+    const world = localAxesWorld(anchor);
+    const turned = Math.abs(world[0][1]) > Math.abs(world[1][1]);
+    const [across, upright] = turned ? [bounds[1], bounds[0]] : [bounds[0], bounds[1]];
+    const up = world[turned ? 0 : 1][1] >= 0 ? 1 : -1;
+    // As long as the slide the hardware list buys, running back from the front of the box.
+    const depth = bounds[2].hi - bounds[2].lo;
+    const length = Math.min(depth, slideLengthFor(depth));
+    const under = slide.model.mount === 'under';
+    // Side-mount: level with the front's middle, kept on the box. Undermount: in the recess below.
+    const slack = Math.max(0, (upright.hi - upright.lo - h) / 2);
+    const middle = (upright.lo + upright.hi) / 2;
+    const height = under
+        ? (up > 0 ? upright.lo : upright.hi) - (up * h) / 2
+        : Math.min(middle + slack, Math.max(middle - slack, 0));
+    for (const side of [-1, 1] as const) {
+        const face = side < 0 ? across.lo : across.hi;
+        const at = face + ((under ? -side : side) * t) / 2;
         placements.push({
-            ...(slideItem === undefined ? {} : { itemId: slideItem.id }),
+            itemId: slide.id,
             partId: anchor.id,
             kind: 'slideRail',
-            // Running back from the front's inner face, at each end of it.
-            pos: [side * (anchor.size.l / 2 - railInset), 0, -thickness / 2 - depth / 2],
-            spinZ: 0,
-            length: depth,
+            pos: turned ? [height, at, bounds[2].hi - length / 2] : [at, height, bounds[2].hi - length / 2],
+            spinZ: turned ? Math.PI / 2 : 0,
+            side,
+            length,
         });
     }
     return placements;
@@ -257,7 +276,7 @@ function leafPlacements(
             movingSide: sideOf(line.direction, down, INWARD[edge]),
         });
     } else if (hinge !== undefined) {
-        for (const offset of spread(HINGE_INSET)) {
+        for (const offset of hingeOffsets(span)) {
             placements.push({
                 partId: leaf.id,
                 kind: 'hinge',
@@ -279,7 +298,7 @@ function leafPlacements(
     const up = neg(down);
     // Brackets stand in from the hinges, so the two never share a spot. With no hinges they are
     // the pivot, at the very ends of the edge: on the corner posts, where a saw-cart wing has them.
-    for (const offset of spread(hung ? width / 2 : HINGE_INSET * 2)) {
+    for (const offset of spread(hung ? width / 2 : BRACKET_INSET)) {
         const top = at(offset);
         placements.push({
             partId: leaf.id,
@@ -334,7 +353,7 @@ function knobFor(
 }
 
 /**
- * How far some parts reach along the anchor's local X and Y, measured from the anchor's centre:
+ * How far some parts reach along the anchor's local X, Y and Z, measured from the anchor's centre:
  * the drawer box as the front sees it, whatever way the front is turned.
  */
 function localBounds(
@@ -342,7 +361,7 @@ function localBounds(
     parts: readonly Part[],
     thicknessOf: (part: Part) => number,
 ): { lo: number; hi: number }[] {
-    const axes = localAxesWorld(anchor).slice(0, 2);
+    const axes = localAxesWorld(anchor);
     const origin = anchor.transform.pos;
     return axes.map((axis) => {
         let lo = Infinity;

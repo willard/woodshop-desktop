@@ -5,15 +5,18 @@
  * the CLOSED state, these poses are handed straight to the meshes, and a factor of 0 restores
  * every part to its authored transform exactly. Nothing here writes to the document.
  *
- * A door swings about the front arris of its hinge edge; a drawer slides along its front's face
+ * A door swings about its hinge's pin (`hingePin`), or about the front arris of its hinge edge when
+ * the hinge has none in sight; a drawer slides along its front's face
  * normal. Both come from the annotation plus the parts' own transforms — no extra geometry is
  * stored, so a door that is dragged or resized keeps hinging correctly.
  */
 import * as THREE from 'three';
 import type { Spec, Part, Movable } from '../spec/types';
 import type { Vec3 } from './snapping';
-import { extentAlong, frontNormal, leafDrop, movableAnchorId } from '../spec/movables';
+import { doorHingeItem, extentAlong, frontNormal, leafDrop, movableAnchorId } from '../spec/movables';
+import { aabbFromPart } from './snapping';
 import { DEFAULT_OPEN_CONFIG, type OpenConfig } from './config';
+import { blumBoring } from './blumHinge';
 
 /** Where a part sits while the assembly is open. `quat` is [x, y, z, w]. */
 export interface OpenPose {
@@ -72,6 +75,47 @@ function posOf(part: Part): THREE.Vector3 {
     return new THREE.Vector3(x, y, z);
 }
 
+/** From each hinge edge toward the middle of the panel. */
+export const INWARD: Record<'l0' | 'l1' | 'w0' | 'w1', Vec3> = {
+    l0: [0, 1, 0],
+    l1: [0, -1, 0],
+    w0: [1, 0, 0],
+    w1: [-1, 0, 0],
+};
+
+/** A surface hinge's pin on a door, in the panel's local frame. */
+export interface HingePin {
+    /** A point on the pin's axis, level with the middle of the hinge edge. */
+    point: Vec3;
+    /** The barrel's radius. */
+    radius: number;
+    /**
+     * How the leaves lie when the door is shut. An inset door's are flat on the two front faces,
+     * the barrel standing in front of the gap. An overlay door covers the cabinet's edge, so its
+     * leaves are folded together between the two, let into the wood, with the barrel outside.
+     */
+    folded: boolean;
+}
+
+/** Where the pin of a door's butt, piano or T-hinge is; null for a concealed hinge. */
+export function hingePin(
+    panel: Part,
+    thickness: number,
+    door: Pick<Extract<Movable, { kind: 'door' }>, 'hinge' | 'style' | 'hingeEdge'>,
+): HingePin | null {
+    const model = doorHingeItem(door)?.model;
+    if (model === undefined || !['buttHinge', 'pianoHinge', 'teeHinge'].includes(model.shape)) return null;
+    const radius = (typeof model.knuckle === 'number' ? model.knuckle : 0.22) / 2;
+    const [x, y, front] = hingeLineLocal(panel, thickness, door.hingeEdge).point;
+    if (door.style === 'inset') return { point: [x, y, front + radius], radius, folded: false };
+    const inward = INWARD[door.hingeEdge as keyof typeof INWARD];
+    return {
+        point: [x - inward[0] * radius, y - inward[1] * radius, -front],
+        radius,
+        folded: true,
+    };
+}
+
 /**
  * The world hinge axis and pivot for a door, plus the direction its free edge travels when the
  * door opens. Exported for the renderer, which mounts the hinges on this same line.
@@ -80,10 +124,11 @@ export function doorHinge(
     panel: Part,
     thickness: number,
     hingeEdge: 'l0' | 'l1' | 'w0' | 'w1',
+    pin: HingePin | null = null,
 ): { pivot: THREE.Vector3; axis: THREE.Vector3; sign: number } {
     const quat = quatOf(panel);
     const local = hingeLineLocal(panel, thickness, hingeEdge);
-    const pivot = new THREE.Vector3(...local.point).applyQuaternion(quat).add(posOf(panel));
+    const pivot = new THREE.Vector3(...(pin?.point ?? local.point)).applyQuaternion(quat).add(posOf(panel));
     const axis = new THREE.Vector3(...local.direction).applyQuaternion(quat).normalize();
 
     // The door opens toward its show face: take the sign that sends the free edge that way.
@@ -124,7 +169,7 @@ export function openedPoses(
             .filter((part: Part | undefined): part is Part => part !== undefined);
 
         if (movable.kind === 'door') {
-            applyDoor(movable, anchor, members, thicknessOf(anchor), clamped, config, poses);
+            applyDoor(spec, movable, anchor, members, thicknessOf(anchor), clamped, config, poses);
         } else if (movable.kind === 'leaf') {
             const { pivot, axis, sign } = leafHinge(
                 anchor,
@@ -183,7 +228,44 @@ function swing(
     }
 }
 
+/** How far a door opens when something stands beside its hinge edge: any further and it binds. */
+const SQUARE_OPEN_DEG = 90;
+
+/**
+ * Whether opening a door to `swingDeg` runs it into the cabinet. Past square, the door crosses to
+ * the far side of its pin, so it binds on wood standing there: a side it is set back behind, or,
+ * for a door on folded leaves, a side it only partly covers.
+ */
+function bindsPastSquare(
+    spec: Spec,
+    panel: Part,
+    thickness: number,
+    door: Extract<Movable, { kind: 'door' }>,
+    pin: HingePin | null,
+    swingDeg: number,
+): boolean {
+    if (swingDeg <= SQUARE_OPEN_DEG) return false;
+    const inward = INWARD[door.hingeEdge as keyof typeof INWARD];
+    const [x, y, z] = pin?.point ?? hingeLineLocal(panel, thickness, door.hingeEdge).point;
+    // Folded, the door's back passes behind the pin's plane this far beyond it; else at once.
+    const past = Math.sin((swingDeg - SQUARE_OPEN_DEG) * DEG2RAD);
+    const [out, depth] = pin?.folded === true ? [pin.radius / past + 0.01, -0.02] : [0.1, 0.1];
+    const probe = new THREE.Vector3(x - inward[0] * out, y - inward[1] * out, z + depth)
+        .applyQuaternion(quatOf(panel))
+        .add(posOf(panel))
+        .toArray();
+    return spec.parts.some((part) => {
+        if (door.partIds.includes(part.id)) return false;
+        const { min, max } = aabbFromPart(
+            part,
+            spec.materials.find((m) => m.id === part.materialId)?.thickness ?? 0.75,
+        );
+        return probe.every((v, i) => v > min[i] && v < max[i]);
+    });
+}
+
 function applyDoor(
+    spec: Spec,
     movable: Extract<Movable, { kind: 'door' }>,
     panel: Part,
     members: readonly Part[],
@@ -192,8 +274,17 @@ function applyDoor(
     config: OpenConfig,
     poses: Map<string, OpenPose>,
 ): void {
-    const { pivot, axis, sign } = doorHinge(panel, thickness, movable.hingeEdge);
-    const angle = sign * factor * config.doorSwingDeg * DEG2RAD;
+    if (blumBoring(movable.hinge) !== undefined) {
+        // A door on Blum CLIP hinges has no pivot of ours: the hinge's own linkage moves it
+        // (`openHingedDoors` in buildScene), so it gets no pose here.
+        return;
+    }
+    const pin = hingePin(panel, thickness, movable);
+    const { pivot, axis, sign } = doorHinge(panel, thickness, movable.hingeEdge, pin);
+    const swing = bindsPastSquare(spec, panel, thickness, movable, pin, config.doorSwingDeg)
+        ? SQUARE_OPEN_DEG
+        : config.doorSwingDeg;
+    const angle = sign * factor * swing * DEG2RAD;
     const rotation = new THREE.Quaternion().setFromAxisAngle(axis, angle);
 
     for (const member of members) {

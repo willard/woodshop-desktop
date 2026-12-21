@@ -85,6 +85,16 @@ Concealed cup hinges. The door gets its cup bored from these numbers, so they mu
 - `boring`: from the door's hinge edge to the cup's centre.
 - `overlay`: how far the door covers the cabinet side; `0` for an inset door.
 - `arm`: how far the arm reaches back to its plate.
+- `asset` (optional): draw a vendored procedural model instead of the generic hinge. `blumClip100`
+  is the Blum CLIP 100° from `resources/js/hardware/blum-clip-hinge/`; its door swings on the
+  model's own four-bar linkage.
+- `boringMin`, `boringMax` (optional): the boring distance the maker allows, from the cup's rim to
+  the door's edge. The linter checks the cup against it.
+- `flangeIn`, `flangeApart` (optional): a screw-on cup's two flange screws, `flangeIn` farther from
+  the hinge edge than the cup's centre and `flangeApart` apart along it (Blum's 45/9.5 is
+  `1.7717` and `0.374`). With them the door also gets the screws' pilot holes, sized by
+  `flangeHoleDiameter` and `flangeHoleDepth`.
+- `minDoor` (optional): the thinnest door the hinge is made for; the linter warns below it.
 
 #### `slide`
 Drawer slides, cut to the drawer's depth.

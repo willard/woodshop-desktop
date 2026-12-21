@@ -51,9 +51,11 @@ describe('concealed-hinge cup holes', () => {
         expect(derivedBorings(doorSpec('hinge.euro-full-overlay', 'w0', 18, 48))).toHaveLength(3);
     });
 
-    it('bores nothing for a surface hinge, or when no hinge is chosen', () => {
+    it('bores nothing for a surface hinge, and for the default hinge when none is chosen', () => {
         expect(derivedBorings(doorSpec('hinge.butt-2-5in', 'w0'))).toEqual([]);
-        expect(derivedBorings(doorSpec(undefined, 'w0'))).toEqual([]);
+        expect(derivedBorings(doorSpec(undefined, 'w0'))).toEqual(
+            derivedBorings(doorSpec('hinge.euro-full-overlay', 'w0')),
+        );
     });
 
     it('puts every cup exactly under the hinge the 3D view draws', () => {

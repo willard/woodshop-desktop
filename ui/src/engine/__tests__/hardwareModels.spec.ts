@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { catalog, findItem } from '@/hardware/catalog';
-import { buildHardwareGeometry, knowsShape } from '@/engine/geometry/hardwareModels';
+import { buildHardwareGeometry, hardwareHalves, knowsShape } from '@/engine/geometry/hardwareModels';
 import { knowsPropShape } from '@/engine/geometry/propModels';
 import { buildSpecGroup } from '@/engine/buildScene';
 import { parseSpec } from '@/spec';
@@ -77,6 +77,71 @@ describe('catalog hardware geometry', () => {
         }
         expect(outAlong).toBeLessThan(0.3);
         expect(outAlong).toBeGreaterThan(0.2);
+    });
+
+    it('splits a butt hinge barrel into knuckles that alternate between the leaves', () => {
+        const model = findItem('hinge.butt-3in')!.model;
+        const { moving, fixed } = hardwareHalves(model, { thickness: 0.75, movingSide: 1 });
+        const k = model.knuckle as number;
+        const h = model.height as number;
+        // Where each half's knuckles are along the pin: the tops of the barrel, above the leaves.
+        const knuckleXs = (g: THREE.BufferGeometry) => {
+            const position = g.getAttribute('position');
+            const xs: number[] = [];
+            for (let v = 0; v < position.count; v += 1) {
+                if (position.getZ(v) > k * 0.95 && Math.abs(position.getY(v)) < k / 4)
+                    xs.push(position.getX(v));
+            }
+            return xs;
+        };
+        const doorSide = knuckleXs(moving);
+        const cabinetSide = knuckleXs(fixed!);
+        expect(doorSide.length).toBeGreaterThan(0);
+        // The outer knuckles, and the pin's tips, are the cabinet leaf's; the door's sit between.
+        expect(Math.max(...cabinetSide.map(Math.abs))).toBeGreaterThan(h / 2 - 0.01);
+        expect(Math.max(...doorSide.map(Math.abs))).toBeLessThan(h / 2 - h / 5 + 0.01);
+        // Each leaf still runs the hinge's full height, on its own side of the pin.
+        const door = boundsOf(moving);
+        expect(door.max.x - door.min.x).toBeCloseTo(h, 1);
+        expect(door.min.y).toBeGreaterThan(-k / 2 - 1e-6);
+        expect(boundsOf(fixed!).max.y).toBeLessThan(k / 2 + 1e-6);
+    });
+
+    it('screws hinges with countersunk heads that sit nearly flush', () => {
+        for (const id of ['hinge.butt-2-5in', 'hinge.piano-12in', 'hinge.tee-6in']) {
+            const model = findItem(id)!.model;
+            const { moving } = hardwareHalves(model, { thickness: 0.75, movingSide: 1 });
+            const position = moving.getAttribute('position');
+            // Away from the knuckle nothing stands more than a hair above the sheet metal.
+            let proud = 0;
+            const k = model.knuckle as number;
+            for (let v = 0; v < position.count; v += 1) {
+                const nearPin =
+                    model.shape === 'teeHinge' ? position.getX(v) < k : Math.abs(position.getY(v)) < k;
+                if (!nearPin) proud = Math.max(proud, position.getZ(v));
+            }
+            expect(proud, id).toBeLessThan(0.08 + 0.03);
+        }
+    });
+
+    it('draws a concealed hinge with its screw wings: two on the cup, two on the mounting plate', () => {
+        const model = findItem('hinge.euro-full-overlay')!.model;
+        const wall = (model.boring as number) - (model.overlay as number);
+        const { moving, fixed, link } = hardwareHalves(model, { thickness: 0.75, movingSide: 1 });
+        // The cup's flange lies on the door with a wing above and below the bore.
+        const cup = boundsOf(moving);
+        expect(cup.max.y - cup.min.y).toBeGreaterThan(2);
+        expect(cup.min.z).toBeGreaterThanOrEqual(-1e-6);
+        // The plate is screwed flat to the side, its wings reaching above and below the arm.
+        const position = fixed!.getAttribute('position');
+        let wing = 0;
+        for (let v = 0; v < position.count; v += 1) {
+            if (position.getX(v) > wall - 0.07) wing = Math.max(wing, Math.abs(position.getY(v)));
+        }
+        expect(wing).toBeGreaterThan(0.8);
+        // The arm stands off the side, and the link reaches its nose.
+        expect(boundsOf(fixed!).min.x).toBeLessThan(wall - 0.45);
+        expect(link!.to.x).toBeLessThan(wall - 0.4);
     });
 
     it('shows a shelf pin as a collar and a spoon flat on top', () => {

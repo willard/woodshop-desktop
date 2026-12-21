@@ -95,6 +95,45 @@ describe('hinges in two halves', () => {
         }
     });
 
+    for (const id of ['base-cabinet', 'record-stand-dado']) {
+        it(`${id}: a concealed hinge's link bends round the door's edge rather than through it`, () => {
+            const spec = template(id);
+            const group = buildSpecGroup(spec);
+            // The cup is bored this far in from the door's edge (the catalog's euro hinges share it).
+            const boring = 0.8858;
+            let bent = 0;
+            for (const factor of [0.1, 0.25, 0.4, 0.55, 0.7, 0.85, 1]) {
+                open(group, spec, factor);
+                const links = pieces(group).filter((p) => p.object.userData.hingeLink === true);
+                expect(links.length).toBeGreaterThan(0);
+                for (const { object } of links) {
+                    // In the link's own frame, the cup's: the door is x < boring, z < 0. A bar's
+                    // vertices are only at its ends, so walk along every triangle's edges.
+                    const g = object.geometry.index ? object.geometry.toNonIndexed() : object.geometry;
+                    const position = g.getAttribute('position');
+                    const a = new THREE.Vector3();
+                    const b = new THREE.Vector3();
+                    const p = new THREE.Vector3();
+                    let inside = 0;
+                    for (let t = 0; t < position.count; t += 3) {
+                        for (let e = 0; e < 3; e += 1) {
+                            a.fromBufferAttribute(position, t + e);
+                            b.fromBufferAttribute(position, t + ((e + 1) % 3));
+                            for (let k = 0; k <= 20; k += 1) {
+                                p.lerpVectors(a, b, k / 20);
+                                if (p.x < boring - 0.01 && p.z < -0.01) inside += 1;
+                            }
+                        }
+                    }
+                    expect(inside, `${id} open ${factor}`).toBe(0);
+                    if (position.count > 500) bent += 1; // two bars and three knuckles
+                }
+            }
+            // Wide open, it has to bend.
+            expect(bent).toBeGreaterThan(0);
+        });
+    }
+
     it('hides the links in the exploded view instead of stretching them', () => {
         const spec = template('base-cabinet');
         const group = buildSpecGroup(spec);
@@ -104,8 +143,9 @@ describe('hinges in two halves', () => {
         for (const link of links) expect(link.object.visible).toBe(false);
     });
 
-    it('lays a butt hinge with one leaf on each side of the hinge line', () => {
-        const spec = template('toy-chest');
+    it('lays a butt hinge on an inset door with one leaf on each side of the hinge line', () => {
+        const spec = template('base-cabinet');
+        for (const m of spec.movables!) if (m.kind === 'door') m.hinge = 'hinge.butt-2-5in';
         const group = buildSpecGroup(spec);
         const hinges = pieces(group).filter((p) => p.object.userData.hardware === 'hinge');
         const fixed = hinges.filter((p) => p.object.userData.cabinetHalf === true);

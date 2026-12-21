@@ -11,7 +11,7 @@
 import type { Spec, Part, Movable, Op, Vec3 } from './types';
 import { localAxesWorld } from './geometry';
 import { wasm } from '@/domain';
-import { catalog, type HardwareItem } from '@/hardware/catalog';
+import { DEFAULT_HINGE, catalog, findItem, type HardwareItem } from '@/hardware/catalog';
 
 /** How far an overlay door/drawer front laps the opening, per side. */
 export const OVERLAY_ALLOWANCE = 0.5;
@@ -34,11 +34,25 @@ export function hingeCountFor(hingeEdgeLength: number): number {
     return hingeEdgeLength > 40 ? 3 : 2;
 }
 
+/** Where each hinge sits along the hinge edge, from its middle: the core's own spacing. */
+export function hingeOffsets(edgeLength: number): number[] {
+    return [...wasm.hingeOffsets(edgeLength)];
+}
+
+/** The hinge a door hangs on: the one it names, or its style's default. As the core's `door_hinge`. */
+export function doorHingeItem(door: {
+    hinge?: string;
+    style: 'overlay' | 'inset';
+}): HardwareItem | undefined {
+    const named = findItem(door.hinge);
+    return named?.role === 'hinge' ? named : findItem(DEFAULT_HINGE[door.style]);
+}
+
 /** Longest stock slide that fits the box depth; the shortest stock size when nothing does. */
 export function slideLengthFor(boxDepth: number): number {
     let best: number = SLIDE_LENGTHS[0];
     for (const length of SLIDE_LENGTHS) {
-        if (length <= boxDepth) {
+        if (length <= boxDepth + 1e-3) {
             best = length;
         }
     }
@@ -200,6 +214,8 @@ export interface Boring {
     movableId: string;
     /** The catalog item that asks for the hole. */
     item: string;
+    /** The hinge cup, or a pilot hole for one of its flange screws. */
+    kind: 'cup' | 'pilot';
     hole: Omit<HoleOp, 'type'>;
 }
 

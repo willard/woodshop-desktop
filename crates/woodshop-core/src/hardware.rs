@@ -182,7 +182,24 @@ mod tests {
         ("buttHinge", &["height", "width", "knuckle"]),
         ("pianoHinge", &["length", "width", "knuckle"]),
         ("teeHinge", &["length", "height", "knuckle"]),
-        ("euroHinge", &["cup", "cupDepth", "boring", "overlay", "arm"]),
+        (
+            "euroHinge",
+            &[
+                "cup",
+                "cupDepth",
+                "boring",
+                "overlay",
+                "arm",
+                "asset",
+                "boringMin",
+                "boringMax",
+                "flangeIn",
+                "flangeApart",
+                "flangeHoleDiameter",
+                "flangeHoleDepth",
+                "minDoor",
+            ],
+        ),
         ("slide", &["mount", "height", "thickness"]),
         ("caster", &["wheel", "height", "plate", "swivel", "brake"]),
         ("leveler", &["base", "height", "stem"]),
@@ -232,6 +249,7 @@ mod tests {
                 let ok = match key.as_str() {
                     k if FLAGS.contains(&k) => value.is_boolean(),
                     "mount" => matches!(value.as_str(), Some("side" | "under")),
+                    "asset" => matches!(value.as_str(), Some("blumClip100")),
                     "color" | "accent" => value.as_str().is_some_and(|c| c.len() == 7 && c.starts_with('#')),
                     _ => value.as_f64().is_some_and(|n| n >= 0.0),
                 };

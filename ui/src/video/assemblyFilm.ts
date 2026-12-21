@@ -12,7 +12,7 @@ import { applyFilmicLook, workshopEnvironmentMap } from '@/engine/environment';
 import { ArrayBufferTarget, Muxer } from 'mp4-muxer';
 import type { Spec } from '@/spec';
 import { assemblyOrder } from '@/cutlist';
-import { buildPropsGroup, buildSpecGroup, updateHingeLinks } from '@/engine/buildScene';
+import { buildPropsGroup, buildSpecGroup, openHingedDoors, updateHingeLinks } from '@/engine/buildScene';
 import { openedPoses } from '@/engine/open';
 import {
     createGrainTexture,
@@ -379,13 +379,13 @@ class FilmStage {
                 child.position.set(...pose.pos);
                 child.quaternion.set(...pose.quat);
             }
-            this.parts.updateMatrixWorld(true);
+            openHingedDoors(this.parts, 1, false);
             box.union(new THREE.Box3().setFromObject(this.parts));
             this.parts.children.forEach((c, i) => {
                 c.position.copy(saved[i][0]);
                 c.quaternion.copy(saved[i][1]);
             });
-            this.parts.updateMatrixWorld(true);
+            openHingedDoors(this.parts, 0, false);
         }
         const radius = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 6);
 
@@ -566,6 +566,7 @@ class FilmStage {
                 child.quaternion.set(...place.quat);
             }
         }
+        openHingedDoors(this.parts, open, pose.explode > 0);
         this.parts.updateMatrixWorld(true);
         updateHingeLinks(this.parts, pose.explode > 0);
         // Each prop in turn: they overlap, so the last lands as the fill ends.

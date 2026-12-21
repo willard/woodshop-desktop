@@ -271,11 +271,22 @@ their stock, and a fully connected assembly with no floating parts.
   feet, brackets, shelf pins, latches, lid stays, hooks). Never invent an id: list them with
   `list_hardware`. Hardware adds to the hardware list and the 3D view. A mount NEVER cuts the
   part: a hole a piece needs (a pull's screw holes) is still a `hole` op you place.
-- The one exception is a concealed (Euro) hinge chosen on a door: its 35 mm cups are bored for
+- The one exception is a concealed (Euro) hinge on a door (an `overlay` door that names no
+  `hinge` hangs on `hinge.euro-full-overlay`): its 35 mm cups are bored for
   you, in the panel's BACK face, 22.5 mm in from the hinge edge and 3" from each end. They are
   derived from the movable, not stored in `ops` — do NOT add them as hole ops, and change them by
   changing the door's `hinge`. `explain_part` lists them under `hardwareBorings`. The door must
-  be thick enough for the 12 mm cup (`movable.hinge-cup-deep`): 5/8" or more.
+  be thick enough for the 12 mm cup (`movable.hinge-cup-deep`): 5/8" or more. It must also cover
+  the side by the hinge's overlay, ±1/8" (`movable.hinge-overlay`): 1/2" for the full overlay, 1/4"
+  for the half, and inside the opening for `hinge.euro-inset`.
+- `hinge.blum-clip-100-fo` (Blum CLIP 100°, full overlay) is bored the same way, plus two pilot
+  holes per cup for its flange screws (Blum's 45/9.5 pattern), also derived: never add them as
+  ops. Its door must be at least 16 mm (0.63") thick (`movable.hinge-door-thin`), and the door
+  must leave 3 mm round every cup and screw hole (`movable.hinge-bore-edge`): a door strip under
+  about 1 3/4" wide or an edge under about 2 1/4" long is too small. It is a FULL-overlay hinge:
+  the door must cover 16 mm (0.63") of the side it hangs on, ±2 mm (`movable.hinge-overlay`), so
+  never put it on an inset door. In the Open view its door follows the hinge's own linkage and
+  opens 100°.
 - A drawer box on side-mount slides must leave the slide's clearance each side of the box —
   1/2" — inside its opening: box width = opening − 1". The linter says so
   (`movable.slide-clearance`) once the box has sides. Undermount slides take no side clearance,

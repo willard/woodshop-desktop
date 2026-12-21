@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use crate::geometry::local_axes_world;
-use crate::spec::{Edge, Movable, Part, Spec, Vec3};
+use crate::spec::{Edge, Movable, MovableStyle, Part, Spec, Vec3};
 
 /// How far an overlay door/drawer front laps the opening, per side.
 pub const OVERLAY_ALLOWANCE: f64 = 0.5;
@@ -22,12 +22,25 @@ pub fn hinge_count_for(hinge_edge_length: f64) -> u32 {
     if hinge_edge_length > 40.0 { 3 } else { 2 }
 }
 
+/// How deep a drawer's box is along its front's normal: its members without the applied front, whose
+/// thickness carries no slide. A front on its own measures itself.
+pub fn drawer_box_depth(spec: &Spec, front: &Part, part_ids: &[String]) -> f64 {
+    let members: Vec<&Part> = part_ids
+        .iter()
+        .filter(|id| **id != front.id)
+        .filter_map(|id| spec.part(id))
+        .collect();
+    let members = if members.is_empty() { vec![front] } else { members };
+    extent_along(&members, |p| spec.thickness_of(p).unwrap_or(0.0), front_normal(front))
+}
+
 /// Longest stock slide that fits the box depth; the shortest stock size when nothing does.
 pub fn slide_length_for(box_depth: f64) -> f64 {
     SLIDE_LENGTHS
         .iter()
         .copied()
-        .rfind(|&l| l <= box_depth)
+        // A box made exactly a stock size deep takes that size, rounding aside.
+        .rfind(|&l| l <= box_depth + 1e-3)
         .unwrap_or(SLIDE_LENGTHS[0])
 }
 
@@ -120,7 +133,33 @@ pub fn hinge_offsets(hinge_edge_length: f64) -> Vec<f64> {
         .collect()
 }
 
-/// A hole the chosen hardware needs that nobody authored: the cup of a concealed hinge.
+/// The hinge a door hangs on: the one it names, or its style's default when it names none this
+/// version knows. The 3D view, the borings, the linter and the hardware list all go by it.
+pub fn door_hinge(hinge: Option<&str>, style: MovableStyle) -> Option<&'static crate::hardware::Item> {
+    use crate::hardware::{DEFAULT_HINGE_INSET, DEFAULT_HINGE_OVERLAY, Role, find};
+    hinge
+        .and_then(find)
+        .filter(|item| item.role == Some(Role::Hinge))
+        .or_else(|| {
+            find(match style {
+                MovableStyle::Overlay => DEFAULT_HINGE_OVERLAY,
+                MovableStyle::Inset => DEFAULT_HINGE_INSET,
+            })
+        })
+}
+
+/// Which hole of a concealed hinge a boring is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum BoringKind {
+    /// The 35 mm cup, bored with a Forstner bit.
+    Cup,
+    /// A pilot hole for one of the cup flange's screws.
+    Pilot,
+}
+
+/// A hole the chosen hardware needs that nobody authored: the cup of a concealed hinge, and for a
+/// screw-on cup whose flange pattern the catalog gives, the pilot holes for its screws.
 ///
 /// Borings are DERIVED from the movable every time they are needed — by the 3D view, the shop
 /// templates, the plan and the linter — and never written into `part.ops`, so changing the hinge
@@ -132,11 +171,13 @@ pub struct Boring {
     pub movable_id: String,
     /// The catalog item that asks for the hole.
     pub item: String,
+    pub kind: BoringKind,
     pub hole: crate::spec::Hole,
 }
 
 /// Every hole the design's door hardware needs: for each door hung on concealed (Euro) hinges,
-/// one cup per hinge in the panel's back face, centred `boring` in from the hinge edge.
+/// one cup per hinge in the panel's back face, centred `boring` in from the hinge edge, and, when
+/// the hinge's catalog entry gives its flange pattern, the two screw pilots beside each cup.
 pub fn derived_borings(spec: &Spec) -> Vec<Boring> {
     use crate::spec::{Face, Hole, HolePurpose};
     let mut out = Vec::new();
@@ -146,15 +187,14 @@ pub fn derived_borings(spec: &Spec) -> Vec<Boring> {
             panel_part_id,
             hinge_edge,
             hinge,
+            style,
             ..
         } = movable
         else {
             continue;
         };
-        // No hinge named means the generic "overlay cabinet hinges" of the hardware list: nothing
-        // says they are concealed, so nothing is bored.
-        let Some(item_id) = hinge.as_deref() else { continue };
-        let Some(item) = crate::hardware::find(item_id) else {
+        // No hinge named: the default the 3D view draws and the hardware list names.
+        let Some(item) = door_hinge(hinge.as_deref(), *style) else {
             continue;
         };
         let num = |key: &str| item.model.get(key).and_then(serde_json::Value::as_f64);
@@ -168,26 +208,46 @@ pub fn derived_borings(spec: &Spec) -> Vec<Boring> {
             continue;
         };
         let (l, w) = (panel.size.l, panel.size.w);
+        // A point `inward` from the hinge edge and `along` it from the edge's middle, in the
+        // panel's hole coordinates.
+        let at = |inward: f64, along: f64| match hinge_edge {
+            Edge::L0 => (l / 2.0 + along, inward),
+            Edge::L1 => (l / 2.0 + along, w - inward),
+            Edge::W0 => (inward, w / 2.0 + along),
+            Edge::W1 => (l - inward, w / 2.0 + along),
+        };
+        let flange = match (num("flangeIn"), num("flangeApart"), num("flangeHoleDiameter")) {
+            (Some(inward), Some(apart), Some(diameter)) => Some((inward, apart, diameter, num("flangeHoleDepth"))),
+            _ => None,
+        };
+        let hole = |(x, y): (f64, f64), diameter: f64, depth: Option<f64>| Hole {
+            face: Face::Back,
+            x,
+            y,
+            diameter,
+            depth,
+            purpose: Some(HolePurpose::Hardware),
+        };
         for offset in hinge_offsets(hinge_edge_length(panel, *hinge_edge)) {
-            let (x, y) = match hinge_edge {
-                Edge::L0 => (l / 2.0 + offset, boring),
-                Edge::L1 => (l / 2.0 + offset, w - boring),
-                Edge::W0 => (boring, w / 2.0 + offset),
-                Edge::W1 => (l - boring, w / 2.0 + offset),
-            };
             out.push(Boring {
                 part_id: panel.id.clone(),
                 movable_id: id.clone(),
                 item: item.id.clone(),
-                hole: Hole {
-                    face: Face::Back,
-                    x,
-                    y,
-                    diameter: cup,
-                    depth: Some(cup_depth),
-                    purpose: Some(HolePurpose::Hardware),
-                },
+                kind: BoringKind::Cup,
+                hole: hole(at(boring, offset), cup, Some(cup_depth)),
             });
+            let Some((inward, apart, diameter, depth)) = flange else {
+                continue;
+            };
+            for side in [-1.0, 1.0] {
+                out.push(Boring {
+                    part_id: panel.id.clone(),
+                    movable_id: id.clone(),
+                    item: item.id.clone(),
+                    kind: BoringKind::Pilot,
+                    hole: hole(at(boring + inward, offset + side * apart / 2.0), diameter, depth),
+                });
+            }
         }
     }
     out
@@ -250,8 +310,51 @@ mod tests {
     }
 
     #[test]
-    fn surface_hinges_and_unnamed_hinges_bore_nothing() {
+    fn a_blum_clip_hinge_also_gets_its_flange_screw_pilots() {
+        // Hinged on w0: per hinge, the cup 22.5 mm in, then two pilots 9.5 mm farther in (32 mm)
+        // and 22.5 mm either side of the cup along the edge (Blum's 45/9.5 pattern).
+        let borings = derived_borings(&door_spec(Some("hinge.blum-clip-100-fo"), "w0", 18.0, 30.0));
+        assert_eq!(borings.len(), 6);
+        let cups: Vec<_> = borings.iter().filter(|b| b.kind == BoringKind::Cup).collect();
+        let pilots: Vec<_> = borings.iter().filter(|b| b.kind == BoringKind::Pilot).collect();
+        assert_eq!((cups.len(), pilots.len()), (2, 4));
+        let mm = |v: f64| v / 25.4;
+        assert!((cups[0].hole.x - mm(22.5)).abs() < 1e-3 && (cups[0].hole.y - 3.0).abs() < 1e-9);
+        assert!((cups[0].hole.depth.unwrap() - mm(11.0)).abs() < 1e-3);
+        for p in &pilots[..2] {
+            assert!((p.hole.x - mm(32.0)).abs() < 1e-3, "{p:?}");
+            assert!((p.hole.diameter - mm(2.5)).abs() < 1e-3);
+            assert_eq!(p.hole.face, crate::spec::Face::Back);
+        }
+        assert!((pilots[0].hole.y - (3.0 - mm(22.5))).abs() < 1e-3);
+        assert!((pilots[1].hole.y - (3.0 + mm(22.5))).abs() < 1e-3);
+
+        // The generic concealed hinge names no flange pattern, so it gets cups only.
+        let plain = derived_borings(&door_spec(Some("hinge.euro-full-overlay"), "w0", 18.0, 30.0));
+        assert!(plain.iter().all(|b| b.kind == BoringKind::Cup));
+    }
+
+    #[test]
+    fn surface_hinges_bore_nothing() {
         assert!(derived_borings(&door_spec(Some("hinge.butt-2-5in"), "w0", 18.0, 30.0)).is_empty());
-        assert!(derived_borings(&door_spec(None, "w0", 18.0, 30.0)).is_empty());
+    }
+
+    #[test]
+    fn an_overlay_door_that_names_no_hinge_is_bored_for_the_default_one() {
+        let named = derived_borings(&door_spec(Some("hinge.euro-full-overlay"), "w0", 18.0, 30.0));
+        assert_eq!(derived_borings(&door_spec(None, "w0", 18.0, 30.0)), named);
+        // An inset one gets butt hinges, which bore nothing.
+        let mut inset = door_spec(None, "w0", 18.0, 30.0);
+        let Some(Movable::Door { style, .. }) = inset.movables.as_mut().and_then(|m| m.first_mut()) else {
+            unreachable!()
+        };
+        *style = MovableStyle::Inset;
+        assert!(derived_borings(&inset).is_empty());
+    }
+
+    #[test]
+    fn a_box_exactly_a_stock_size_deep_takes_that_slide() {
+        assert_eq!(slide_length_for(18.0 - 1e-9), 18.0);
+        assert_eq!(slide_length_for(17.5), 16.0);
     }
 }

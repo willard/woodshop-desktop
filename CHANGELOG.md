@@ -6,8 +6,60 @@ All notable changes to Woodshop are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A CLIP 100° full-overlay hinge (`hinge.blum-clip-100-fo`), drawn like a common clip-on
+  concealed hinge (a cross-shaped plate with four screws, a box arm with two adjusting screws and
+  a square window, a U-channel link with a bar sliding in it, a flange beside the cup). The
+  hinge's own model drives the door: in the Open view the door rides the hinge's cup as it turns
+  100°, clear of the side and of the hinge's arm, and the link runs from the arm's nose into the
+  cup without passing through the door. The motion is drawn, not engineered: Blum's published
+  four-bar would swing the door through its own arm, so the door turns about one hidden point
+  just inside its back edge. Its door is bored for you, with the
+  35 mm cup 11 mm deep and 5 mm from the edge and two screw pilot holes on Blum's 45/9.5 pattern;
+  the plan's drilling notes, the DXF and `explain_part` list them. The linter warns when the door
+  is under 16 mm thick (`movable.hinge-door-thin`) and when a cup or screw hole is outside the
+  hinge's boring distance or too near the door's edge (`movable.hinge-bore-edge`), and when the
+  door doesn't cover 16 mm of the side, give or take the hinge's 2 mm of adjustment
+  (`movable.hinge-overlay`).
+- An open concealed hinge's link no longer cuts through the door's edge: it bends round it.
+
+### Fixed
+
+- Side-mount drawer slides are drawn against the drawer box, filling the gap to the cabinet.
+  They were placed from the front's width, so they cut into the cabinet side or were buried in it.
+- The slide length on the hardware list comes from the drawer box alone. It counted the front's
+  thickness too, and could list slides longer than the box.
+- Butt, piano and T-hinges on an overlay door or lid are folded into the joint between door and
+  cabinet, instead of one leaf sticking out into the air behind it.
+- A door on butt, piano or T-hinges turns about the hinge's pin, so the two halves of the barrel
+  stay together as it opens. Any door set back between the sides, or on such hinges and only just
+  covering the side, stops at 90° rather than swinging into the cabinet.
+- An overlay door that names no hinge is bored for the full-overlay concealed hinge the 3D view
+  always drew on it, and the hardware list names that hinge. Existing designs with such a door
+  gain its cup holes.
+- A door too short for two hinges is drawn with one and lists one.
+- The Record Stand (dado) template's door sits inside its opening, so it has inset hinges and a
+  1/16" gap each side.
+- Screws driven through a face showed as an empty black ring: the screw head's faces pointed
+  into the wood and were hidden. The head now shows in its countersink.
+
 ### Changed
 
+- The linter checks every concealed hinge against how far its door covers the side
+  (`movable.hinge-overlay`), not only the Blum CLIP: a full-overlay hinge on an inset door, or
+  an inset one on an overlay door, now warns.
+- The room the 3D view and the build video reflect is three's RoomEnvironment, so metal
+  hardware shows highlights instead of rendering flat grey. It is dimmed so the wood keeps its
+  colour.
+- Hinges look like the real ones up close. A butt or piano hinge has separate knuckles that
+  alternate between its two leaves, each leaf rolled round its own; big door hinges have round
+  corners, the pin has button tips, and the screws are countersunk flat heads in a staggered
+  pattern. A T-hinge's knuckles alternate between strap and crossbar. A concealed (euro) hinge
+  looks like the clip-on hinges sold for frameless cabinets: the cup's lip and a long flange with
+  a screw hole at each end, a raised collar round the cup with the pin inside; and on the
+  cabinet side a pressed arm, narrow at the neck and wider over the plate, with its depth-cam
+  window and two adjusting screws, clipped onto a mounting plate screwed through two slots.
 - Changing pocket screws in the Inspector no longer drops what the form doesn't show: the screw
   thread and length, and the run along the edge, are kept.
 - Wood that looks like wood: the 3D view, the 3D plan, the template pictures and the build video

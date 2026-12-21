@@ -228,7 +228,10 @@ pub fn tools(spec: &Spec, units: Units) -> Vec<Tool> {
             .iter()
             .map(|d| {
                 // A hinge cup is bored with a Forstner bit; the rest with twist or brad-point bits.
-                if borings.iter().any(|b| (b.hole.diameter - d).abs() < 1e-6) {
+                if borings
+                    .iter()
+                    .any(|b| b.kind == crate::movables::BoringKind::Cup && (b.hole.diameter - d).abs() < 1e-6)
+                {
                     format!("{} Forstner", len(*d))
                 } else {
                     len(*d)

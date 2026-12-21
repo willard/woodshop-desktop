@@ -6,7 +6,9 @@ use std::collections::HashMap;
 use super::types::{HardwareKind, HardwareRow};
 use crate::fasteners::{pocket_screw_length, pocket_screw_thread, screw_gauge, wood_screw_length};
 use crate::hardware;
-use crate::movables::{extent_along, front_normal, hinge_count_for, hinge_edge_length, slide_length_for};
+use crate::movables::{
+    door_hinge, drawer_box_depth, hinge_count_for, hinge_edge_length, hinge_offsets, slide_length_for,
+};
 use crate::spec::{HolePurpose, JointType, Movable, MovableStyle, Op, Part, Spec};
 use crate::units::{Units, format_fraction};
 
@@ -330,19 +332,21 @@ pub fn hardware_where(spec: &Spec, units: Units, keep: &dyn Fn(Source) -> bool) 
                 hinge,
                 ..
             } => {
-                let count = hinge_count_for(hinge_edge_length(anchor, *hinge_edge));
-                // A chosen catalog hinge names itself; otherwise the style's default wording.
-                let chosen = hinge.as_deref().and_then(hardware::find);
+                let count = hinge_offsets(hinge_edge_length(anchor, *hinge_edge)).len() as u32;
+                // A chosen catalog hinge names itself, and so does the concealed hinge an overlay
+                // door gets by default, whose cups are bored; an inset door's default is any butt
+                // hinge of the size.
+                let chosen = match (hinge.as_deref().and_then(hardware::find), style) {
+                    (None, MovableStyle::Overlay) => door_hinge(None, *style),
+                    (named, _) => named,
+                };
                 // A piano hinge is one continuous piece, however long the edge.
                 let continuous =
                     chosen.is_some_and(|i| i.model.get("shape").and_then(|s| s.as_str()) == Some("pianoHinge"));
                 let count = if continuous { 1 } else { count };
                 let (key, desc) = match chosen {
                     Some(item) => (format!("hinge|{}", item.id), words.list(item)),
-                    None => match style {
-                        MovableStyle::Overlay => ("hinge|overlay".into(), "overlay cabinet hinges".into()),
-                        MovableStyle::Inset => ("hinge|inset".into(), "inset butt hinges".into()),
-                    },
+                    None => ("hinge|inset".into(), "inset butt hinges".into()),
                 };
                 let (key, desc) = finished(key, desc);
                 rows.push(Sized {
@@ -374,7 +378,11 @@ pub fn hardware_where(spec: &Spec, units: Units, keep: &dyn Fn(Source) -> bool) 
                         key,
                         kind: HardwareKind::Hinge,
                         description: desc,
-                        qty: if continuous { 1 } else { hinge_count_for(span) },
+                        qty: if continuous {
+                            1
+                        } else {
+                            hinge_offsets(span).len() as u32
+                        },
                         derived: false,
                     });
                 }
@@ -395,9 +403,7 @@ pub fn hardware_where(spec: &Spec, units: Units, keep: &dyn Fn(Source) -> bool) 
                 }
             }
             Movable::Drawer { part_ids, slide, .. } => {
-                let members: Vec<&Part> = part_ids.iter().filter_map(|id| spec.part(id)).collect();
-                let depth = extent_along(&members, thickness_of, front_normal(anchor));
-                let length = slide_length_for(depth);
+                let length = slide_length_for(drawer_box_depth(spec, anchor, part_ids));
                 let (id, list) = match slide.as_deref().and_then(hardware::find) {
                     Some(item) => (item.id.as_str(), words.list(item)),
                     None => ("default", "side-mount drawer slides (pairs)".to_string()),

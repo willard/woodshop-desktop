@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blum CLIP hinge example</title>
+<style>body{margin:0;background:#1b1f25;color:#eee;font:16px system-ui}#c{display:block;width:100vw;height:85vh}label{display:flex;gap:10px;align-items:center;padding:12px 16px}input{flex:1}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<label>Open <input id="a" type="range" min="0" max="100" value="0"> <span id="v">0°</span></label>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createBlumClipHinge } from './blum-clip-hinge.js';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(40, 1, 1, 3000);
+camera.position.set(130, 80, -50);
+const controls = new OrbitControls(camera, canvas);
+controls.target.set(-2, 0, -26);
+
+// cabinet side panel (fixed) — 18 mm, inner face at x = 0, front edge at z = -2
+const wood = new THREE.MeshStandardMaterial({ color: 0xd8b68a, roughness: 0.8, transparent: true, opacity: 0.25, depthWrite: false });
+const side = new THREE.Mesh(new THREE.BoxGeometry(18, 150, 150), wood);
+side.position.set(-9, 0, -77);
+scene.add(side);
+
+const hinge = createBlumClipHinge();
+scene.add(hinge.group);
+
+// door: built in closed-pose coordinates, parented to doorMount so it follows the cup
+const door = new THREE.Mesh(new THREE.BoxGeometry(156, 150, 19), wood);
+door.position.set(-16 + 78, 0, 9.5);
+hinge.doorMount.add(door);
+
+const a = document.getElementById('a'), v = document.getElementById('v');
+a.max = hinge.maxDeg;
+a.oninput = () => { hinge.setOpen(+a.value); v.textContent = a.value + '°'; };
+
+new ResizeObserver(() => {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}).observe(canvas);
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

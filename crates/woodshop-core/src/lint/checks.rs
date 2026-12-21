@@ -9,7 +9,7 @@ use crate::geometry::{
     Aabb, TOUCH_TOL, local_axes_world, obb_penetration, php_float as f, round_to, separation, world_aabb,
 };
 use crate::movables::{HARDWARE_REACH, OVERLAY_ALLOWANCE};
-use crate::spec::{Cutout, GrainAxis, JointType, Material, MaterialType, Movable, Op, Part, Spec, Vec3};
+use crate::spec::{Cutout, Edge, GrainAxis, JointType, Material, MaterialType, Movable, Op, Part, Spec, Vec3};
 
 fn r3(v: f64) -> String {
     f(round_to(v, 3))
@@ -1157,6 +1157,244 @@ pub(super) fn props(spec: &Spec, issues: &mut Vec<LintIssue>) {
     }
 }
 
+/// The least wood a hinge boring may leave between its rim and an edge of the door it does not
+/// hinge on: 3 mm, or a screw splits the edge and a cup breaks out.
+const BORE_EDGE_MIN: f64 = 3.0 / 25.4;
+
+/// A door thinner than its hinge is made for (the catalog's `minDoor`, 16 mm for a Blum CLIP).
+/// Doors found here are added to `flagged` so the cup-depth check doesn't repeat the finding.
+fn hinge_door_thin<'a>(spec: &'a Spec, flagged: &mut HashSet<&'a str>, issues: &mut Vec<LintIssue>) {
+    for movable in spec.movables() {
+        let Movable::Door {
+            id,
+            panel_part_id,
+            hinge: Some(hinge),
+            ..
+        } = movable
+        else {
+            continue;
+        };
+        let Some(item) = crate::hardware::find(hinge) else {
+            continue;
+        };
+        let Some(min) = item.model.get("minDoor").and_then(serde_json::Value::as_f64) else {
+            continue;
+        };
+        let Some(panel) = spec.part(panel_part_id) else {
+            continue;
+        };
+        let t = thickness(spec, panel);
+        if t < min - EPS {
+            flagged.insert(id.as_str());
+            issues.push(LintIssue::part(
+                Severity::Warn,
+                "movable.hinge-door-thin",
+                format!(
+                    "\"{}\" is {} thick, thinner than the {} is made for: it needs a door at least {} ({} mm) thick. Use thicker stock or another hinge.",
+                    panel.name,
+                    len(t),
+                    item.name,
+                    len(min),
+                    (min * 25.4).round()
+                ),
+                &panel.id,
+            ));
+        }
+    }
+}
+
+/// Hinge borings too close to the door's edges: a cup whose rim is outside the boring distance the
+/// hinge allows (`boringMin`..`boringMax` from the hinge edge), or any cup or screw pilot that
+/// comes within `BORE_EDGE_MIN` of another edge (a door too short or too narrow for the hinge).
+fn hinge_bore_edge(spec: &Spec, borings: &[crate::movables::Boring], issues: &mut Vec<LintIssue>) {
+    use crate::movables::BoringKind;
+    let mut flagged: HashSet<&str> = HashSet::new();
+    for boring in borings {
+        if flagged.contains(boring.movable_id.as_str()) {
+            continue;
+        }
+        let Some(panel) = spec.part(&boring.part_id) else {
+            continue;
+        };
+        let Some(Movable::Door { hinge_edge, .. }) = spec.movables().iter().find(|m| m.id() == boring.movable_id)
+        else {
+            continue;
+        };
+        let item = crate::hardware::find(&boring.item);
+        let num = |key: &str| item.and_then(|i| i.model.get(key)).and_then(serde_json::Value::as_f64);
+        let (h, r) = (&boring.hole, boring.hole.diameter / 2.0);
+        // Rim to each edge of the panel, named as the spec names them.
+        let edges = [
+            (Edge::W0, h.x - r),
+            (Edge::W1, panel.size.l - h.x - r),
+            (Edge::L0, h.y - r),
+            (Edge::L1, panel.size.w - h.y - r),
+        ];
+        let what = match boring.kind {
+            BoringKind::Cup => "hinge cup",
+            BoringKind::Pilot => "hinge screw hole",
+        };
+        let mut problem = None;
+        for (edge, gap) in edges {
+            if edge == *hinge_edge {
+                if boring.kind != BoringKind::Cup {
+                    continue;
+                }
+                let (Some(lo), Some(hi)) = (num("boringMin"), num("boringMax")) else {
+                    continue;
+                };
+                if gap < lo - EPS || gap > hi + EPS {
+                    problem = Some(format!(
+                        "its {what} rim is {} from the hinge edge, but the {} needs {} to {}",
+                        len(gap.max(0.0)),
+                        item.map_or("hinge", |i| i.name.as_str()),
+                        len(lo),
+                        len(hi)
+                    ));
+                    break;
+                }
+            } else if gap < BORE_EDGE_MIN - EPS {
+                problem = Some(format!(
+                    "a {what} comes {} from its {} edge, and needs at least {}. The door is too small for this hinge",
+                    len(gap.max(0.0)),
+                    edge.as_str(),
+                    len(BORE_EDGE_MIN)
+                ));
+                break;
+            }
+        }
+        if let Some(problem) = problem {
+            flagged.insert(boring.movable_id.as_str());
+            issues.push(LintIssue::part(
+                Severity::Warn,
+                "movable.hinge-bore-edge",
+                format!("\"{}\": {problem}.", panel.name),
+                &panel.id,
+            ));
+        }
+    }
+}
+
+/// How far a Blum CLIP hinge's overlay screw moves the door either way: 2 mm.
+const OVERLAY_ADJUST: f64 = 2.0 / 25.4;
+
+/// The same for a generic concealed hinge, whose overlay is a nominal size: 1/8".
+const OVERLAY_NOMINAL: f64 = 0.125;
+
+/// A door on concealed hinges that does not cover the cabinet side by the overlay the hinge is
+/// made for (`overlay`: 16 mm for the Blum CLIP full overlay, 0 for an inset hinge), within its
+/// adjustment: the hinge's plate and the door's cups cannot both line up.
+fn hinge_overlay(spec: &Spec, issues: &mut Vec<LintIssue>) {
+    for movable in spec.movables() {
+        let Movable::Door {
+            panel_part_id,
+            hinge_edge,
+            hinge,
+            style,
+            part_ids,
+            ..
+        } = movable
+        else {
+            continue;
+        };
+        let Some(item) = crate::movables::door_hinge(hinge.as_deref(), *style) else {
+            continue;
+        };
+        let give = if item.model.contains_key("asset") {
+            OVERLAY_ADJUST
+        } else {
+            OVERLAY_NOMINAL
+        };
+        let Some(want) = item.model.get("overlay").and_then(serde_json::Value::as_f64) else {
+            continue;
+        };
+        let Some(panel) = spec.part(panel_part_id) else {
+            continue;
+        };
+        let t = thickness(spec, panel);
+        let [ax, ay, az] = local_axes_world(panel);
+        let (l, w) = (panel.size.l, panel.size.w);
+        // The middle of the hinge edge on the back face, and the way into the door from it.
+        let (local, inward_local) = match hinge_edge {
+            Edge::W0 => ([-l / 2.0, 0.0, -t / 2.0], [1.0, 0.0, 0.0]),
+            Edge::W1 => ([l / 2.0, 0.0, -t / 2.0], [-1.0, 0.0, 0.0]),
+            Edge::L0 => ([0.0, -w / 2.0, -t / 2.0], [0.0, 1.0, 0.0]),
+            Edge::L1 => ([0.0, w / 2.0, -t / 2.0], [0.0, -1.0, 0.0]),
+        };
+        let world = |v: [f64; 3], origin: bool| -> Vec3 {
+            let mut out = if origin { panel.transform.pos } else { [0.0; 3] };
+            for (i, o) in out.iter_mut().enumerate() {
+                *o += ax[i] * v[0] + ay[i] * v[1] + az[i] * v[2];
+            }
+            out
+        };
+        let edge = world(local, true);
+        let inward = world(inward_local, false);
+        // Just behind the back face at the hinge edge: the side the hinge's plate screws to.
+        let probe: Vec3 = std::array::from_fn(|i| edge[i] - az[i] * 0.1);
+        let side = spec
+            .parts
+            .iter()
+            .filter(|p| !part_ids.contains(&p.id))
+            .map(|p| (p, aabb(spec, p)))
+            // A panel whose face the plate can screw to, not a shelf or a rail ending at the door.
+            .filter(|(_, b)| {
+                let across = |axis: Vec3| (0..3).map(|i| (b.max[i] - b.min[i]) * axis[i].abs()).sum::<f64>();
+                let along: Vec3 = std::array::from_fn(|i| {
+                    az[(i + 1) % 3] * inward[(i + 2) % 3] - az[(i + 2) % 3] * inward[(i + 1) % 3]
+                });
+                across(inward) < across(az) && across(inward) < across(along)
+            })
+            .map(|(p, b)| {
+                let gap: f64 = (0..3)
+                    .map(|i| (b.min[i] - probe[i]).max(0.0).max(probe[i] - b.max[i]).powi(2))
+                    .sum::<f64>()
+                    .sqrt();
+                (p, b, gap)
+            })
+            .filter(|(_, _, gap)| *gap <= HARDWARE_REACH)
+            .min_by(|a, b| a.2.total_cmp(&b.2));
+        let Some((side, b, _)) = side else { continue };
+        // Its face toward the box, measured from the door's hinge edge along the way in.
+        let mut overlay = f64::NEG_INFINITY;
+        for corner in 0..8 {
+            let c = [
+                if corner & 1 == 0 { b.min[0] } else { b.max[0] },
+                if corner & 2 == 0 { b.min[1] } else { b.max[1] },
+                if corner & 4 == 0 { b.min[2] } else { b.max[2] },
+            ];
+            overlay = overlay.max((0..3).map(|i| (c[i] - edge[i]) * inward[i]).sum());
+        }
+        if (overlay - want).abs() <= give + EPS {
+            continue;
+        }
+        let covers = if overlay <= 0.0 {
+            "sits inside the opening".to_owned()
+        } else {
+            format!("covers {} of it", len(overlay))
+        };
+        let made_for = if want <= 0.0 {
+            "a door inside the opening".to_owned()
+        } else {
+            format!(
+                "a door covering {} ({} mm) of the side, give or take {} mm",
+                len(want),
+                (want * 25.4).round(),
+                (give * 25.4).round()
+            )
+        };
+        issues.push(LintIssue::part(
+            Severity::Warn,
+            "movable.hinge-overlay",
+            format!(
+                "\"{}\" {covers} beside \"{}\", but the {} is made for {made_for}: its cups and plate won't line up. Size the door to suit or pick another hinge.",
+                panel.name, side.name, item.name,
+            ),
+            &panel.id,
+        ));
+    }
+}
+
 /// What the imported models of one design should come to at most, in bytes.
 pub const MODELS_MAX_BYTES: u64 = 25_000_000;
 
@@ -1166,12 +1404,18 @@ const SLIDE_FIT_TOL: f64 = 1.0 / 32.0;
 /// Hardware that changes the woodwork: a concealed hinge's cup has to fit in the door's
 /// thickness, and a drawer box has to leave its slides exactly their clearance each side.
 pub(super) fn hardware_fit(spec: &Spec, issues: &mut Vec<LintIssue>) {
-    use crate::movables::{CUP_FLOOR, derived_borings};
+    use crate::movables::{BoringKind, CUP_FLOOR, derived_borings};
 
     // One finding per door, however many hinges it carries.
     let mut bored: HashSet<&str> = HashSet::new();
     let borings = derived_borings(spec);
+    hinge_door_thin(spec, &mut bored, issues);
+    hinge_bore_edge(spec, &borings, issues);
+    hinge_overlay(spec, issues);
     for boring in &borings {
+        if boring.kind != BoringKind::Cup {
+            continue;
+        }
         let Some(panel) = spec.part(&boring.part_id) else {
             continue;
         };

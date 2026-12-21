@@ -251,8 +251,8 @@ describe('computeHardware — movables (spec 1.12)', () => {
             // The screw joint holding the drawer box together carries no `screws` op, so its metal
             // is estimated from the joint rather than going unreported (1.14).
             ['woodScrew', '#8 × 1 1/4" wood screws (estimated: screws not placed yet)', 3],
-            ['hinge', 'overlay cabinet hinges', 2],
-            // Bottom spans z −11..−1, front z 0.025..0.775 → 11.775" deep box → 10" slides.
+            ['hinge', 'concealed (Euro) hinges, full overlay, 35 mm cup', 2],
+            // The box is the bottom, z −11..−1: 10" deep behind its front → 10" slides.
             ['drawerSlide', '10" side-mount drawer slides (pairs)', 1],
             ['knob', 'cabinet knobs', 2],
         ]);
@@ -277,8 +277,8 @@ describe('computeHardware — movables (spec 1.12)', () => {
         const rows = computeHardware(parseSpec(tall));
         const hinges = rows.filter((r) => r.kind === 'hinge');
         expect(withoutKeys(hinges)).toEqual([
+            { kind: 'hinge', description: 'concealed (Euro) hinges, full overlay, 35 mm cup', qty: 2 },
             { kind: 'hinge', description: 'inset butt hinges', qty: 3 },
-            { kind: 'hinge', description: 'overlay cabinet hinges', qty: 2 },
         ]);
     });
 

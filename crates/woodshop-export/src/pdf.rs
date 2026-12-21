@@ -22,7 +22,7 @@ use woodshop_core::cutlist::{
 use woodshop_core::geometry::elevation::{View, elevation_svg};
 use woodshop_core::geometry::overall_size;
 use woodshop_core::joinery::{Joinery, joinery};
-use woodshop_core::movables::derived_borings;
+use woodshop_core::movables::{BoringKind, derived_borings};
 use woodshop_core::spec::{AppearanceKind, Edge, MaterialType, Movable, Spec};
 use woodshop_core::tools::{Tool, tools};
 use woodshop_core::units::{Units, format_finish, format_length, format_length_value, format_weight};
@@ -334,7 +334,14 @@ fn drilling_notes(spec: &Spec, units: Units) -> Vec<String> {
         else {
             continue;
         };
-        let cups: Vec<_> = borings.iter().filter(|b| &b.movable_id == id).collect();
+        let cups: Vec<_> = borings
+            .iter()
+            .filter(|b| &b.movable_id == id && b.kind == BoringKind::Cup)
+            .collect();
+        let pilots: Vec<_> = borings
+            .iter()
+            .filter(|b| &b.movable_id == id && b.kind == BoringKind::Pilot)
+            .collect();
         let (Some(first), Some(panel)) = (cups.first(), spec.part(panel_part_id)) else {
             continue;
         };
@@ -369,6 +376,19 @@ fn drilling_notes(spec: &Spec, units: Units) -> Vec<String> {
             positions.join(", "),
             hinge.to_lowercase(),
         ));
+        if let Some(pilot) = pilots.first() {
+            let item = woodshop_core::hardware::find(&pilot.item);
+            let num = |key: &str| item.and_then(|i| i.model.get(key)).and_then(serde_json::Value::as_f64);
+            notes.push(format!(
+                "{}: then drill {} pilot holes {} across and {} deep for the cup screws, {} farther in than each cup's centre and {} either side of it.",
+                panel.name,
+                pilots.len(),
+                size(pilot.hole.diameter),
+                size(pilot.hole.depth.unwrap_or(0.0)),
+                size(num("flangeIn").unwrap_or(0.0)),
+                size(num("flangeApart").unwrap_or(0.0) / 2.0),
+            ));
+        }
     }
     notes
 }

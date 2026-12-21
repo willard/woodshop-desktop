@@ -369,10 +369,12 @@ describe('movable hardware in the scene (spec 1.12)', () => {
     it('puts the hinges on the hinge line and the knob by the far edge', () => {
         const group = buildSpecGroup(cabinet());
         const onDoor = hardwareOf(group, 'p_door');
-        // Local frame: hinge edge w0 is x = −6, front arris z = +0.375.
+        // Local frame: hinge edge w0 is x = −6, back face z = −0.375. An overlay door's leaves are
+        // folded behind it, so the 0.22" barrel stands just outside the edge, on the back plane.
         for (const hinge of onDoor.filter((h) => h.userData.hardware === 'hinge')) {
-            expect(hinge.position.x).toBeCloseTo(-6, 6);
-            expect(hinge.position.z).toBeCloseTo(0.375, 6);
+            const pin = new THREE.Vector3(0, 0, 0.11).applyQuaternion(hinge.quaternion).add(hinge.position);
+            expect(pin.x).toBeCloseTo(-6.11, 6);
+            expect(pin.z).toBeCloseTo(-0.375, 6);
         }
         // …and the knob stands on the show face at the opposite end.
         const knob = onDoor.find((h) => h.userData.hardware === 'knob')!;

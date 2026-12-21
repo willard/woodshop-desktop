@@ -886,7 +886,7 @@
       "grainAxis": "l",
       "transform": {
         "pos": [
-          -7.0625,
+          -7,
           12.125,
           8.375
         ],
@@ -1647,8 +1647,8 @@
       ],
       "panelPartId": "p_door",
       "hingeEdge": "w0",
-      "style": "overlay",
-      "hinge": "hinge.euro-full-overlay",
+      "style": "inset",
+      "hinge": "hinge.euro-inset",
       "pull": "pull.bar-96mm"
     }
   ]

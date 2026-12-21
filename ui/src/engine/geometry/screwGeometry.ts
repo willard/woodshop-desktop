@@ -82,7 +82,9 @@ export function pocketScrewGeometry(length: number, gauge?: string): THREE.Buffe
     ];
     threadProfile(points, root, crest, shankEnd, -length, major * 0.55);
 
-    return new THREE.LatheGeometry(points, LATHE_SEGMENTS);
+    // Traced from the head down, the profile would wind the faces inward and the head's top would
+    // face into the wood, culled from outside: reversed, every face points out.
+    return new THREE.LatheGeometry(points.reverse(), LATHE_SEGMENTS);
 }
 
 /**
@@ -141,7 +143,9 @@ export function woodScrewGeometry(length: number, gauge?: string): THREE.BufferG
     ];
     threadProfile(points, root, crest, -headDepth, -length, major * 0.72);
 
-    return new THREE.LatheGeometry(points, LATHE_SEGMENTS);
+    // Traced from the head down, the profile would wind the faces inward and the head's top would
+    // face into the wood, culled from outside: reversed, every face points out.
+    return new THREE.LatheGeometry(points.reverse(), LATHE_SEGMENTS);
 }
 
 /**

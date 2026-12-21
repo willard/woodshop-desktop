@@ -132,6 +132,149 @@ fn a_three_quarter_door_takes_the_cup_and_a_butt_hinge_needs_none() {
 }
 
 #[test]
+fn a_blum_clip_hinge_wants_a_sixteen_millimetre_door() {
+    // 1/2" (12.7 mm) is too thin for it, and is said once, as the thin door, not again as a deep cup.
+    let thin = door(0.5, "hinge.blum-clip-100-fo");
+    let found = messages(&thin, "movable.hinge-door-thin");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("16 mm"), "{}", found[0]);
+    assert!(messages(&thin, "movable.hinge-cup-deep").is_empty());
+    // 5/8" is 15.9 mm, just under.
+    assert_eq!(
+        messages(&door(0.625, "hinge.blum-clip-100-fo"), "movable.hinge-door-thin").len(),
+        1
+    );
+    assert!(messages(&door(0.75, "hinge.blum-clip-100-fo"), "movable.hinge-door-thin").is_empty());
+    // The generic concealed hinge names no minimum.
+    assert!(messages(&door(0.5, "hinge.euro-full-overlay"), "movable.hinge-door-thin").is_empty());
+}
+
+#[test]
+fn a_blum_clip_hinge_needs_room_round_its_borings() {
+    // The standard 30 x 18 door: cup 5 mm from the hinge edge, in Blum's 3-6 mm, and all clear.
+    assert!(messages(&door(0.75, "hinge.blum-clip-100-fo"), "movable.hinge-bore-edge").is_empty());
+
+    // A 1 1/4" (32 mm) wide door strip: the cup's rim, 40 mm in, runs off its far edge.
+    let narrow = build(
+        json!([part("door", 30.0, 1.25, [0.0, 15.0, 0.0], [0.0, 0.0, 90.0])]),
+        json!([{ "id": "d", "kind": "door", "partIds": ["door"], "panelPartId": "door",
+            "hingeEdge": "l0", "style": "overlay", "hinge": "hinge.blum-clip-100-fo" }]),
+        0.75,
+    );
+    let found = messages(&narrow, "movable.hinge-bore-edge");
+    assert_eq!(found.len(), 1, "one finding per door: {found:?}");
+    assert!(
+        found[0].contains("hinge cup") && found[0].contains("l1 edge"),
+        "{}",
+        found[0]
+    );
+
+    // A 2" tall door: one hinge in the middle, and its screw holes 22.5 mm either side of the cup
+    // leave under 3 mm to each end.
+    let short = build(
+        json!([part("door", 2.0, 18.0, [0.0, 1.0, 0.0], [0.0, 0.0, 90.0])]),
+        json!([{ "id": "d", "kind": "door", "partIds": ["door"], "panelPartId": "door",
+            "hingeEdge": "l0", "style": "overlay", "hinge": "hinge.blum-clip-100-fo" }]),
+        0.75,
+    );
+    let found = messages(&short, "movable.hinge-bore-edge");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("screw hole"), "{}", found[0]);
+}
+
+/// A 30" tall left side, 16" deep, inner face at x = -8.25, front edge at z = 8, and a door
+/// hinged on its left edge `overlay` past that inner face (negative: inside the opening).
+fn side_and_door(overlay: f64, hinge: &str) -> Spec {
+    let edge = -8.25 - overlay;
+    let width = 2.0 * -edge;
+    // Overlay doors stand 2 mm proud of the front edge; inset ones sit in the opening.
+    let back = if overlay > 0.0 { 8.0 + 2.0 / 25.4 } else { 7.25 };
+    build(
+        json!([
+            part("side", 16.0, 30.0, [-8.625, 15.0, 0.0], [0.0, 90.0, 0.0]),
+            part("door", width, 30.0, [0.0, 15.0, back + 0.375], [0.0, 0.0, 0.0]),
+        ]),
+        json!([{ "id": "d", "kind": "door", "partIds": ["door"], "panelPartId": "door",
+            "hingeEdge": "w0", "style": if overlay > 0.0 { "overlay" } else { "inset" }, "hinge": hinge }]),
+        0.75,
+    )
+}
+
+#[test]
+fn a_blum_clip_hinge_wants_a_sixteen_millimetre_overlay() {
+    let mm = |v: f64| v / 25.4;
+    // 16 mm, and anywhere in its 2 mm of adjustment, is fine.
+    for overlay in [16.0, 14.5, 17.5] {
+        let found = messages(
+            &side_and_door(mm(overlay), "hinge.blum-clip-100-fo"),
+            "movable.hinge-overlay",
+        );
+        assert!(found.is_empty(), "{overlay} mm: {found:?}");
+    }
+    // 1/2" (12.7 mm) is too little.
+    let found = messages(&side_and_door(0.5, "hinge.blum-clip-100-fo"), "movable.hinge-overlay");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].contains("covers 0.5\" of it") && found[0].contains("16 mm"),
+        "{}",
+        found[0]
+    );
+    // An inset door can't take a full-overlay hinge.
+    let found = messages(
+        &side_and_door(-0.0625, "hinge.blum-clip-100-fo"),
+        "movable.hinge-overlay",
+    );
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("sits inside the opening"), "{}", found[0]);
+}
+
+#[test]
+fn a_generic_concealed_hinge_must_suit_the_door_too() {
+    let found = |overlay, hinge| messages(&side_and_door(overlay, hinge), "movable.hinge-overlay");
+    // Each on the door it is made for, and within an eighth of it.
+    assert!(found(0.5, "hinge.euro-full-overlay").is_empty());
+    assert!(found(0.625, "hinge.euro-full-overlay").is_empty());
+    assert!(found(0.25, "hinge.euro-half-overlay").is_empty());
+    assert!(found(-0.0625, "hinge.euro-inset").is_empty());
+    // A full-overlay hinge on an inset door, and an inset one on an overlay door.
+    assert!(found(-0.0625, "hinge.euro-full-overlay")[0].contains("sits inside the opening"));
+    assert!(found(0.5, "hinge.euro-inset")[0].contains("made for a door inside the opening"));
+}
+
+#[test]
+fn slides_are_as_long_as_the_box_not_the_box_and_its_front() {
+    use woodshop_core::cutlist::{HardwareKind, compute_hardware_in};
+    use woodshop_core::units::Units;
+    // Sides 15.5" deep behind a 3/4" front: 16 1/4" overall, but only a 14" slide fits the box.
+    let mut spec = drawer_cabinet(21.5, 0.0, None);
+    for part in &mut spec.parts {
+        if part.id == "box_l" || part.id == "box_r" {
+            part.size.l = 15.5;
+            part.transform.pos[2] = 0.25;
+        }
+    }
+    let rows = compute_hardware_in(&spec, Units::Fraction);
+    let slides = rows.iter().find(|r| r.kind == HardwareKind::DrawerSlide).unwrap();
+    assert!(slides.description.starts_with("14"), "{}", slides.description);
+}
+
+#[test]
+fn a_door_too_short_for_two_hinges_buys_the_one_it_is_bored_for() {
+    use woodshop_core::cutlist::{HardwareKind, compute_hardware_in};
+    use woodshop_core::movables::derived_borings;
+    use woodshop_core::units::Units;
+    let spec = build(
+        json!([part("door", 5.0, 18.0, [0.0, 2.5, 0.0], [0.0, 0.0, 90.0])]),
+        json!([{ "id": "d", "kind": "door", "partIds": ["door"], "panelPartId": "door",
+            "hingeEdge": "l0", "style": "overlay" }]),
+        0.75,
+    );
+    let rows = compute_hardware_in(&spec, Units::Fraction);
+    let hinges = rows.iter().find(|r| r.kind == HardwareKind::Hinge).unwrap();
+    assert_eq!((hinges.qty, derived_borings(&spec).len()), (1, 1));
+}
+
+#[test]
 fn undermount_slides_need_a_recess_under_the_bottom() {
     // The bottom sits flush with the lower edge of the sides: nowhere for the slides.
     let flush = drawer_cabinet(22.0, 0.0, Some("slide.undermount"));

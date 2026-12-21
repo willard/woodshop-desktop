@@ -335,6 +335,12 @@ pub fn hardware_mount_frame(part: JsValue, thickness: f64, mount: JsValue) -> Js
     to_js(&hardware::mount_frame(&part, thickness, &mount))
 }
 
+/// Where each hinge sits along a hinge edge this long, from the edge's middle, in inches.
+#[wasm_bindgen(js_name = hingeOffsets)]
+pub fn hinge_offsets(hinge_edge_length: f64) -> Vec<f64> {
+    woodshop_core::movables::hinge_offsets(hinge_edge_length)
+}
+
 /// Holes the chosen door hardware needs (concealed-hinge cups), derived from the movables and
 /// never stored in `part.ops`: `[{ partId, movableId, item, hole }]`.
 #[wasm_bindgen(js_name = derivedBorings)]

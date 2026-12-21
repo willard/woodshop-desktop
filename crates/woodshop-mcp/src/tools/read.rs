@@ -533,6 +533,7 @@ fn explain(part: &Part, spec: &Spec) -> Value {
             compact(json!({
                 "for": hardware::find(&boring.item).map(|i| i.name.as_str()),
                 "movableId": boring.movable_id,
+                "kind": spec::to_value(&boring.kind),
                 "face": spec::to_value(&boring.hole.face),
                 "x": round_to(boring.hole.x, 4),
                 "y": round_to(boring.hole.y, 4),

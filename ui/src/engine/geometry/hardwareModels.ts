@@ -73,12 +73,104 @@ function roundedRect(x0: number, y0: number, x1: number, y1: number, r: number):
     return s;
 }
 
-/** A pan screw head sitting on a plate at (x, y). */
-function screwHead(x: number, y: number): THREE.BufferGeometry {
-    return new THREE.SphereGeometry(0.09, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2)
-        .rotateX(Math.PI / 2)
-        .scale(1, 1, 0.45)
-        .translate(x, y, PLATE);
+/**
+ * A countersunk flat-head screw, flush with the metal at `z`: the cone sits in its countersink, so
+ * only a slightly domed disc shows. `facing` is the way the head looks out from the surface.
+ */
+function flatHead(x: number, y: number, z: number, facing: 'z' | '-x' = 'z', r = 0.1): THREE.BufferGeometry {
+    const g = new THREE.CylinderGeometry(r * 0.8, r, 0.025, 16);
+    if (facing === 'z') return g.rotateX(Math.PI / 2).translate(x, y, z + 0.0125);
+    return g.rotateZ(Math.PI / 2).translate(x - 0.0125, y, z);
+}
+
+/** A round hole of radius `r` at (x, y), for an outline's `holes`. */
+function circle(x: number, y: number, r: number): THREE.Path {
+    const p = new THREE.Path();
+    p.absarc(x, y, r, 0, Math.PI * 2, true);
+    return p;
+}
+
+/** A rectangular hole from (x0, y0) to (x1, y1), for an outline's `holes`. */
+function rectPath(x0: number, y0: number, x1: number, y1: number): THREE.Path {
+    const p = new THREE.Path();
+    p.moveTo(x0, y0);
+    p.lineTo(x0, y1);
+    p.lineTo(x1, y1);
+    p.lineTo(x1, y0);
+    p.closePath();
+    return p;
+}
+
+/** A slot `length` long and `width` wide, centred on (x, y) and running along y. */
+function slotPath(x: number, y: number, length: number, width: number): THREE.Path {
+    const r = width / 2;
+    const half = length / 2 - r;
+    const p = new THREE.Path();
+    p.moveTo(x + r, y - half);
+    p.absarc(x, y - half, r, 0, -Math.PI, true);
+    p.lineTo(x - r, y + half);
+    p.absarc(x, y + half, r, Math.PI, 0, true);
+    p.closePath();
+    return p;
+}
+
+/** A flat outline `depth` thick lying against a wall at x = `wall`, standing out toward −X. */
+function wallPlate(shape: THREE.Shape, wall: number, depth: number): THREE.BufferGeometry {
+    return new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 8 })
+        .rotateY(-Math.PI / 2) // the outline's x runs along +Z, its thickness toward −X
+        .translate(wall, 0, 0);
+}
+
+/**
+ * A hinge leaf from the knuckle line out to `w / 2`, on side `side` (±Y): sheet metal with its two
+ * outer corners rounded by `r`, stopping a hair short of the knuckles, plus a tab under each of its
+ * own knuckles where the metal rolls round the pin. `own` are those knuckles' [start, end] along X.
+ */
+function leaf(
+    h: number,
+    w: number,
+    k: number,
+    side: number,
+    own: readonly [number, number][],
+    r: number,
+): THREE.BufferGeometry[] {
+    const inner = k / 2 + 0.012;
+    const outer = w / 2;
+    const s = new THREE.Shape();
+    const y = (v: number) => side * v;
+    const rr = Math.min(r, (outer - inner) / 2, h / 4);
+    s.moveTo(-h / 2, y(inner));
+    s.lineTo(h / 2, y(inner));
+    s.lineTo(h / 2, y(outer - rr));
+    if (rr > 0) s.quadraticCurveTo(h / 2, y(outer), h / 2 - rr, y(outer));
+    s.lineTo(-h / 2 + rr, y(outer));
+    if (rr > 0) s.quadraticCurveTo(-h / 2, y(outer), -h / 2, y(outer - rr));
+    s.closePath();
+    const tabs = own.map(([x0, x1]) => box(x1 - x0, inner, PLATE, (x0 + x1) / 2, y(inner / 2), PLATE / 2));
+    return [plate(s), ...tabs];
+}
+
+/**
+ * The knuckles down a hinge `h` long: `n` of them (odd, so the outer two are on the same half) with
+ * a hairline between. Returns each one's [start, end] along X.
+ */
+function knuckleRuns(h: number, n: number): [number, number][] {
+    const gap = 0.012;
+    const each = (h - (n - 1) * gap) / n;
+    return Array.from({ length: n }, (_, i) => {
+        const x0 = -h / 2 + i * (each + gap);
+        return [x0, x0 + each] as [number, number];
+    });
+}
+
+/** The nearest odd whole number to `x`, at least `min`. */
+const odd = (x: number, min: number): number => Math.max(min, 2 * Math.round((x - 1) / 2) + 1);
+
+/** A hinge drawn whole: both halves, and the link between them, as they sit closed. */
+function wholeHinge(m: HardwareModel, length?: number): THREE.BufferGeometry[] {
+    const parts = HALVES[m.shape](m, { length, thickness: 0.75, movingSide: 1 });
+    const link = parts.link === undefined ? [] : [linkGeometry(parts.link, parts.link.from, parts.link.to)];
+    return [...parts.moving, ...parts.fixed, ...link];
 }
 
 type Builder = (m: HardwareModel, length?: number) => THREE.BufferGeometry[];
@@ -122,65 +214,12 @@ const BUILDERS: Record<string, Builder> = {
         return [hood.translate(0, -h / 2, 0), box(w + 0.3, 0.22, PLATE, 0, h / 2, PLATE / 2)];
     },
 
-    buttHinge: (m, length) => {
-        const h = length ?? num(m, 'height', 2.5);
-        const w = num(m, 'width', 1.75);
-        const k = num(m, 'knuckle', 0.22);
-        return [
-            cyl(k / 2, h, 'x', 0, 0, k / 2),
-            box(h, w / 2, PLATE, 0, w / 4, PLATE / 2),
-            box(h, w / 2, PLATE, 0, -w / 4, PLATE / 2),
-        ];
-    },
-
-    pianoHinge: (m, length) => BUILDERS.buttHinge(m, length ?? num(m, 'length', 12)),
-
-    teeHinge: (m) => {
-        const l = num(m, 'length', 6);
-        const h = num(m, 'height', 3.25);
-        const k = num(m, 'knuckle', 0.25);
-        // The crossbar of the T is a leaf on the frame (−X); the strap runs out across the door
-        // (+X), tapering to a rounded tip. Both are plate, joined by a knuckle along Y.
-        const leafW = Math.max(0.8, h * 0.34);
-        const leaf = plate(roundedRect(-leafW, -h / 2, 0, h / 2, 0.08));
-        const root = h * 0.32;
-        const tip = Math.max(h * 0.15, 0.3);
-        const strap = new THREE.Shape();
-        strap.moveTo(0, -root / 2);
-        strap.lineTo(l - tip / 2, -tip / 2);
-        strap.absarc(l - tip / 2, 0, tip / 2, -Math.PI / 2, Math.PI / 2, false);
-        strap.lineTo(0, root / 2);
-        strap.closePath();
-        // Three barrels with a hairline between, and the pin's head and foot.
-        const gap = 0.03;
-        const barrel = (h * 0.9 - 2 * gap) / 3;
-        const knuckle = [-1, 0, 1].map((i) => cyl(k / 2, barrel, 'y', 0, i * (barrel + gap), k / 2));
-        const pinEnd = (y: number) => cyl(k * 0.3, 0.06, 'y', 0, y, k / 2, 10);
-        const screws = [
-            screwHead(-leafW / 2, h * 0.32),
-            screwHead(-leafW / 2, -h * 0.32),
-            ...[0.3, 0.6].map((f) => screwHead(l * f, 0)),
-            screwHead(l - tip / 2, 0),
-        ];
-        return [leaf, plate(strap), ...knuckle, pinEnd(h * 0.45 + 0.03), pinEnd(-h * 0.45 - 0.03), ...screws];
-    },
-
-    euroHinge: (m) => {
-        const cup = num(m, 'cup', 1.378);
-        const boring = num(m, 'boring', 0.886);
-        // Local +X runs from the cup toward the hinge edge, +Z back into the cabinet. The cabinet
-        // side's inside face sits `boring - overlay` from the cup: past the door edge on an inset
-        // door, under it on an overlay one. The arm crosses to that face and runs back along it
-        // to the mounting plate, so nothing pokes out through the side.
-        const wall = boring - num(m, 'overlay', 0.5);
-        const back = Math.min(num(m, 'arm', 2.4), 1.6);
-        return [
-            cyl(cup / 2 + 0.1, 0.1, 'z', 0, 0, 0.05, 24),
-            box(Math.max(wall, 0.2), 0.55, 0.3, wall / 2, 0, 0.25),
-            box(0.4, 0.55, back, wall - 0.32, 0, 0.1 + back / 2),
-            box(0.12, 1.5, 1.4, wall - 0.06, 0, 0.3 + 0.7),
-        ];
-    },
+    // Hinges are drawn from their two halves (below), so the one-piece and the opening drawings
+    // can never disagree.
+    buttHinge: (m, length) => wholeHinge(m, length),
+    pianoHinge: (m, length) => wholeHinge(m, length),
+    teeHinge: (m) => wholeHinge(m),
+    euroHinge: (m) => wholeHinge(m),
 
     slide: (m, length) => {
         const l = length ?? 12;
@@ -430,11 +469,45 @@ export interface HingeLink {
     to: THREE.Vector3;
     width: number;
     height: number;
+    /**
+     * A corner of the moving part the link must not pass through, in the moving half's frame (x
+     * and z; the link runs at one height along y): the door's edge, where its back face meets it.
+     * Once the door has swung far enough that a straight link would cut that corner, the link
+     * bends round it there, the way the real hinge's knuckle wraps round the door's edge.
+     */
+    corner?: { x: number; z: number };
 }
 
-/** A link bar between two points in the same frame. */
+/** A link bar between two points in the same frame, `from` on the moving half. */
 export function linkGeometry(link: HingeLink, from: THREE.Vector3, to: THREE.Vector3): THREE.BufferGeometry {
-    return bar(from, to, link.width, link.height);
+    // A pressed-steel link with a rounded knuckle round each pin, so it reads as part of the arm
+    // rather than a strip laid across the gap.
+    const r = link.height * 0.7;
+    const pin = (at: THREE.Vector3) => cyl(r, link.width + 0.06, 'y', at.x, at.y, at.z, 16);
+    const elbow = linkElbow(link, from, to);
+    if (elbow === null) return merge([bar(from, to, link.width, link.height), pin(from), pin(to)]);
+    return merge([
+        bar(from, elbow, link.width, link.height),
+        bar(elbow, to, link.width, link.height),
+        pin(from),
+        pin(elbow),
+        pin(to),
+    ]);
+}
+
+/**
+ * Where the link bends to clear the door's edge, or null while a straight link clears it. The bend
+ * sits just outside the corner by the link's own thickness; it appears exactly when the straight
+ * link would first touch that point, so the link never jumps as the door opens.
+ */
+export function linkElbow(link: HingeLink, from: THREE.Vector3, to: THREE.Vector3): THREE.Vector3 | null {
+    if (link.corner === undefined) return null;
+    const clear = link.height * 0.7 + 0.02;
+    const bend = new THREE.Vector3(link.corner.x + clear, from.y, link.corner.z + clear);
+    const run = to.x - from.x;
+    if (run <= 1e-6 || bend.x <= from.x || bend.x >= to.x) return null;
+    const at = from.z + ((bend.x - from.x) / run) * (to.z - from.z);
+    return at < bend.z ? bend : null;
 }
 
 export interface HalvesOptions {
@@ -444,6 +517,30 @@ export interface HalvesOptions {
     thickness: number;
     /** Which side of the hinge line (local ±Y) the moving part is on, for a butt hinge. */
     movingSide: 1 | -1;
+    /**
+     * Folded shut behind an overlay door: the leaves are stepped up to meet at the pin, so each
+     * shows flush in its mortise when the door opens, rather than lying at the barrel's edge.
+     */
+    folded?: boolean;
+}
+
+/** How far a folded hinge's leaf stands proud of the wood it is let into. */
+const LEAF_PROUD = 0.01;
+
+/** Moves a folded hinge's sheet metal (not its barrel, `k` across) up to the pin's plane. */
+function stepLeaves(
+    parts: THREE.BufferGeometry[],
+    k: number,
+    folded: boolean | undefined,
+): THREE.BufferGeometry[] {
+    if (folded === true) for (const g of parts) g.translate(0, 0, k / 2 + LEAF_PROUD - PLATE);
+    return parts;
+}
+
+/** The same for its screws, sunk so the heads sit in the leaf instead of on it. */
+function sinkHeads(parts: THREE.BufferGeometry[], folded: boolean | undefined): THREE.BufferGeometry[] {
+    if (folded === true) for (const g of parts) g.translate(0, 0, -0.02);
+    return parts;
 }
 
 interface HalvesParts {
@@ -453,63 +550,262 @@ interface HalvesParts {
 }
 
 const HALVES: Record<string, (m: HardwareModel, o: HalvesOptions) => HalvesParts> = {
-    // Two leaves either side of the knuckle: the one on the door or leaf swings with it, the one
-    // on the cabinet stays. The knuckle turns about its own pin, so it goes with the door.
+    // Two leaves either side of the pin, each rolled round its own knuckles: the outer knuckles
+    // and the pin's button tips are on the cabinet's leaf, the ones between on the door's, so the
+    // barrel splits into rings as the door swings. Countersunk screws, staggered across each leaf.
     buttHinge: (m, o) => {
+        const piano = m.shape === 'pianoHinge';
         const h = o.length ?? num(m, 'height', 2.5);
         const w = num(m, 'width', 1.75);
         const k = num(m, 'knuckle', 0.22);
-        const leaf = (side: number) => box(h, w / 2 - k / 2, PLATE, 0, side * (w / 4 + k / 4), PLATE / 2);
-        // Screws every 3" or so down a long hinge, two to a leaf on a short one.
-        const count = Math.max(2, Math.round(h / 3));
-        const at = Array.from({ length: count }, (_, i) => -h / 2 + (h * (i + 0.5)) / count);
-        const screws = (side: number) => at.map((x) => screwHead(x, side * (w / 4 + k / 4)));
-        const pin = (x: number) => cyl(k * 0.3, 0.06, 'x', x, 0, k / 2, 10);
+        // A butt hinge has five knuckles; a piano hinge one about every inch of its length.
+        const runs = knuckleRuns(h, piano ? odd(h, 3) : 5);
+        const knuckle = ([x0, x1]: [number, number]) => cyl(k / 2, x1 - x0, 'x', (x0 + x1) / 2, 0, k / 2, 20);
+        const fixedRuns = runs.filter((_, i) => i % 2 === 0);
+        const movingRuns = runs.filter((_, i) => i % 2 === 1);
+        // Big door hinges have round corners; cabinet and piano hinges are square.
+        const corner = !piano && w >= 3 ? 0.25 : 0.02;
+        const inner = k / 2 + 0.012;
+        const across = (side: number, f: number) => side * (inner + (w / 2 - inner) * f);
+        const screws = (side: number, shift: number): THREE.BufferGeometry[] => {
+            if (piano) {
+                // One every 2" or so, the two leaves' rows offset so the screws don't meet.
+                const count = Math.max(2, Math.round(h / 2));
+                return Array.from({ length: count }, (_, i) =>
+                    flatHead(-h / 2 + (h * (i + 0.5 + shift)) / count, across(side, 0.55), PLATE, 'z', 0.08),
+                );
+            }
+            // Two on a small hinge, three staggered on a bigger one.
+            const count = h < 2.25 ? 2 : 3;
+            return Array.from({ length: count }, (_, i) =>
+                flatHead(
+                    -h / 2 + (h * (i + 0.5)) / count,
+                    across(side, count === 3 && i === 1 ? 0.62 : 0.42),
+                    PLATE,
+                ),
+            );
+        };
+        // A butt hinge shows its pin's button tips; a piano hinge is cut flush at each end.
+        const tip = (x: number, dir: number) => [
+            cyl(k * 0.44, 0.03, 'x', x + dir * 0.015, 0, k / 2, 16),
+            new THREE.SphereGeometry(k * 0.44, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2)
+                .scale(0.35, 1, 1)
+                .rotateZ((-dir * Math.PI) / 2)
+                .translate(x + dir * 0.03, 0, k / 2),
+        ];
+        const tips = piano ? [] : [...tip(h / 2, 1), ...tip(-h / 2, -1)];
         return {
-            // A butt hinge shows its pin's head and foot; a piano hinge is cut flush at each end.
             moving: [
-                cyl(k / 2, h, 'x', 0, 0, k / 2),
-                ...(m.shape === 'buttHinge' ? [pin(h / 2 + 0.03), pin(-h / 2 - 0.03)] : []),
-                leaf(o.movingSide),
-                ...screws(o.movingSide),
+                ...movingRuns.map(knuckle),
+                ...stepLeaves(
+                    [
+                        ...leaf(h, w, k, o.movingSide, movingRuns, corner),
+                        ...sinkHeads(screws(o.movingSide, -0.25), o.folded),
+                    ],
+                    k,
+                    o.folded,
+                ),
             ],
-            fixed: [leaf(-o.movingSide), ...screws(-o.movingSide)],
+            fixed: [
+                ...fixedRuns.map(knuckle),
+                ...tips,
+                ...stepLeaves(
+                    [
+                        ...leaf(h, w, k, -o.movingSide, fixedRuns, corner),
+                        ...sinkHeads(screws(-o.movingSide, 0.25), o.folded),
+                    ],
+                    k,
+                    o.folded,
+                ),
+            ],
         };
     },
 
     pianoHinge: (m, o) => HALVES.buttHinge(m, { ...o, length: o.length ?? num(m, 'length', 12) }),
 
-    // The strap is on the door (+X); the crossbar of the T stays on the frame (−X).
-    teeHinge: (m) => {
-        const [leaf, strap, ...rest] = BUILDERS.teeHinge(m);
-        // `rest` is the three barrels, the two pin ends, then the screws: two on the crossbar first.
-        const hardware = rest.slice(0, 5);
-        const screws = rest.slice(5);
-        return { moving: [strap, ...hardware, ...screws.slice(2)], fixed: [leaf, ...screws.slice(0, 2)] };
+    // The strap is on the door (+X); the crossbar of the T stays on the frame (−X). The knuckle
+    // along Y is three rings: the outer two rolled from the strap, the middle from the crossbar.
+    teeHinge: (m, o) => {
+        const l = num(m, 'length', 6);
+        const h = num(m, 'height', 3.25);
+        const k = num(m, 'knuckle', 0.25);
+        const leafW = Math.max(0.8, h * 0.34);
+        const crossbar = plate(roundedRect(-leafW, -h / 2, 0, h / 2, 0.08));
+        const root = h * 0.32;
+        const tip = Math.max(h * 0.15, 0.3);
+        const strap = new THREE.Shape();
+        strap.moveTo(0, -root / 2);
+        strap.lineTo(l - tip / 2, -tip / 2);
+        strap.absarc(l - tip / 2, 0, tip / 2, -Math.PI / 2, Math.PI / 2, false);
+        strap.lineTo(0, root / 2);
+        strap.closePath();
+        const runs = knuckleRuns(h * 0.9, 3);
+        const ring = ([y0, y1]: [number, number]) => cyl(k / 2, y1 - y0, 'y', 0, (y0 + y1) / 2, k / 2, 20);
+        // The strap is narrower than the T is tall: its outer knuckles reach out on short arms.
+        const arm = ([y0, y1]: [number, number]) => box(0.3, y1 - y0, PLATE, 0.15, (y0 + y1) / 2, PLATE / 2);
+        const pinEnd = (y: number) => cyl(k * 0.3, 0.06, 'y', 0, y, k / 2, 10);
+        return {
+            moving: [
+                ring(runs[0]),
+                ring(runs[2]),
+                ...stepLeaves(
+                    [
+                        plate(strap),
+                        arm(runs[0]),
+                        arm(runs[2]),
+                        ...sinkHeads(
+                            [
+                                ...[0.3, 0.6].map((f) => flatHead(l * f, 0, PLATE)),
+                                flatHead(l - tip / 2, 0, PLATE, 'z', 0.08),
+                            ],
+                            o.folded,
+                        ),
+                    ],
+                    k,
+                    o.folded,
+                ),
+            ],
+            fixed: [
+                ring(runs[1]),
+                pinEnd(h * 0.45 + 0.03),
+                pinEnd(-h * 0.45 - 0.03),
+                ...stepLeaves(
+                    [
+                        crossbar,
+                        ...sinkHeads(
+                            [h * 0.32, -h * 0.32].map((y) => flatHead(-leafW / 2, y, PLATE)),
+                            o.folded,
+                        ),
+                    ],
+                    k,
+                    o.folded,
+                ),
+            ],
+        };
     },
 
-    // A concealed hinge: the cup and its boss are in the door, the mounting plate and arm on the
-    // cabinet side. A short link joins the boss to the end of the arm; it is redrawn as the door
-    // turns (see `HardwareHalves.link`), the way the real hinge's linkage opens out. +X runs from
-    // the cup toward the hinge edge, +Z back into the cabinet. The cabinet side's inside face sits
-    // `boring - overlay` from the cup: past the door edge on an inset door, under it on an overlay
-    // one, so the arm runs back along that face and nothing pokes out through the side.
+    // A concealed hinge. +X runs from the cup toward the hinge edge, +Z back into the cabinet;
+    // the cabinet side's inside face is at x = `boring - overlay`: past the door edge on an inset
+    // door, under it on an overlay one.
+    //
+    // On the door: the cup's flange round its bore, with a screw wing either side, and the
+    // knuckle housing rising out of the cup. On the cabinet side: the mounting plate screwed flat
+    // to the side, and the arm clipped onto it, a stamped channel standing off the side with its
+    // two adjusting screws on top. A short link joins the housing to the nose of the arm; it is
+    // redrawn as the door turns (see `HardwareHalves.link`), the way the real linkage opens out.
     euroHinge: (m) => {
         const cup = num(m, 'cup', 1.378);
         const boring = num(m, 'boring', 0.886);
         const wall = boring - num(m, 'overlay', 0.5);
-        const back = Math.min(num(m, 'arm', 2.4), 1.6);
+        const reach = Math.min(num(m, 'arm', 2.4), 1.65);
+
+        // On the door: the cup's round lip, and a long flange beside it with a screw hole at each
+        // end, set back from the hinge edge.
+        const flange = 0.05;
+        const flangeShape = roundedRect(-0.62, -1.1, -0.02, 1.1, 0.16);
+        flangeShape.holes.push(circle(-0.32, 0.86, 0.12), circle(-0.32, -0.86, 0.12));
+        const cupFlange = plate(flangeShape).scale(1, 1, flange / PLATE);
+        // A raised rectangular collar round the cup's opening, and the pin the arm turns on inside
+        // it. All of it stays inside the side's face, whatever the overlay.
+        const housingEnd = Math.min(0.42, wall - 0.06);
+        const x0 = -0.22;
+        const collarH = 0.14;
+        const collar = [
+            box(housingEnd - x0, 0.06, collarH, (x0 + housingEnd) / 2, 0.29, collarH / 2),
+            box(housingEnd - x0, 0.06, collarH, (x0 + housingEnd) / 2, -0.29, collarH / 2),
+            box(0.06, 0.52, collarH, x0 + 0.03, 0, collarH / 2),
+            box(0.06, 0.52, collarH, housingEnd - 0.03, 0, collarH / 2),
+        ];
+        const pin = cyl(0.08, 0.58, 'y', housingEnd - 0.12, 0, 0.12, 16);
+
+        // On the cabinet side: the arm, pressed from one piece of steel, tapering from 0.62" wide
+        // at the plate to 0.48" at its nose, its top 0.5" off the side and its sides turned down to
+        // it, with the square window for the depth cam and two adjusting screws on top.
+        const top = wall - 0.5;
+        const z0 = 0.1;
+        const z1 = reach;
+        // A narrow neck from the nose back to the plate, then the wider body over the plate.
+        const neck = 0.2;
+        const body = 0.31;
+        const plateZ = Math.max(0.6, z1 - 0.75);
+        const step = Math.max(z0 + 0.15, plateZ - 0.45);
+        const web = new THREE.Shape();
+        web.moveTo(z0, -neck);
+        web.lineTo(step, -neck);
+        web.lineTo(step + 0.15, -body);
+        web.lineTo(z1 - 0.12, -body);
+        web.quadraticCurveTo(z1, -body, z1, -body + 0.12);
+        web.lineTo(z1, body - 0.12);
+        web.quadraticCurveTo(z1, body, z1 - 0.12, body);
+        web.lineTo(step + 0.15, body);
+        web.lineTo(step, neck);
+        web.lineTo(z0, neck);
+        web.closePath();
+        const screwAt = [Math.min(step + 0.35, z1 - 0.9), z1 - 0.3];
+        const windowZ = (screwAt[0] + screwAt[1]) / 2;
+        web.holes.push(rectPath(windowZ - 0.13, -0.1, windowZ + 0.13, 0.1));
+        const armTop = wallPlate(web, top + 0.06, 0.06);
+        // The sides are turned down to the plate along the body, short of its rounded end.
+        const sides = [-1, 1].map((sy) =>
+            box(
+                0.3,
+                0.04,
+                z1 - 0.12 - (step + 0.15),
+                top + 0.21,
+                sy * (body - 0.02),
+                (z1 - 0.12 + step + 0.15) / 2,
+            ),
+        );
+        const cap = box(0.3, 2 * body - 0.24, 0.04, top + 0.21, 0, z1 - 0.02);
+        // The nose turns down toward the door, where the link meets it.
+        const nose = new THREE.CylinderGeometry(neck, neck, 0.06, 20)
+            .rotateZ(Math.PI / 2)
+            .scale(1, 1, 0.45)
+            .translate(top + 0.03, 0, z0 + 0.04);
+        // The front screw sets the overlay; the back one, in its collar, clamps the arm to the
+        // plate.
+        const adjusters = [
+            flatHead(top, 0, screwAt[0], '-x', 0.1),
+            flatHead(top, 0, screwAt[1], '-x', 0.12),
+            new THREE.TorusGeometry(0.15, 0.025, 8, 24)
+                .rotateY(Math.PI / 2)
+                .translate(top - 0.01, 0, screwAt[1]),
+        ];
+
+        // The mounting plate: a raised boss the arm clips onto, and a wing screwed to the side
+        // through two slots, so the door can be set up or down.
+        const boss = box(0.36, 0.5, 0.7, wall - 0.06 - 0.18, 0, plateZ);
+        const wing = roundedRect(plateZ - 0.28, -0.88, plateZ + 0.28, 0.88, 0.2);
+        wing.holes.push(slotPath(plateZ, 0.62, 0.3, 0.14), slotPath(plateZ, -0.62, 0.3, 0.14));
+        const plateWing = wallPlate(wing, wall, 0.06);
         return {
-            moving: [cyl(cup / 2 + 0.1, 0.1, 'z', 0, 0, 0.05, 24), box(0.7, 0.55, 0.3, 0.15, 0, 0.25)],
+            moving: [
+                cyl(cup / 2 + 0.06, flange, 'z', 0, 0, flange / 2, 32),
+                cupFlange,
+                ...collar,
+                pin,
+                flatHead(-0.32, 0.86, 0, 'z', 0.1),
+                flatHead(-0.32, -0.86, 0, 'z', 0.1),
+            ],
             fixed: [
-                box(0.4, 0.55, back, wall - 0.32, 0, 0.1 + back / 2),
-                box(0.12, 1.5, 1.4, wall - 0.06, 0, 0.3 + 0.7),
+                armTop,
+                ...sides,
+                cap,
+                nose,
+                ...adjusters,
+                boss,
+                plateWing,
+                flatHead(wall, 0.62, plateZ, '-x', 0.09),
+                flatHead(wall, -0.62, plateZ, '-x', 0.09),
             ],
             link: {
-                from: new THREE.Vector3(0.45, 0, 0.25),
-                to: new THREE.Vector3(wall - 0.32, 0, 0.3),
-                width: 0.45,
-                height: 0.2,
+                from: new THREE.Vector3(housingEnd - 0.12, 0, 0.12),
+                to: new THREE.Vector3(top + 0.03, 0, z0 + 0.04),
+                // As wide as the arm's neck, and as stout.
+                width: 0.4,
+                height: 0.16,
+                // The door's edge is `boring` from the cup, its back face at z = 0.
+                corner: { x: boring, z: 0 },
             },
         };
     },
