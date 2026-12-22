@@ -1282,7 +1282,8 @@ const OVERLAY_ADJUST: f64 = 2.0 / 25.4;
 const OVERLAY_NOMINAL: f64 = 0.125;
 
 /// A door on concealed hinges that does not cover the cabinet side by the overlay the hinge is
-/// made for (`overlay`: 16 mm for the Blum CLIP full overlay, 0 for an inset hinge), within its
+/// made for (`overlay`: 16 mm for the Blum CLIP full overlay, 0 for an inset hinge, less the
+/// `gap` an inset one leaves between door and side), within its
 /// adjustment: the hinge's plate and the door's cups cannot both line up.
 fn hinge_overlay(spec: &Spec, issues: &mut Vec<LintIssue>) {
     for movable in spec.movables() {
@@ -1305,7 +1306,8 @@ fn hinge_overlay(spec: &Spec, issues: &mut Vec<LintIssue>) {
         } else {
             OVERLAY_NOMINAL
         };
-        let Some(want) = item.model.get("overlay").and_then(serde_json::Value::as_f64) else {
+        let size = |key: &str| item.model.get(key).and_then(serde_json::Value::as_f64);
+        let Some(want) = size("overlay").map(|o| o - size("gap").unwrap_or(0.0)) else {
             continue;
         };
         let Some(panel) = spec.part(panel_part_id) else {
@@ -1368,12 +1370,23 @@ fn hinge_overlay(spec: &Spec, issues: &mut Vec<LintIssue>) {
         if (overlay - want).abs() <= give + EPS {
             continue;
         }
-        let covers = if overlay <= 0.0 {
+        // Both inside the opening: what is wrong is the gap.
+        let gap_off = overlay <= 0.0 && want < 0.0;
+        let covers = if gap_off {
+            format!("leaves a {} gap", len(-overlay))
+        } else if overlay <= 0.0 {
             "sits inside the opening".to_owned()
         } else {
             format!("covers {} of it", len(overlay))
         };
-        let made_for = if want <= 0.0 {
+        let made_for = if gap_off {
+            format!(
+                "a gap of {} ({:.1} mm), give or take {} mm",
+                len(-want),
+                -want * 25.4,
+                (give * 25.4).round()
+            )
+        } else if want <= 0.0 {
             "a door inside the opening".to_owned()
         } else {
             format!(

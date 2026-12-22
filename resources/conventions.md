@@ -287,6 +287,11 @@ their stock, and a fully connected assembly with no floating parts.
   the door must cover 16 mm (0.63") of the side it hangs on, ±2 mm (`movable.hinge-overlay`), so
   never put it on an inset door. In the Open view its door follows the hinge's own linkage and
   opens 100°.
+- `hinge.blum-clip-100-inset` (Blum CLIP 100°, inset, 71M2750) is its match for a door INSIDE the
+  opening, bored the same way (cup 10.5 mm deep). Leave 1.5 mm (0.06") between the door and the
+  side it hangs on, ±2 mm (`movable.hinge-overlay`); 1/16" is right. For 5/8" or 3/4" doors only.
+  Open, the door's hinge edge sits about 1/2" inside the cabinet and the door takes up about 1" of
+  the opening, so keep drawers and pull-outs behind it clear of that.
 - A drawer box on side-mount slides must leave the slide's clearance each side of the box —
   1/2" — inside its opening: box width = opening − 1". The linter says so
   (`movable.slide-clearance`) once the box has sides. Undermount slides take no side clearance,

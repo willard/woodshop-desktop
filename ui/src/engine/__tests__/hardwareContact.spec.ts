@@ -150,6 +150,7 @@ const doorCases: [string, () => Spec][] = [
         [`half overlay door, ${h}`, () => overlayDoor(0.5, `hinge.${h}`)],
         [`quarter overlay door, ${h}`, () => overlayDoor(0.25, `hinge.${h}`)],
     ]),
+    ['inset door, concealed', () => insetDoor('hinge.euro-inset')],
     ['overlay door, concealed', () => overlayDoor(0.5, 'hinge.euro-full-overlay')],
     ['overlay door, no hinge named', () => overlayDoor(0.5)],
     ['eighth overlay door, butt-2-5in', () => overlayDoor(0.125, 'hinge.butt-2-5in')],
@@ -167,6 +168,25 @@ describe('doors', () => {
         const group = buildSpecGroup(spec);
         group.updateMatrixWorld(true);
         for (const door of spec.movables!.filter((m): m is Door => m.kind === 'door')) {
+            if (door.hinge?.startsWith('hinge.blum-')) {
+                // One model, hung on the side: its plate lies on the side, its cup is let into the door.
+                const hinges: THREE.Object3D[] = [];
+                group.traverse((o) => {
+                    if (o.name === 'BlumClipHinge' && o.userData.movableId === door.id) hinges.push(o);
+                });
+                expect(hinges.length).toBeGreaterThan(1);
+                for (const hinge of hinges) {
+                    const touches = (name: string, host: string, gap: number) =>
+                        new THREE.Box3()
+                            .setFromObject(hinge.getObjectByName(name)!)
+                            .expandByScalar(gap)
+                            .intersectsBox(boxOf(spec, [host]));
+                    expect(door.partIds).not.toContain(hinge.parent!.name);
+                    expect(touches('mountingPlate', hinge.parent!.name, 0.005)).toBe(true);
+                    expect(touches('cup', door.panelPartId, 0)).toBe(true);
+                }
+                continue;
+            }
             const { fixed, moving } = halves(group, door, 'hinge');
             expect(fixed.length).toBeGreaterThan(0);
             for (const mesh of [...fixed, ...moving]) {

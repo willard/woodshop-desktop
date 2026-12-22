@@ -623,7 +623,7 @@
       "panelPartId": "p_door_l",
       "hingeEdge": "w0",
       "style": "inset",
-      "hinge": "hinge.euro-inset",
+      "hinge": "hinge.blum-clip-100-inset",
       "pull": "knob.round-1-1-4"
     },
     {
@@ -636,7 +636,7 @@
       "panelPartId": "p_door_r",
       "hingeEdge": "w1",
       "style": "inset",
-      "hinge": "hinge.euro-inset",
+      "hinge": "hinge.blum-clip-100-inset",
       "pull": "knob.round-1-1-4"
     }
   ],

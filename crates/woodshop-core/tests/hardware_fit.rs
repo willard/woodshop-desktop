@@ -229,6 +229,30 @@ fn a_blum_clip_hinge_wants_a_sixteen_millimetre_overlay() {
 }
 
 #[test]
+fn a_blum_inset_hinge_wants_a_door_just_inside_the_opening() {
+    let found = |overlay: f64| {
+        messages(
+            &side_and_door(overlay, "hinge.blum-clip-100-inset"),
+            "movable.hinge-overlay",
+        )
+    };
+    // 1.5 mm from the side, and the 1/16" and 1/8" gaps in its 2 mm of adjustment, are fine.
+    for gap in [1.5 / 25.4, 0.0625, 0.125] {
+        assert!(found(-gap).is_empty(), "{gap}: {:?}", found(-gap));
+    }
+    let wide = found(-0.25);
+    assert_eq!(wide.len(), 1, "{wide:?}");
+    assert!(
+        wide[0].contains("leaves a 0.25\" gap") && wide[0].contains("1.5 mm"),
+        "{}",
+        wide[0]
+    );
+    let over = found(0.5);
+    assert_eq!(over.len(), 1, "{over:?}");
+    assert!(over[0].contains("made for a door inside the opening"), "{}", over[0]);
+}
+
+#[test]
 fn a_generic_concealed_hinge_must_suit_the_door_too() {
     let found = |overlay, hinge| messages(&side_and_door(overlay, hinge), "movable.hinge-overlay");
     // Each on the door it is made for, and within an eighth of it.

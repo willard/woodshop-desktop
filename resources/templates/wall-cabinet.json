@@ -158,14 +158,14 @@
       "materialId": "ply_birch",
       "size": {
         "l": 22.5,
-        "w": 11.25
+        "w": 10.75
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           0,
           15,
-          -0.375
+          -0.625
         ],
         "rot": [
           -90,
@@ -180,7 +180,7 @@
           "edge": "w0",
           "count": 2,
           "from": 1,
-          "to": 10.25,
+          "to": 9.75,
           "thread": "coarse",
           "length": 1.25
         },
@@ -190,7 +190,7 @@
           "edge": "w1",
           "count": 2,
           "from": 1,
-          "to": 10.25,
+          "to": 9.75,
           "thread": "coarse",
           "length": 1.25
         }
@@ -396,7 +396,7 @@
       "panelPartId": "p_door_l",
       "hingeEdge": "w0",
       "style": "inset",
-      "hinge": "hinge.euro-inset",
+      "hinge": "hinge.blum-clip-100-inset",
       "pull": "knob.round-1-1-4"
     },
     {
@@ -409,7 +409,7 @@
       "panelPartId": "p_door_r",
       "hingeEdge": "w1",
       "style": "inset",
-      "hinge": "hinge.euro-inset",
+      "hinge": "hinge.blum-clip-100-inset",
       "pull": "knob.round-1-1-4"
     }
   ],

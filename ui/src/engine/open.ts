@@ -264,6 +264,14 @@ function bindsPastSquare(
     });
 }
 
+/** How far a door on Blum hinges may open: square where the cabinet runs on past its front. */
+export function hingedDoorLimit(spec: Spec, door: Extract<Movable, { kind: 'door' }>): number {
+    const panel = spec.parts.find((p) => p.id === door.panelPartId);
+    if (panel === undefined) return Infinity;
+    const t = spec.materials.find((m) => m.id === panel.materialId)?.thickness ?? 0.75;
+    return bindsPastSquare(spec, panel, t, door, null, 100) ? SQUARE_OPEN_DEG : Infinity;
+}
+
 function applyDoor(
     spec: Spec,
     movable: Extract<Movable, { kind: 'door' }>,

@@ -583,14 +583,14 @@ test('parts export as DXF for a CNC, labels and the assembly as glTF', async ({ 
     const dxf = (await written())['/mock/exports/Wall Cabinet.dxf'];
     expect(dxf).toContain('AC1009');
     // One closed outline per part, and the doors' hinge cups on their own layer, drilled from
-    // the back: 35 mm across, 12 mm deep.
+    // the back: 35 mm across, 10.5 mm deep. The hinges' screw pilots are on another, 10 mm deep.
     expect(dxf.match(/\nCUT_OUTSIDE\n66\n/g)).toHaveLength(8);
-    const cups = dxf.split('\n0\nCIRCLE\n').slice(1);
-    expect(cups).toHaveLength(4);
-    for (const cup of cups) {
-        expect(cup).toMatch(/^8\nHOLE_0\.4724_BACK\n/);
-        expect(cup).toMatch(/\n40\n0\.689(\n|$)/); // the catalog's 1.378" cup
-    }
+    const circles = dxf.split('\n0\nCIRCLE\n').slice(1);
+    const cups = circles.filter((c) => c.startsWith('8\nHOLE_0.4134_BACK\n'));
+    const pilots = circles.filter((c) => c.startsWith('8\nHOLE_0.3937_BACK\n'));
+    expect([circles.length, cups.length, pilots.length]).toEqual([12, 4, 8]);
+    for (const cup of cups) expect(cup).toMatch(/\n40\n0\.689(\n|$)/); // the catalog's 1.378" cup
+    for (const pilot of pilots) expect(pilot).toMatch(/\n40\n0\.0492(\n|$)/);
 
     await page.getByTestId('toolbar-overflow-toggle').click();
     await page.getByTestId('export-labels').click();

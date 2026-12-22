@@ -8,6 +8,10 @@ All notable changes to Woodshop are listed here. The format follows
 
 ### Added
 
+- A CLIP 100° inset hinge (`hinge.blum-clip-100-inset`, Blum 71M2750), for a door that sits inside
+  the opening: a cranked arm, a plate with slotted wings, and a flanged cup. Its door rides a real
+  four-bar linkage, clear of the side and the arm all the way to 100°, and is bored for you. The
+  linter says so when the gap beside the door doesn't suit it.
 - A 3" locking stem caster (`caster.stem-locking-3in`), for legs too narrow for a plate.
 - A CLIP 100° full-overlay hinge (`hinge.blum-clip-100-fo`), drawn like a common clip-on
   concealed hinge (a cross-shaped plate with four screws, a box arm with two adjusting screws and
@@ -40,6 +44,9 @@ All notable changes to Woodshop are listed here. The format follows
   always drew on it, and the hardware list names that hinge. Existing designs with such a door
   gain its cup holes.
 - A door too short for two hinges is drawn with one and lists one.
+- The inset doors in the Base Cabinet, Bookcase with Doors, Media Console, Record Stand (dado) and
+  Wall Cabinet hang on the new CLIP inset hinge. The Wall Cabinet's shelf sits 1/2" back from its
+  doors, which swing a little into the cabinet as they open.
 - The Entry Shelf's coat hooks were mounted sideways, being taller than their rail. They now hang
   upright on a rail cut from the same 1x8 as the shelf.
 - The Kitchen Cart rolls on stem casters, since a caster plate is wider than its 1 1/2" legs and

@@ -1648,7 +1648,7 @@
       "panelPartId": "p_door",
       "hingeEdge": "w0",
       "style": "inset",
-      "hinge": "hinge.euro-inset",
+      "hinge": "hinge.blum-clip-100-inset",
       "pull": "pull.bar-96mm"
     }
   ]

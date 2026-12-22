@@ -189,6 +189,7 @@ mod tests {
                 "cupDepth",
                 "boring",
                 "overlay",
+                "gap",
                 "arm",
                 "asset",
                 "boringMin",
@@ -265,7 +266,7 @@ mod tests {
                 let ok = match key.as_str() {
                     k if FLAGS.contains(&k) => value.is_boolean(),
                     "mount" => matches!(value.as_str(), Some("side" | "under")),
-                    "asset" => matches!(value.as_str(), Some("blumClip100")),
+                    "asset" => matches!(value.as_str(), Some("blumClip100" | "blumClip100Inset")),
                     "color" | "accent" => value.as_str().is_some_and(|c| c.len() == 7 && c.starts_with('#')),
                     _ => value.as_f64().is_some_and(|n| n >= 0.0),
                 };

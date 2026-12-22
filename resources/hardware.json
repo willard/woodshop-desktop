@@ -335,6 +335,26 @@
    "description": "35 mm cup bored 11 mm deep, 5 mm from the door's edge, and two screw holes on Blum's 45/9.5 pattern. Opens 100°; the door must be at least 16 mm thick."
   },
   {
+   "id": "hinge.blum-clip-100-inset",
+   "category": "hinges",
+   "name": "Blum CLIP 100° hinge, inset",
+   "list": "Blum CLIP 100° concealed hinges, inset, self-closing, screw-on (71M2750)",
+   "model": {
+    "shape": "euroHinge",
+    "asset": "blumClip100Inset",
+    "cup": 1.378,
+    "cupDepth": 0.4134,
+    "arm": 2.4,
+    "boring": 0.8858, "overlay": 0, "gap": 0.0591,
+    "boringMin": 0.1181, "boringMax": 0.2362,
+    "flangeIn": 0.374, "flangeApart": 1.7717,
+    "flangeHoleDiameter": 0.0984, "flangeHoleDepth": 0.3937,
+    "minDoor": 0.6299
+   },
+   "role": "hinge",
+   "description": "For a 5/8\" or 3/4\" door that sits inside the opening of a frameless cabinet, 1.5 mm from the side. 35 mm cup bored 10.5 mm deep, 5 mm from the door's edge, and two screw holes on Blum's 45/9.5 pattern. Opens 100°."
+  },
+  {
    "id": "hinge.euro-half-overlay",
    "category": "hinges",
    "name": "Concealed hinge, half overlay",

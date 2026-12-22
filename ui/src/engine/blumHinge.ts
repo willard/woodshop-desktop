@@ -18,17 +18,41 @@ import {
 // Drawn like a common clip-on concealed hinge (cross plate, box arm, U-channel link, flange with
 // an octagonal opening), on the Blum model's linkage and frame.
 import { createClipHinge } from '../../../resources/js/hardware/blum-clip-hinge/clip-hinge-look.js';
+import { createClipInsetHinge } from '../../../resources/js/hardware/blum-clip-hinge/clip-inset-hinge.js';
 import catalog from '../../../resources/hardware.json';
 import type { Vec3 } from '../spec/types';
 
-/** The catalog's `model.asset` that selects this model. */
-export const BLUM_ASSET = 'blumClip100';
-
 const MM = 1 / 25.4;
 
-/** True when a catalog model asks for the Blum asset. */
+/** The overlay HINGE_SPEC.md assumes: the door's hinge edge 16 mm past the side's inner face. */
+export const BLUM_OVERLAY = 16 * MM;
+
+/** The gap the inset hinge assumes: the door's hinge edge 1.5 mm inside the side's inner face. */
+export const BLUM_INSET_GAP = 1.5 * MM;
+
+/** What a catalog `model.asset` draws, and how far the side's inner face is in from the door's edge. */
+const ASSETS: Record<
+    string,
+    { toInnerFace: number; create: (materials: BlumClipMaterials) => BlumClipHinge }
+> = {
+    blumClip100: {
+        toInnerFace: BLUM_OVERLAY,
+        create: (materials) => createClipHinge(BLUM_CLIP_100, materials),
+    },
+    blumClip100Inset: {
+        toInnerFace: -BLUM_INSET_GAP,
+        create: (materials) => createClipInsetHinge(undefined, materials),
+    },
+};
+
+function assetOf(model: object | undefined) {
+    const asset = (model as { asset?: unknown } | undefined)?.asset;
+    return typeof asset === 'string' ? ASSETS[asset] : undefined;
+}
+
+/** True when a catalog model asks for one of the Blum assets. */
 export function isBlumModel(model: object | undefined): boolean {
-    return (model as { asset?: unknown } | undefined)?.asset === BLUM_ASSET;
+    return assetOf(model) !== undefined;
 }
 
 /** The catalog items drawn with the asset, by id, with their cup's boring (inches). */
@@ -43,9 +67,6 @@ export function blumBoring(hingeId: string | undefined): number | undefined {
     return hingeId === undefined ? undefined : BLUM_ITEMS.get(hingeId);
 }
 
-/** The overlay HINGE_SPEC.md assumes: the door's hinge edge 16 mm past the side's inner face. */
-export const BLUM_OVERLAY = 16 * MM;
-
 /**
  * THE one transform on `hinge.group`, mapping the asset's frame (HINGE_SPEC.md) onto a door panel's
  * local frame (§3.1): millimetres to inches; x = 0 on the cabinet side's inner face and +x into the
@@ -54,7 +75,8 @@ export const BLUM_OVERLAY = 16 * MM;
  *
  * `edge` is the point on the hinge edge at the back face and the hinge's height, `inward` points
  * from the hinge edge toward the free edge, `front` is the show face's normal, and `toInnerFace` is
- * how far along `inward` from `edge` the side's inner face is (the overlay, negative). It is a
+ * how far along `inward` from `edge` the side's inner face is (the overlay; an inset door's gap,
+ * negative). It is a
  * proper rotation: a hinge on the opposite edge is the same hinge turned over, never mirrored.
  */
 export function blumGroupMatrix(edge: Vec3, inward: Vec3, front: Vec3, toInnerFace: number): THREE.Matrix4 {
@@ -84,10 +106,24 @@ function blumMaterials(base: THREE.MeshStandardMaterial): BlumClipMaterials {
     return made;
 }
 
-/** One hinge, closed, its group placed by `matrix` (from `blumGroupMatrix`). */
-export function createDoorHinge(matrix: THREE.Matrix4, base: THREE.MeshStandardMaterial): BlumClipHinge {
-    const hinge = createClipHinge(BLUM_CLIP_100, blumMaterials(base));
+/**
+ * One hinge for a catalog `model`, closed, on the door whose hinge edge is at `edge` (see
+ * `blumGroupMatrix`).
+ */
+export function createDoorHinge(
+    model: object,
+    edge: Vec3,
+    inward: Vec3,
+    front: Vec3,
+    base: THREE.MeshStandardMaterial,
+): BlumClipHinge {
+    const { toInnerFace, create } = assetOf(model)!;
+    const hinge = create(blumMaterials(base));
     hinge.setOpen(0);
-    matrix.decompose(hinge.group.position, hinge.group.quaternion, hinge.group.scale);
+    blumGroupMatrix(edge, inward, front, toInnerFace).decompose(
+        hinge.group.position,
+        hinge.group.quaternion,
+        hinge.group.scale,
+    );
     return hinge;
 }

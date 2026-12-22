@@ -35,7 +35,8 @@ import { findItem, mountFrame } from '@/hardware/catalog';
 import { dressed, hingeGeometry, knobGeometry, hardwareMaterials } from './geometry/movableHardware';
 import { slideMembers } from './geometry/slideModels';
 import { POCKET_ANGLE, pocketFits } from '../spec/fasteners';
-import { BLUM_OVERLAY, blumGroupMatrix, createDoorHinge, isBlumModel } from './blumHinge';
+import { createDoorHinge, isBlumModel } from './blumHinge';
+import { hingedDoorLimit } from './open';
 import type { BlumClipHinge } from '../../../resources/js/hardware/blum-clip-hinge/blum-clip-hinge.js';
 
 const DEG2RAD = Math.PI / 180;
@@ -485,10 +486,10 @@ function addMovableHardware(spec: Spec, meshesById: Map<string, THREE.Mesh>): vo
                     placement.pos[2] - inward[2] * boring,
                 ];
                 // Placed from the door's own bore: the cup sits in the hole drilled for it, 22.5 mm
-                // in from the edge, and with the 16 mm overlay the hinge is made for, x = 0 lands on
-                // the side's inner face. A door overlaid any other way can't take this hinge
+                // in from the edge, and with the overlay (or inset gap) the hinge is made for, x = 0
+                // lands on the side's inner face. A door hung any other way can't take this hinge
                 // (`movable.hinge-overlay`), and its plate shows by how much.
-                const hinge = createDoorHinge(blumGroupMatrix(edge, inward, front, BLUM_OVERLAY), material);
+                const hinge = createDoorHinge(item.model, edge, inward, front, material);
                 tag(hinge.group, { ...userData, cabinetHalf: true });
                 tag(hinge.parts.cup, userData);
                 tag(hinge.parts.links, { ...userData, hingeLink: true });
@@ -536,7 +537,8 @@ function addMovableHardware(spec: Spec, meshesById: Map<string, THREE.Mesh>): vo
                 hangOnCabinet(fixed, part, mesh, cabinet, meshesById);
             }
         }
-        followHinges(movable.partIds, doorHinges, partsById, meshesById);
+        const limit = movable.kind === 'door' ? hingedDoorLimit(spec, movable) : Infinity;
+        followHinges(movable.partIds, doorHinges, partsById, meshesById, limit);
     }
 }
 
@@ -545,12 +547,12 @@ const neg = (v: Vec3): Vec3 => [-v[0], -v[1], -v[2]];
 /** Each door part hung on Blum hinges: the hinges, the one it follows, and where it sits on it. */
 const DOOR_ON_HINGES = new WeakMap<
     THREE.Object3D,
-    { hinges: BlumClipHinge[]; lead: BlumClipHinge; rel: THREE.Matrix4 }
+    { hinges: BlumClipHinge[]; lead: BlumClipHinge; rel: THREE.Matrix4; limit: number }
 >();
 
 /**
  * Hangs a door's parts on its first hinge's `doorMount`, in closed-pose coordinates: the door is
- * then moved only by `setOpen` (see `openHingedDoors`). A hinge with no cabinet part to hang on
+ * then moved only by `setOpen` (see `openHingedDoors`), as far as `limit` degrees. A hinge with no cabinet part to hang on
  * stays on the door, and the door keeps still.
  */
 function followHinges(
@@ -558,6 +560,7 @@ function followHinges(
     hinges: { hinge: BlumClipHinge; target: Part | null }[],
     partsById: Map<string, Part>,
     meshesById: Map<string, THREE.Mesh>,
+    limit: number,
 ): void {
     const lead = hinges[0];
     if (lead === undefined || lead.target === null) return;
@@ -572,6 +575,7 @@ function followHinges(
         DOOR_ON_HINGES.set(mesh, {
             hinges: hinges.map((h) => h.hinge),
             lead: lead.hinge,
+            limit,
             rel: inverse.clone().multiply(partMatrix(part)),
         });
     }
@@ -592,7 +596,7 @@ export function openHingedDoors(root: THREE.Object3D, factor: number, exploded: 
     for (const child of root.children) {
         const entry = DOOR_ON_HINGES.get(child);
         if (entry === undefined) continue;
-        const deg = moving ? factor * entry.lead.maxDeg : 0;
+        const deg = moving ? factor * Math.min(entry.lead.maxDeg, entry.limit) : 0;
         for (const hinge of entry.hinges) {
             if (set.has(hinge)) continue;
             hinge.setOpen(deg);

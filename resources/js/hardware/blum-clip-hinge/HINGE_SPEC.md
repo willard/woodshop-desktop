@@ -8,6 +8,8 @@ A procedural Three.js model of the Blum CLIP 100° spring-closing full-overlay h
 |---|---|
 | `blum-clip-hinge.js` | ES module. `import * as THREE from 'three'`. No DOM, lights or renderer. |
 | `example.html` | Minimal scene showing the API, the door attachment and the environment map. |
+| `clip-hinge-look.js` | Woodshop's drawing of the full-overlay hinge, which the app uses. |
+| `clip-inset-hinge.js` | The inset hinge, with its own linkage. |
 | `HINGE_SPEC.md` | This file. |
 
 Tested on three r128 and r170.
@@ -52,6 +54,16 @@ Map this frame onto the Woodshop locked coordinate/op contract with one transfor
 | Opening angle | 100° | `hinge.maxDeg` |
 
 Use the bore and flange pattern for the door ops and the plate holes for the side-panel ops. A hardware entry in the spec JSON could hold `{ type: "blum_clip_100_fo", door_bore: { d: 35, boring_distance: 5 }, flange_holes: [[9.5, 22.5], [9.5, -22.5]], plate_holes: [...] }`, with SpecLinter checks for door thickness ≥ 16 mm and bore-to-edge clearance.
+
+## The inset hinge (`clip-inset-hinge.js`)
+
+`createClipInsetHinge()` is the Blum CLIP 100° **inset** hinge, 71M2750 (Home Depot model # BP71M27521180), in the same frame and with the same API. What differs:
+
+- The door sits inside the opening: hinge edge at `x = 1.5` (the gap), back face at `z = 0`, front face flush with the side's front edge at `z = 19`. Cup centre at `x = 24`, 22.5 mm from the door's edge.
+- From Blum's data sheet: 18 mm cranked arm, 38 mm high; flange 57 × 20 × 3.2 mm; cup 35 mm, bored 10.5 mm; 45/9.5 screw pattern; boring distance 3–6 mm; side adjustment ±2 mm; opens 100°. The maker lists it for 16 and 19 mm doors.
+- The plate's screws are 37 mm plus the door's thickness plus 1.5 mm back from the side's front edge, `z = -38.5`.
+- The motion is a true four-bar linkage (`solveInsetLinkage`). Blum doesn't publish the pins, so these were searched for. With a 19 mm door, from 0 to 100°, the door clears the side by 0.88 mm and the arm's nose by 0.7 mm, and each link keeps 0.35 mm from the door's wood and 1.4 mm from the flange (whose rim is notched on the door-edge side to let them out). The inner link crosses between the outer's two plates, so the outer's web stops short of the crossing. Open, the door's edge sits 11 mm behind its closed back face, as an inset hinge's does.
+- The arm, plate and stampings were drawn from the product photo; everything not listed above is approximate.
 
 ## Known issues
 

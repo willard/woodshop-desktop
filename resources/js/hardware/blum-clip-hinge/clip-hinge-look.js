@@ -208,3 +208,6 @@ export function createClipHinge(cfg = BLUM_CLIP_100, materials = defaultMaterial
     dispose() { group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); },
   };
 }
+
+// The shapes the inset hinge (clip-inset-hinge.js) is drawn with too.
+export { V, defaultMaterials, rrect, circ, ext, box, onSide, screw, pin, bar };

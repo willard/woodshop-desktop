@@ -15,9 +15,14 @@ const templates: Record<string, unknown> = Object.fromEntries(
     ),
 );
 
+/** A template, its concealed hinges the generic ones: a Blum hinge has a model of its own
+ *  (blumHinge.spec.ts, blumInsetHinge.spec.ts). */
 function template(id: string): Spec {
     const raw = structuredClone(templates[id]) as { spec?: Spec } & Spec;
-    return parseSpec(raw.spec ?? raw);
+    const spec = parseSpec(raw.spec ?? raw);
+    for (const m of spec.movables ?? [])
+        if (m.kind === 'door' && m.hinge === 'hinge.blum-clip-100-inset') m.hinge = 'hinge.euro-inset';
+    return spec;
 }
 
 /** Every piece of movable hardware in the scene, with where it sits in the world. */
