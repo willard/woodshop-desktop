@@ -152,7 +152,7 @@
       },
       "transform": {
         "pos": [
-          -10.125,
+          -9.75,
           8.375,
           0
         ],
@@ -186,7 +186,7 @@
       },
       "transform": {
         "pos": [
-          10.125,
+          9.75,
           8.375,
           0
         ],
@@ -282,7 +282,7 @@
       "id": "p_shelf",
       "name": "Open Shelf",
       "size": {
-        "l": 20.5,
+        "l": 21,
         "w": 14.5
       },
       "transform": {
@@ -305,7 +305,7 @@
           "edge": "l0",
           "count": 4,
           "from": 1,
-          "to": 19.5,
+          "to": 20,
           "thread": "coarse",
           "length": 1.25
         },
@@ -313,10 +313,10 @@
           "type": "screws",
           "face": "back",
           "axis": "w",
-          "offset": 0.4375,
+          "offset": 0.75,
           "count": 2,
-          "from": 2,
-          "to": 12.5,
+          "from": 3.5,
+          "to": 11,
           "gauge": "#8",
           "length": 1.5
         },
@@ -324,10 +324,10 @@
           "type": "screws",
           "face": "back",
           "axis": "w",
-          "offset": 20.0625,
+          "offset": 20.25,
           "count": 2,
-          "from": 2,
-          "to": 12.5,
+          "from": 3.5,
+          "to": 11,
           "gauge": "#8",
           "length": 1.5
         }
@@ -342,7 +342,7 @@
       },
       "transform": {
         "pos": [
-          -11.25,
+          -10.875,
           14.125,
           0
         ],
@@ -385,7 +385,7 @@
       },
       "transform": {
         "pos": [
-          11.25,
+          10.875,
           14.125,
           0
         ],
@@ -487,13 +487,13 @@
       "id": "p_drawer_box_bottom",
       "name": "Drawer Box Bottom",
       "size": {
-        "l": 19,
+        "l": 20,
         "w": 12
       },
       "transform": {
         "pos": [
           0,
-          17.4375,
+          17.75,
           0.875
         ],
         "rot": [
@@ -502,19 +502,43 @@
           0
         ]
       },
-      "materialId": "ply_birch_drawer"
+      "materialId": "ply_birch_drawer",
+      "ops": [
+        {
+          "type": "screws",
+          "face": "front",
+          "axis": "w",
+          "offset": 0.25,
+          "count": 3,
+          "from": 1,
+          "to": 10,
+          "gauge": "#6",
+          "length": 1.25
+        },
+        {
+          "type": "screws",
+          "face": "front",
+          "axis": "w",
+          "offset": 19.75,
+          "count": 3,
+          "from": 1,
+          "to": 10,
+          "gauge": "#6",
+          "length": 1.25
+        }
+      ]
     },
     {
       "id": "p_drawer_box_left",
       "name": "Drawer Box Left Side",
       "size": {
         "l": 12,
-        "w": 6
+        "w": 5.25
       },
       "transform": {
         "pos": [
           -9.75,
-          20.6875,
+          20.625,
           0.875
         ],
         "rot": [
@@ -526,25 +550,14 @@
       "materialId": "ply_birch_drawer",
       "ops": [
         {
-          "type": "screws",
-          "face": "back",
-          "axis": "l",
-          "offset": 0,
-          "count": 2,
-          "from": 1,
-          "to": 11,
-          "gauge": "#8",
-          "length": 0.75
-        },
-        {
           "type": "pocketHoles",
           "face": "front",
           "edge": "w0",
           "count": 2,
           "from": 1,
-          "to": 5,
+          "to": 4.25,
           "thread": "coarse",
-          "length": 1.0
+          "length": 1
         }
       ]
     },
@@ -553,12 +566,12 @@
       "name": "Drawer Box Right Side",
       "size": {
         "l": 12,
-        "w": 6
+        "w": 5.25
       },
       "transform": {
         "pos": [
           9.75,
-          20.6875,
+          20.625,
           0.875
         ],
         "rot": [
@@ -570,25 +583,14 @@
       "materialId": "ply_birch_drawer",
       "ops": [
         {
-          "type": "screws",
-          "face": "front",
-          "axis": "l",
-          "offset": 0,
-          "count": 2,
-          "from": 1,
-          "to": 11,
-          "gauge": "#8",
-          "length": 0.75
-        },
-        {
           "type": "pocketHoles",
           "face": "back",
           "edge": "w0",
           "count": 2,
           "from": 1,
-          "to": 5,
+          "to": 4.25,
           "thread": "coarse",
-          "length": 1.0
+          "length": 1
         }
       ]
     },
@@ -597,13 +599,13 @@
       "name": "Drawer Box Back",
       "size": {
         "l": 19,
-        "w": 6
+        "w": 5.25
       },
       "transform": {
         "pos": [
           0,
-          20.6875,
-          -5.125
+          20.625,
+          -4.875
         ],
         "rot": [
           0,
@@ -616,22 +618,12 @@
         {
           "type": "pocketHoles",
           "face": "back",
-          "edge": "l0",
-          "count": 3,
-          "from": 1,
-          "to": 18,
-          "thread": "coarse",
-          "length": 0.75
-        },
-        {
-          "type": "pocketHoles",
-          "face": "back",
           "edge": "w0",
           "count": 2,
           "from": 1,
-          "to": 5,
+          "to": 4.25,
           "thread": "coarse",
-          "length": 0.75
+          "length": 1
         },
         {
           "type": "pocketHoles",
@@ -639,9 +631,9 @@
           "edge": "w1",
           "count": 2,
           "from": 1,
-          "to": 5,
+          "to": 4.25,
           "thread": "coarse",
-          "length": 0.75
+          "length": 1
         }
       ]
     }
@@ -739,37 +731,30 @@
     {
       "id": "j19",
       "type": "screw",
-      "hostPartId": "p_drawer_box_left",
-      "insertPartId": "p_drawer_box_bottom",
+      "hostPartId": "p_drawer_box_bottom",
+      "insertPartId": "p_drawer_box_left",
       "opRef": 0
     },
     {
       "id": "j20",
       "type": "screw",
-      "hostPartId": "p_drawer_box_right",
-      "insertPartId": "p_drawer_box_bottom",
-      "opRef": 0
-    },
-    {
-      "id": "j21",
-      "type": "pocketScrew",
-      "hostPartId": "p_drawer_box_back",
-      "insertPartId": "p_drawer_box_bottom",
-      "opRef": 0
+      "hostPartId": "p_drawer_box_bottom",
+      "insertPartId": "p_drawer_box_right",
+      "opRef": 1
     },
     {
       "id": "j22",
       "type": "pocketScrew",
       "hostPartId": "p_drawer_box_back",
       "insertPartId": "p_drawer_box_left",
-      "opRef": 1
+      "opRef": 0
     },
     {
       "id": "j23",
       "type": "pocketScrew",
       "hostPartId": "p_drawer_box_back",
       "insertPartId": "p_drawer_box_right",
-      "opRef": 2
+      "opRef": 1
     },
     {
       "id": "j24",
@@ -804,19 +789,19 @@
       "type": "pocketScrew",
       "hostPartId": "p_drawer_box_left",
       "insertPartId": "p_drawer_front",
-      "opRef": 1
+      "opRef": 0
     },
     {
       "id": "j29",
       "type": "pocketScrew",
       "hostPartId": "p_drawer_box_right",
       "insertPartId": "p_drawer_front",
-      "opRef": 1
+      "opRef": 0
     }
   ],
   "meta": {
     "difficulty": "intermediate",
-    "notes": "A birch-plywood nightstand with one drawer on soft-close slides and an open shelf below. Dado-and-pocket-screw carcass; the hardware list includes the slides and a 128 mm bar pull.",
+    "notes": "A birch-plywood nightstand with one drawer on soft-close slides and an open shelf below. The carcass is pocket-screwed, and the shelf sits on screwed cleats; the hardware list includes the slides and a 128 mm bar pull.",
     "tags": [
       "nightstand",
       "bedroom",

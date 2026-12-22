@@ -189,6 +189,9 @@ FASTENING IS ENFORCED — touching is not holding, and this is rejected as hard 
       edge for `w0`/`w1`. Omit both to spread the pockets evenly over the whole edge. The
       checks warn when no screw reaches a mate (`op.fastener-no-mate`) or only some do
       (`op.fastener-partial-miss`, which names the from/to that would fix the row).
+      A tip has to be inside a mate: a screw running down the seam between two parts holds
+      nothing. Two screws that meet inside the wood are flagged too (`op.screws-collide`): where
+      boards meet on both sides of a divider or a post, stagger the rows.
     * `face`: "back" (default, local -Z) or "front" (local +Z) specifies which face the pocket
       is drilled on. Always drill on the INSIDE face so holes are concealed from the outside.
       Check `facesInWorld` from `explain_part` to confirm which face points inside.
@@ -297,6 +300,9 @@ their stock, and a fully connected assembly with no floating parts.
   (`movable.slide-clearance`) once the box has sides. Undermount slides take no side clearance,
   but need 1/2" clear between the drawer bottom and the lower edge of the box sides
   (`movable.undermount-recess`).
+- Leave a drawer box at least 1/8" clear above and below (1/4" under and 1/2" over is a good
+  default), or the linter says it rubs (`movable.drawer-rub`). A bottom hung under the sides
+  counts: the room is measured from the bottom's underside.
 - A lid (a door lying flat, or standing with its hinge edge along the top) needs a lid stay
   (`lids` category) mounted on the lid or the part beside it, or the linter warns
   (`movable.lid-stay`).

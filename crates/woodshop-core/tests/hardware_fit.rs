@@ -109,6 +109,100 @@ fn undermount_slides_take_no_side_clearance() {
     );
 }
 
+/// The drawer cabinet with a shelf under the drawer: its top `gap` below the box, whose lowest
+/// parts, the sides, end 1 1/2" up.
+fn drawer_over_shelf(gap: f64) -> Spec {
+    let mut spec = drawer_cabinet(21.5, 0.0, None);
+    let mut shelf = spec.parts[0].clone();
+    shelf.id = "shelf".into();
+    shelf.name = "shelf".into();
+    shelf.size.l = 22.5;
+    shelf.size.w = 16.0;
+    shelf.transform.rot = Some([90.0, 0.0, 0.0]);
+    shelf.transform.pos = [0.0, 1.5 - gap - 0.375, 0.0];
+    spec.parts.push(shelf);
+    spec
+}
+
+#[test]
+fn a_drawer_resting_on_the_shelf_below_rubs() {
+    let found = messages(&drawer_over_shelf(0.0), "movable.drawer-rub");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].contains("no room under its box, against \"shelf\""),
+        "{}",
+        found[0]
+    );
+    let found = messages(&drawer_over_shelf(0.0625), "movable.drawer-rub");
+    assert!(found[0].contains("only 0.062\" under"), "{}", found[0]);
+}
+
+#[test]
+fn a_drawer_with_room_under_it_is_quiet() {
+    assert!(messages(&drawer_over_shelf(0.25), "movable.drawer-rub").is_empty());
+}
+
+/// Two shelves pocket-screwed at the same spots into either side of one 3/4" divider, the second
+/// row `shift` along from the first.
+fn shared_divider(shift: f64) -> Spec {
+    let mut parts = json!([
+        part("divider", 12.0, 24.0, [0.0, 12.0, 0.0], [0.0, 90.0, 0.0]),
+        part("left", 20.0, 12.0, [-10.375, 12.0, 0.0], [90.0, 0.0, 0.0]),
+        part("right", 20.0, 12.0, [10.375, 12.0, 0.0], [90.0, 0.0, 0.0]),
+    ]);
+    parts[1]["ops"] = json!([{ "type": "pocketHoles", "face": "front", "edge": "w1", "count": 2,
+        "from": 2.0, "to": 8.0, "length": 1.25 }]);
+    parts[2]["ops"] = json!([{ "type": "pocketHoles", "face": "front", "edge": "w0", "count": 2,
+        "from": 2.0 + shift, "to": 8.0 + shift, "length": 1.25 }]);
+    build(parts, json!([]), 0.75)
+}
+
+#[test]
+fn screws_meeting_in_one_divider_are_flagged_once() {
+    let found = messages(&shared_divider(0.0), "op.screws-collide");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(
+        found[0].contains("2 of 2 screws on \"left\" run into those on \"right\""),
+        "{}",
+        found[0]
+    );
+    assert!(messages(&shared_divider(1.0), "op.screws-collide").is_empty());
+}
+
+#[test]
+fn screws_down_the_seam_between_two_parts_hold_nothing() {
+    // The side stops at the front's back corner: they touch along a line, with nothing to screw.
+    let corner = |x: f64| {
+        let mut parts = json!([
+            part("front", 18.0, 10.0, [0.0, 5.0, 6.0], [0.0, 0.0, 0.0]),
+            part("side", 11.25, 10.0, [x, 5.0, 0.0], [0.0, 90.0, 0.0]),
+        ]);
+        parts[0]["ops"] = json!([{ "type": "screws", "face": "front", "axis": "w", "offset": 0.0,
+            "count": 2, "from": 1.0, "to": 9.0, "length": 2.0 }]);
+        build(parts, json!([]), 0.75)
+    };
+    assert_eq!(messages(&corner(-9.375), "op.fastener-no-mate").len(), 1);
+    assert!(messages(&corner(-9.0), "op.fastener-no-mate").is_empty());
+}
+
+#[test]
+fn a_long_screw_into_the_height_of_a_board_does_not_come_out() {
+    let base = |rot: [f64; 3], y: f64| {
+        let mut parts = json!([
+            part("top", 24.0, 6.0, [0.0, 12.375, 0.0], [90.0, 0.0, 0.0]),
+            part("mate", 24.0, 6.0, [0.0, y, 0.0], rot),
+        ]);
+        parts[0]["ops"] = json!([{ "type": "screws", "face": "back", "axis": "l", "offset": 3.0,
+            "count": 3, "from": 2.0, "to": 22.0, "length": 2.0 }]);
+        build(parts, json!([]), 0.75)
+    };
+    // On edge there are 6" of wood under the top; lying flat, 3/4".
+    assert!(messages(&base([0.0, 0.0, 0.0], 9.0), "op.screw-blowout").is_empty());
+    let found = messages(&base([90.0, 0.0, 0.0], 11.625), "op.screw-blowout");
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].contains("go right through \"mate\""), "{}", found[0]);
+}
+
 fn door(thickness: f64, hinge: &str) -> Spec {
     build(
         json!([part("door", 30.0, 18.0, [0.0, 15.0, 0.0], [0.0, 0.0, 90.0])]),

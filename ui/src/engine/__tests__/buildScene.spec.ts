@@ -436,11 +436,11 @@ describe('movable hardware in the scene (spec 1.12)', () => {
             );
             return { found, t };
         };
-        // The front's centre is at y 19.75; the box bottom sits at 16.75, its sides at x ±9.75.
+        // The front's centre is at y 20.4375; the box bottom sits at 17.75, its sides at x ±9.75.
         const under = rails('slide.undermount');
         expect(under.found).toHaveLength(2);
         for (const rail of under.found) {
-            expect(rail.position.y + 0.25).toBeCloseTo(16.75 - under.t / 2 - 19.75, 6);
+            expect(rail.position.y + 0.25).toBeCloseTo(17.75 - under.t / 2 - 20.4375, 6);
             // It starts at the outside of the box and reaches in under it.
             expect(Math.abs(rail.position.x)).toBeCloseTo(9.75 + under.t / 2, 6);
             const reach = new THREE.Vector3(0, 0, 1).applyQuaternion(rail.quaternion);

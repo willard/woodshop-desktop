@@ -251,6 +251,11 @@ and CSV and confirm the hardware rows, export the HTML viewer and confirm the mo
   each side of the box inside its opening; says what width to make the box, or that it is
   off-centre). The slide check waits until the drawer has a real box (three parts besides the
   front) and skips undermount slides and fronts that are not square to a horizontal axis.
+- **Linter, found by the template audit:** `movable.drawer-rub` (a drawer box needs 1/8" above and
+  below), `op.screws-collide` (two rows whose screws pass within 0.15"), and a screw's tip must be
+  1/32" inside a mate to count as landed, so screws down a seam are `op.fastener-no-mate`.
+  `op.screw-blowout` follows a straight screw through the wood, so one driven into a board's
+  height is no longer called too long for its thickness.
 - **Caster height** is in the overall size (done with Phase 2).
 - **MCP:** `explain_part` reports the mounts on a part (side, position, world point, facing).
 

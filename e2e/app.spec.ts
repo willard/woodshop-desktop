@@ -188,7 +188,7 @@ test('a template becomes a new project', async ({ page }) => {
         await expect.poll(() => img.evaluate((el) => (el as HTMLImageElement).naturalWidth)).toBe(640);
     }
     const card = cards.filter({ has: page.getByRole('heading', { name: 'Bookshelf', exact: true }) });
-    await expect(card).toContainText('A tall, open five-bay bookshelf');
+    await expect(card).toContainText('A tall, open four-bay bookshelf');
     await expect(card.getByTestId('template-facts')).toHaveText('32" × 11 1/4" × 72" · 2 sheets · resizable');
     // The two record stands are told apart.
     await expect(cards.filter({ hasText: 'Simple Record Stand' })).toHaveCount(1);
@@ -2207,7 +2207,7 @@ test('what you already have comes off the shopping list, in the design and on th
 
     // Tick the screws and a tool in the design's own list.
     await page.getByTestId('cutlist-shopping-toggle').click();
-    await page.getByLabel('Have #8 × 1" wood screws').check();
+    await page.getByLabel('Have #8 × 1 1/4" wood screws').check();
     await page.getByLabel('Have Drill/driver').check();
     await expect(count).toHaveText(`(${before - 2} to get)`);
 
@@ -2216,7 +2216,7 @@ test('what you already have comes off the shopping list, in the design and on th
     await page.getByTestId('shopping-design').first().check();
     await expect(page.getByTestId('shopping-to-get')).toHaveText(`${before - 2} to get.`);
     await expect(page.getByTestId('shopping-row').filter({ hasText: 'wood screws' })).toHaveCount(0);
-    await expect(page.getByTestId('shopping-had')).toContainText('24 × #8 × 1" wood screws');
+    await expect(page.getByTestId('shopping-had')).toContainText('24 × #8 × 1 1/4" wood screws');
     await expect(page.getByLabel('Have Drill/driver')).toBeChecked();
 
     // Ticked here, the plywood is had in the design too; the CSV is what is left to get.

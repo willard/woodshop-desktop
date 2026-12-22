@@ -91,8 +91,8 @@
           "axis": "l",
           "offset": 1.75,
           "count": 2,
-          "from": 17.75,
-          "to": 20.75,
+          "from": 18.5,
+          "to": 20.5,
           "gauge": "#8",
           "length": 2.5
         },
@@ -102,8 +102,8 @@
           "axis": "l",
           "offset": 1.75,
           "count": 2,
-          "from": 0.75,
-          "to": 3.75,
+          "from": 1,
+          "to": 3,
           "gauge": "#8",
           "length": 2.5
         }
@@ -277,8 +277,8 @@
           "axis": "l",
           "offset": 1.75,
           "count": 2,
-          "from": 17.75,
-          "to": 20.75,
+          "from": 18.5,
+          "to": 20.5,
           "gauge": "#8",
           "length": 2.5
         },
@@ -288,8 +288,8 @@
           "axis": "l",
           "offset": 1.75,
           "count": 2,
-          "from": 0.75,
-          "to": 3.75,
+          "from": 1,
+          "to": 3,
           "gauge": "#8",
           "length": 2.5
         }

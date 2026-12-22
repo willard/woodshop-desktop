@@ -12,6 +12,11 @@ import { worldAABB, type Box } from '../spec/geometry';
 import { INSET_REVEAL, OVERLAY_ALLOWANCE, SLIDE_CLEARANCE, slideLengthFor } from '../spec/movables';
 import { makePart, uniquePartIdFrom, uniqueMovableId } from './commands/Command';
 
+/** Clear height over a drawer box's sides, so it can be tilted onto its slides. */
+const DRAWER_TOP_CLEARANCE = 0.5;
+/** Clear height under a drawer box's bottom, so it never rubs on the case. */
+const DRAWER_BOTTOM_CLEARANCE = 0.25;
+
 /** Which side of the door the hinges go on, in the viewer's terms. */
 export type HingeSide = 'left' | 'right' | 'top' | 'bottom';
 
@@ -196,7 +201,8 @@ export function planDrawer(spec: Spec, opening: Opening, options: MovableOptions
     const front = frontOf(opening, options, t);
 
     const boxWidth = Math.max(2, options.width - SLIDE_CLEARANCE * 2);
-    const boxHeight = Math.max(2, options.height - 1);
+    // The bottom hangs under the sides, so its thickness comes out of the room the sides have.
+    const boxHeight = Math.max(2, options.height - DRAWER_TOP_CLEARANCE - DRAWER_BOTTOM_CLEARANCE - t);
     // Slides come in fixed lengths; leave an inch of room behind the box.
     const depth = slideLengthFor(Math.max(10, opening.depth - 1));
     const backOfFront = front.pos[2] - t / 2;
@@ -209,7 +215,10 @@ export function planDrawer(spec: Spec, opening: Opening, options: MovableOptions
         back: uniquePartIdFrom(used, 'p_drawer_back'),
         bottom: uniquePartIdFrom(used, 'p_drawer_bottom'),
     };
-    const [cx, cy] = [front.pos[0], front.pos[1]];
+    const [cx, cy] = [
+        front.pos[0],
+        front.pos[1] - options.height / 2 + DRAWER_BOTTOM_CLEARANCE + t + boxHeight / 2,
+    ];
 
     const parts: Part[] = [
         makePart({
@@ -265,11 +274,13 @@ export function planDrawer(spec: Spec, opening: Opening, options: MovableOptions
         { ...pocketRow(2), face: 'back', edge: 'w0' },
         { ...pocketRow(2), face: 'back', edge: 'w1' },
     ];
+    // They run up into the height of the sides, so they can bite deeper than the sides are thick.
+    const bottomScrew = t + 0.75;
     // Rot [90,0,0] puts the bottom's local +Z face underneath, so `front` heads sit below and
     // drive up; the rows run along the depth (axis w) under each side.
     parts[4].ops = [
-        { type: 'screws', face: 'front', axis: 'w', offset: t / 2, count: 3 },
-        { type: 'screws', face: 'front', axis: 'w', offset: boxWidth - t / 2, count: 3 },
+        { type: 'screws', face: 'front', axis: 'w', offset: t / 2, count: 3, length: bottomScrew },
+        { type: 'screws', face: 'front', axis: 'w', offset: boxWidth - t / 2, count: 3, length: bottomScrew },
     ];
 
     const joints: NonNullable<Spec['joints']> = [

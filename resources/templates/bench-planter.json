@@ -75,8 +75,8 @@
                     "axis": "w",
                     "offset": 2.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 },
@@ -86,8 +86,8 @@
                     "axis": "w",
                     "offset": 14.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 }
@@ -179,8 +179,8 @@
                     "axis": "w",
                     "offset": 2.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 },
@@ -190,8 +190,8 @@
                     "axis": "w",
                     "offset": 14.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 }
@@ -231,8 +231,8 @@
                     "axis": "w",
                     "offset": 2.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 },
@@ -242,8 +242,8 @@
                     "axis": "w",
                     "offset": 14.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 }
@@ -335,8 +335,8 @@
                     "axis": "w",
                     "offset": 2.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 },
@@ -346,8 +346,8 @@
                     "axis": "w",
                     "offset": 14.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 }
@@ -652,8 +652,8 @@
                     "face": "back",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -662,8 +662,8 @@
                     "face": "back",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -696,8 +696,8 @@
                     "face": "front",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -706,8 +706,8 @@
                     "face": "front",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -740,8 +740,8 @@
                     "face": "front",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -750,8 +750,8 @@
                     "face": "front",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -784,8 +784,8 @@
                     "face": "back",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -794,8 +794,8 @@
                     "face": "back",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -828,8 +828,8 @@
                     "face": "back",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -838,8 +838,8 @@
                     "face": "back",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -872,8 +872,8 @@
                     "face": "front",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -882,8 +882,8 @@
                     "face": "front",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -916,8 +916,8 @@
                     "face": "front",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -926,8 +926,8 @@
                     "face": "front",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -960,8 +960,8 @@
                     "face": "back",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -970,8 +970,8 @@
                     "face": "back",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -1126,8 +1126,8 @@
                     "axis": "w",
                     "offset": 2.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 },
@@ -1137,8 +1137,8 @@
                     "axis": "w",
                     "offset": 14.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 }
@@ -1230,8 +1230,8 @@
                     "axis": "w",
                     "offset": 2.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 },
@@ -1241,8 +1241,8 @@
                     "axis": "w",
                     "offset": 14.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 }
@@ -1282,8 +1282,8 @@
                     "axis": "w",
                     "offset": 2.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 },
@@ -1293,8 +1293,8 @@
                     "axis": "w",
                     "offset": 14.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 }
@@ -1386,8 +1386,8 @@
                     "axis": "w",
                     "offset": 2.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 },
@@ -1397,8 +1397,8 @@
                     "axis": "w",
                     "offset": 14.25,
                     "count": 2,
-                    "from": 2.0,
-                    "to": 3.5,
+                    "from": 1.375,
+                    "to": 4.125,
                     "gauge": "#8",
                     "length": 1.25
                 }
@@ -1703,8 +1703,8 @@
                     "face": "back",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -1713,8 +1713,8 @@
                     "face": "back",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -1747,8 +1747,8 @@
                     "face": "front",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -1757,8 +1757,8 @@
                     "face": "front",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -1791,8 +1791,8 @@
                     "face": "front",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -1801,8 +1801,8 @@
                     "face": "front",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -1835,8 +1835,8 @@
                     "face": "back",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -1845,8 +1845,8 @@
                     "face": "back",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -1879,8 +1879,8 @@
                     "face": "back",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -1889,8 +1889,8 @@
                     "face": "back",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -1923,8 +1923,8 @@
                     "face": "front",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -1933,8 +1933,8 @@
                     "face": "front",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 0.5,
+                    "to": 0.5,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -1967,8 +1967,8 @@
                     "face": "front",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -1977,8 +1977,8 @@
                     "face": "front",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 }
@@ -2011,8 +2011,8 @@
                     "face": "back",
                     "edge": "w0",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 },
@@ -2021,8 +2021,8 @@
                     "face": "back",
                     "edge": "w1",
                     "count": 1,
-                    "from": 0.75,
-                    "to": 0.75,
+                    "from": 1,
+                    "to": 1,
                     "thread": "coarse",
                     "length": 2.5
                 }

@@ -167,6 +167,7 @@ pub fn lint(spec: &Spec) -> Vec<LintIssue> {
     checks::movables(spec, &mut issues);
     checks::hardware(spec, &mut issues);
     checks::hardware_fit(spec, &mut issues);
+    checks::drawer_rub(spec, &mut issues);
     checks::props(spec, &mut issues);
     checks::lid_stays(spec, &mut issues);
     checks::leaf_supports(spec, &mut issues);
@@ -175,6 +176,7 @@ pub fn lint(spec: &Spec) -> Vec<LintIssue> {
     checks::pierced_parts(spec, &mut issues);
     checks::fastening(spec, &member_of, &mut issues);
     checks::fastener_ops(spec, &mut issues);
+    checks::screw_collisions(spec, &mut issues);
     issues
 }
 

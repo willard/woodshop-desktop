@@ -969,13 +969,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 21.5,
-        "w": 3.5
+        "w": 3.25
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -10.5,
-          25,
+          25.125,
           0.5
         ],
         "rot": [
@@ -1000,13 +1000,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 21.5,
-        "w": 3.5
+        "w": 3.25
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           10.5,
-          25,
+          25.125,
           0.5
         ],
         "rot": [
@@ -1031,13 +1031,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 20.5,
-        "w": 3.5
+        "w": 3.25
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           0,
-          25,
+          25.125,
           -10.0
         ],
         "rot": [
@@ -1074,7 +1074,7 @@
       "transform": {
         "pos": [
           0,
-          23,
+          23.25,
           0.5
         ],
         "rot": [
@@ -1089,14 +1089,16 @@
           "face": "front",
           "axis": "w",
           "offset": 0.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         },
         {
           "type": "screws",
           "face": "front",
           "axis": "w",
           "offset": 21.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         }
       ],
       "qty": 1
@@ -1130,13 +1132,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 21.5,
-        "w": 3.5
+        "w": 3.25
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -10.5,
-          30.25,
+          30.375,
           0.5
         ],
         "rot": [
@@ -1161,13 +1163,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 21.5,
-        "w": 3.5
+        "w": 3.25
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           10.5,
-          30.25,
+          30.375,
           0.5
         ],
         "rot": [
@@ -1192,13 +1194,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 20.5,
-        "w": 3.5
+        "w": 3.25
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           0,
-          30.25,
+          30.375,
           -10.0
         ],
         "rot": [
@@ -1235,7 +1237,7 @@
       "transform": {
         "pos": [
           0,
-          28.25,
+          28.5,
           0.5
         ],
         "rot": [
@@ -1250,14 +1252,16 @@
           "face": "front",
           "axis": "w",
           "offset": 0.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         },
         {
           "type": "screws",
           "face": "front",
           "axis": "w",
           "offset": 21.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         }
       ],
       "qty": 1

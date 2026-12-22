@@ -8,6 +8,8 @@ All notable changes to Woodshop are listed here. The format follows
 
 ### Added
 
+- Two linter checks: a drawer with no room above or below its box (`movable.drawer-rub`), and
+  screws that run into each other inside the wood (`op.screws-collide`).
 - A CLIP 100° inset hinge (`hinge.blum-clip-100-inset`, Blum 71M2750), for a door that sits inside
   the opening: a cranked arm, a plate with slotted wings, and a flanged cup. Its door rides a real
   four-bar linkage, clear of the side and the arm all the way to 100°, and is bored for you. The
@@ -31,6 +33,18 @@ All notable changes to Woodshop are listed here. The format follows
 
 ### Fixed
 
+- **Make a drawer** left no room under the box, so the drawer rubbed on the case. It now leaves 1/4"
+  under the bottom and 1/2" over the sides, and its bottom screws bite 3/4" of the sides.
+- The templates, after checking every one for fit. The four with drawers no longer rub. The bed
+  frame takes a 60 × 80 mattress inside its rails, on twelve slats. The planter box's corners meet
+  and are screwed. The workbench's aprons carry its top. The nightstand's drawer box and slides are
+  fastened to something. Screws that met inside the wood, or ran through air, are moved in the bench
+  planter, picket planter, media console, desk, desk with drawers, dado record stand, side table,
+  sawhorse, picnic table, garage shelving and mobile workbench. Several descriptions gave the wrong
+  size or named joints the design doesn't have.
+- The linter no longer calls a screw too long because the board it is driven into is thin the other
+  way (`op.screw-blowout`), and a screw running down the seam between two parts now counts as
+  holding nothing.
 - Side-mount drawer slides are drawn against the drawer box, filling the gap to the cabinet.
   They were placed from the front's width, so they cut into the cabinet side or were buried in it.
 - The slide length on the hardware list comes from the drawer box alone. It counted the front's

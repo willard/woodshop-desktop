@@ -417,9 +417,9 @@
           "type": "pocketHoles",
           "face": "back",
           "edge": "w0",
-          "count": 3,
-          "from": 1,
-          "to": 15,
+          "count": 4,
+          "from": 2.5,
+          "to": 13.5,
           "thread": "coarse",
           "length": 1.25
         },
@@ -427,9 +427,9 @@
           "type": "pocketHoles",
           "face": "back",
           "edge": "w1",
-          "count": 3,
-          "from": 1,
-          "to": 15,
+          "count": 4,
+          "from": 2.5,
+          "to": 13.5,
           "thread": "coarse",
           "length": 1.25
         },
@@ -473,9 +473,9 @@
           "type": "pocketHoles",
           "face": "back",
           "edge": "w0",
-          "count": 2,
-          "from": 0.75,
-          "to": 2.25,
+          "count": 1,
+          "from": 1.5,
+          "to": 1.5,
           "thread": "coarse",
           "length": 1.25
         },
@@ -483,9 +483,9 @@
           "type": "pocketHoles",
           "face": "back",
           "edge": "w1",
-          "count": 2,
-          "from": 0.75,
-          "to": 2.25,
+          "count": 1,
+          "from": 1.5,
+          "to": 1.5,
           "thread": "coarse",
           "length": 1.25
         }
@@ -962,7 +962,7 @@
   ],
   "meta": {
     "difficulty": "intermediate",
-    "notes": "A 60\" low media console: an open centre bay with a shelf for the electronics, flanked by two cupboards behind inset doors on concealed hinges. Leave the back off the centre bay, or drill it, for cables.",
+    "notes": "A 60\" low media console: an open centre bay with a shelf for the electronics, flanked by two cupboards behind inset doors on concealed hinges. The back is one panel: drill or cut a cable opening behind the centre bay.",
     "tags": [
       "cabinet",
       "living-room",

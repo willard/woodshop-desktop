@@ -409,8 +409,8 @@
           "axis": "w",
           "offset": 0.75,
           "count": 4,
-          "from": 2.5,
-          "to": 21.5,
+          "from": 4,
+          "to": 20,
           "gauge": "#8",
           "length": 1.5
         },
@@ -420,8 +420,8 @@
           "axis": "w",
           "offset": 40.25,
           "count": 4,
-          "from": 2.5,
-          "to": 21.5,
+          "from": 4,
+          "to": 20,
           "gauge": "#8",
           "length": 1.5
         },
@@ -718,8 +718,8 @@
           "axis": "w",
           "offset": 0.75,
           "count": 4,
-          "from": 2.5,
-          "to": 21.5,
+          "from": 4,
+          "to": 20,
           "gauge": "#8",
           "length": 1.5
         },
@@ -729,8 +729,8 @@
           "axis": "w",
           "offset": 40.25,
           "count": 4,
-          "from": 2.5,
-          "to": 21.5,
+          "from": 4,
+          "to": 20,
           "gauge": "#8",
           "length": 1.5
         },
@@ -1027,8 +1027,8 @@
           "axis": "w",
           "offset": 0.75,
           "count": 4,
-          "from": 2.5,
-          "to": 21.5,
+          "from": 4,
+          "to": 20,
           "gauge": "#8",
           "length": 1.5
         },
@@ -1038,8 +1038,8 @@
           "axis": "w",
           "offset": 40.25,
           "count": 4,
-          "from": 2.5,
-          "to": 21.5,
+          "from": 4,
+          "to": 20,
           "gauge": "#8",
           "length": 1.5
         },
@@ -1336,8 +1336,8 @@
           "axis": "w",
           "offset": 0.75,
           "count": 4,
-          "from": 2.5,
-          "to": 21.5,
+          "from": 4,
+          "to": 20,
           "gauge": "#8",
           "length": 1.5
         },
@@ -1347,8 +1347,8 @@
           "axis": "w",
           "offset": 40.25,
           "count": 4,
-          "from": 2.5,
-          "to": 21.5,
+          "from": 4,
+          "to": 20,
           "gauge": "#8",
           "length": 1.5
         },
@@ -1903,7 +1903,7 @@
   ],
   "meta": {
     "difficulty": "beginner",
-    "notes": "A 48 × 72 × 24 freestanding garage shelf: four plywood shelves, each on a frame of 2x4 rails with a centre support, between 4x4 posts. Holds heavy bins. Screw it to a wall stud so it cannot tip.",
+    "notes": "A 48 × 72 3/4 × 24 freestanding garage shelf: four plywood shelves, each on a frame of 2x4 rails with a centre support, between 4x4 posts. Holds heavy bins. Screw it to a wall stud so it cannot tip.",
     "tags": [
       "beginner",
       "garage",

@@ -250,7 +250,7 @@
             "name": "Lower Shelf",
             "materialId": "mat_ply34",
             "size": {
-                "l": 15,
+                "l": 16.5,
                 "w": 13.5
             },
             "grainAxis": "l",
@@ -273,8 +273,8 @@
                     "face": "back",
                     "edge": "l1",
                     "count": 1,
-                    "from": 0.375,
-                    "to": 0.375,
+                    "from": 0.5625,
+                    "to": 0.5625,
                     "thread": "coarse",
                     "length": 1.25
                 },
@@ -283,8 +283,8 @@
                     "face": "back",
                     "edge": "l1",
                     "count": 1,
-                    "from": 14.625,
-                    "to": 14.625,
+                    "from": 15.9375,
+                    "to": 15.9375,
                     "thread": "coarse",
                     "length": 1.25
                 },
@@ -293,8 +293,8 @@
                     "face": "back",
                     "edge": "l0",
                     "count": 1,
-                    "from": 0.375,
-                    "to": 0.375,
+                    "from": 0.5625,
+                    "to": 0.5625,
                     "thread": "coarse",
                     "length": 1.25
                 },
@@ -303,8 +303,8 @@
                     "face": "back",
                     "edge": "l0",
                     "count": 1,
-                    "from": 14.625,
-                    "to": 14.625,
+                    "from": 15.9375,
+                    "to": 15.9375,
                     "thread": "coarse",
                     "length": 1.25
                 }

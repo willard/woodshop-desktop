@@ -961,7 +961,10 @@ mod tests {
         let view = plan_view(&input, &compute_cut_list(&spec, CutListConfig::default()));
         assert_eq!(view.assembly[0].picture.as_deref(), Some("/step-1.png"));
         assert_eq!(view.assembly[steps - 1].picture, None);
-        assert_eq!(view.build_notes.as_deref(), Some("Five-bay open bookshelf."));
+        assert_eq!(
+            view.build_notes.as_deref(),
+            Some("Four-bay open bookshelf. Anchor it to the wall.")
+        );
         let pdf = render_plan_pdf(&input).unwrap();
         let without = render_plan_pdf(&PlanInput {
             step_pictures: Vec::new(),

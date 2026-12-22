@@ -95,6 +95,28 @@
                     "to": 57.875,
                     "gauge": "#8",
                     "length": 1.5
+                },
+                {
+                    "type": "screws",
+                    "face": "back",
+                    "axis": "l",
+                    "offset": 22,
+                    "count": 6,
+                    "from": 9,
+                    "to": 51,
+                    "gauge": "#8",
+                    "length": 1.5
+                },
+                {
+                    "type": "screws",
+                    "face": "back",
+                    "axis": "l",
+                    "offset": 2,
+                    "count": 6,
+                    "from": 9,
+                    "to": 51,
+                    "gauge": "#8",
+                    "length": 1.5
                 }
             ]
         },
@@ -202,7 +224,7 @@
             "transform": {
                 "pos": [
                     0,
-                    30,
+                    32.25,
                     10
                 ],
                 "rot": [
@@ -247,7 +269,7 @@
             "transform": {
                 "pos": [
                     0,
-                    30,
+                    32.25,
                     -10
                 ],
                 "rot": [
@@ -455,6 +477,20 @@
             "hostPartId": "p_stretcher_r",
             "insertPartId": "p_leg_br",
             "opRef": 1
+        },
+        {
+            "type": "screw",
+            "hostPartId": "p_top",
+            "insertPartId": "p_apron_front",
+            "opRef": 4,
+            "id": "j_top_front"
+        },
+        {
+            "type": "screw",
+            "hostPartId": "p_top",
+            "insertPartId": "p_apron_back",
+            "opRef": 5,
+            "id": "j_top_back"
         }
     ],
     "meta": {

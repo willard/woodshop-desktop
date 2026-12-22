@@ -229,7 +229,7 @@
                     "from": 1,
                     "to": 33,
                     "gauge": "#8",
-                    "length": 1
+                    "length": 1.25
                 },
                 {
                     "type": "screws",
@@ -240,7 +240,7 @@
                     "from": 1,
                     "to": 33,
                     "gauge": "#8",
-                    "length": 1
+                    "length": 1.25
                 },
                 {
                     "type": "screws",
@@ -251,7 +251,7 @@
                     "from": 1.703125,
                     "to": 36.296875,
                     "gauge": "#8",
-                    "length": 1
+                    "length": 1.25
                 },
                 {
                     "type": "screws",
@@ -262,7 +262,7 @@
                     "from": 1.703125,
                     "to": 36.296875,
                     "gauge": "#8",
-                    "length": 1
+                    "length": 1.25
                 }
             ]
         }
@@ -341,7 +341,7 @@
     ],
     "meta": {
         "difficulty": "intermediate",
-        "notes": "Dado variant.",
+        "notes": "A 38\" record stand in 18 mm birch plywood: a box with a middle shelf housed in 1/4\" dados in the sides, and a screwed-on back. Each level holds a row of LPs.",
         "tags": [
             "cabinet",
             "storage"

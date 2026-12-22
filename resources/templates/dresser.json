@@ -409,13 +409,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 16,
-        "w": 9
+        "w": 8.75
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -13.5,
-          8.75,
+          8.875,
           0.25
         ],
         "rot": [
@@ -440,13 +440,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 16,
-        "w": 9
+        "w": 8.75
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           13.5,
-          8.75,
+          8.875,
           0.25
         ],
         "rot": [
@@ -471,13 +471,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 26.5,
-        "w": 9
+        "w": 8.75
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           0,
-          8.75,
+          8.875,
           -7.5
         ],
         "rot": [
@@ -514,7 +514,7 @@
       "transform": {
         "pos": [
           0,
-          4,
+          4.25,
           0.25
         ],
         "rot": [
@@ -529,14 +529,16 @@
           "face": "front",
           "axis": "w",
           "offset": 0.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         },
         {
           "type": "screws",
           "face": "front",
           "axis": "w",
           "offset": 27.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         }
       ],
       "qty": 1
@@ -570,13 +572,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 16,
-        "w": 8
+        "w": 7.75
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -13.5,
-          19,
+          19.125,
           0.25
         ],
         "rot": [
@@ -601,13 +603,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 16,
-        "w": 8
+        "w": 7.75
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           13.5,
-          19,
+          19.125,
           0.25
         ],
         "rot": [
@@ -632,13 +634,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 26.5,
-        "w": 8
+        "w": 7.75
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           0,
-          19,
+          19.125,
           -7.5
         ],
         "rot": [
@@ -675,7 +677,7 @@
       "transform": {
         "pos": [
           0,
-          14.75,
+          15,
           0.25
         ],
         "rot": [
@@ -690,14 +692,16 @@
           "face": "front",
           "axis": "w",
           "offset": 0.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         },
         {
           "type": "screws",
           "face": "front",
           "axis": "w",
           "offset": 27.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         }
       ],
       "qty": 1
@@ -731,13 +735,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 16,
-        "w": 6.75
+        "w": 6.5
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -13.5,
-          28.125,
+          28.25,
           0.25
         ],
         "rot": [
@@ -762,13 +766,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 16,
-        "w": 6.75
+        "w": 6.5
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           13.5,
-          28.125,
+          28.25,
           0.25
         ],
         "rot": [
@@ -793,13 +797,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 26.5,
-        "w": 6.75
+        "w": 6.5
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           0,
-          28.125,
+          28.25,
           -7.5
         ],
         "rot": [
@@ -836,7 +840,7 @@
       "transform": {
         "pos": [
           0,
-          24.5,
+          24.75,
           0.25
         ],
         "rot": [
@@ -851,14 +855,16 @@
           "face": "front",
           "axis": "w",
           "offset": 0.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         },
         {
           "type": "screws",
           "face": "front",
           "axis": "w",
           "offset": 27.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         }
       ],
       "qty": 1
@@ -1205,7 +1211,7 @@
   ],
   "meta": {
     "difficulty": "intermediate",
-    "notes": "A 31 × 32 3/4 × 19 plywood dresser: three graduated drawers on soft-close slides, matching 128 mm bar pulls, a toe board and an overhanging top. 1/2\" plywood drawer boxes behind 3/4\" inset fronts.",
+    "notes": "A 31 × 32 3/4 × 19 1/4 plywood dresser: three graduated drawers on soft-close slides, matching 128 mm bar pulls, a toe board and an overhanging top. 1/2\" plywood drawer boxes behind 3/4\" inset fronts. Anchor it to the wall so it can't tip when the drawers are open.",
     "tags": [
       "dresser",
       "bedroom",

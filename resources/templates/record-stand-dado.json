@@ -269,7 +269,7 @@
     },
     {
       "id": "p_shelf_adj",
-      "name": "Adjustable Shelf",
+      "name": "Cabinet Shelf",
       "materialId": "mat_ply34",
       "size": {
         "l": 22.5,
@@ -531,8 +531,8 @@
           "face": "front",
           "edge": "l1",
           "count": 2,
-          "from": 1,
-          "to": 3.5,
+          "from": 1.75,
+          "to": 2.75,
           "thread": "coarse",
           "length": 1.25
         },
@@ -587,8 +587,8 @@
           "face": "front",
           "edge": "l1",
           "count": 2,
-          "from": 1,
-          "to": 3.5,
+          "from": 1.5,
+          "to": 2.5,
           "thread": "coarse",
           "length": 1.25
         },
@@ -935,9 +935,9 @@
           "type": "pocketHoles",
           "face": "front",
           "edge": "l0",
-          "count": 4,
-          "from": 1,
-          "to": 21.5,
+          "count": 3,
+          "from": 4.5,
+          "to": 18,
           "thread": "coarse",
           "length": 1.25
         },
@@ -1068,17 +1068,6 @@
       "qty": 1,
       "ops": [
         {
-          "type": "screws",
-          "face": "back",
-          "axis": "l",
-          "offset": 3.5,
-          "count": 3,
-          "from": 1,
-          "to": 13.125,
-          "gauge": "#8",
-          "length": 1.25
-        },
-        {
           "type": "pocketHoles",
           "face": "front",
           "edge": "w0",
@@ -1123,17 +1112,6 @@
       },
       "qty": 1,
       "ops": [
-        {
-          "type": "screws",
-          "face": "front",
-          "axis": "l",
-          "offset": 3.5,
-          "count": 3,
-          "from": 1,
-          "to": 13.125,
-          "gauge": "#8",
-          "length": 1.25
-        },
         {
           "type": "pocketHoles",
           "face": "back",
@@ -1389,20 +1367,6 @@
       "opRef": 0
     },
     {
-      "id": "j25",
-      "type": "screw",
-      "hostPartId": "p_base_end_l",
-      "insertPartId": "p_bottom",
-      "opRef": 0
-    },
-    {
-      "id": "j26",
-      "type": "screw",
-      "hostPartId": "p_base_end_r",
-      "insertPartId": "p_bottom",
-      "opRef": 0
-    },
-    {
       "id": "j27",
       "type": "pocketScrew",
       "hostPartId": "p_base_center",
@@ -1589,14 +1553,14 @@
       "type": "pocketScrew",
       "hostPartId": "p_base_end_l",
       "insertPartId": "p_base_front",
-      "opRef": 1
+      "opRef": 0
     },
     {
       "id": "j54",
       "type": "pocketScrew",
       "hostPartId": "p_base_end_r",
       "insertPartId": "p_base_front",
-      "opRef": 1
+      "opRef": 0
     },
     {
       "id": "j55",
@@ -1610,14 +1574,14 @@
       "type": "pocketScrew",
       "hostPartId": "p_base_end_l",
       "insertPartId": "p_base_back",
-      "opRef": 2
+      "opRef": 1
     },
     {
       "id": "j57",
       "type": "pocketScrew",
       "hostPartId": "p_base_end_r",
       "insertPartId": "p_base_back",
-      "opRef": 2
+      "opRef": 1
     },
     {
       "id": "j58",
@@ -1629,7 +1593,7 @@
   ],
   "meta": {
     "difficulty": "advanced",
-    "notes": "38\" record stand, dado build: receiver shelf + turntable sub-base housed 3/8\" into the left side panel and the divider's left face. Corner braces are 4.5\" square blanks cut diagonally in the shop. The door hangs on its hinges (§3.3 movable) — the hardware list carries the hinges and knob. Not modeled (hardware/decor): sorbothane isolation domes (~0.4\" under the platform), shelf pins, pocket screws for the bin bottom.",
+    "notes": "A 38\" record stand: a turntable platform and a receiver shelf on the left, over a cupboard with one shelf, and an open flip bin beside them. The receiver shelf and the turntable base sit in 3/8\" dados in the left side and the divider. Cut the four 4 1/2\" corner braces in half along the diagonal. Rest the turntable platform on isolation domes, about 0.4\" tall; they are not on the hardware list.",
     "tags": [
       "cabinet",
       "record-stand",

@@ -22,7 +22,7 @@
             "name": "Front",
             "materialId": "mat_cedar",
             "size": {
-                "l": 18,
+                "l": 19.5,
                 "w": 10
             },
             "grainAxis": "l",
@@ -38,14 +38,38 @@
                     0
                 ]
             },
-            "qty": 1
+            "qty": 1,
+            "ops": [
+                {
+                    "type": "screws",
+                    "face": "front",
+                    "axis": "w",
+                    "offset": 0.375,
+                    "count": 2,
+                    "from": 1.5,
+                    "to": 8.5,
+                    "gauge": "#8",
+                    "length": 2
+                },
+                {
+                    "type": "screws",
+                    "face": "front",
+                    "axis": "w",
+                    "offset": 19.125,
+                    "count": 2,
+                    "from": 1.5,
+                    "to": 8.5,
+                    "gauge": "#8",
+                    "length": 2
+                }
+            ]
         },
         {
             "id": "p_back",
             "name": "Back",
             "materialId": "mat_cedar",
             "size": {
-                "l": 18,
+                "l": 19.5,
                 "w": 10
             },
             "grainAxis": "l",
@@ -61,7 +85,31 @@
                     0
                 ]
             },
-            "qty": 1
+            "qty": 1,
+            "ops": [
+                {
+                    "type": "screws",
+                    "face": "back",
+                    "axis": "w",
+                    "offset": 0.375,
+                    "count": 2,
+                    "from": 1.5,
+                    "to": 8.5,
+                    "gauge": "#8",
+                    "length": 2
+                },
+                {
+                    "type": "screws",
+                    "face": "back",
+                    "axis": "w",
+                    "offset": 19.125,
+                    "count": 2,
+                    "from": 1.5,
+                    "to": 8.5,
+                    "gauge": "#8",
+                    "length": 2
+                }
+            ]
         },
         {
             "id": "p_side_l",
@@ -84,31 +132,7 @@
                     0
                 ]
             },
-            "qty": 1,
-            "ops": [
-                {
-                    "type": "screws",
-                    "face": "back",
-                    "axis": "w",
-                    "offset": 0,
-                    "count": 2,
-                    "from": 1,
-                    "to": 9,
-                    "gauge": "#8",
-                    "length": 1.25
-                },
-                {
-                    "type": "screws",
-                    "face": "back",
-                    "axis": "w",
-                    "offset": 11.25,
-                    "count": 2,
-                    "from": 1,
-                    "to": 9,
-                    "gauge": "#8",
-                    "length": 1.25
-                }
-            ]
+            "qty": 1
         },
         {
             "id": "p_side_r",
@@ -131,31 +155,7 @@
                     0
                 ]
             },
-            "qty": 1,
-            "ops": [
-                {
-                    "type": "screws",
-                    "face": "front",
-                    "axis": "w",
-                    "offset": 0,
-                    "count": 2,
-                    "from": 1,
-                    "to": 9,
-                    "gauge": "#8",
-                    "length": 1.25
-                },
-                {
-                    "type": "screws",
-                    "face": "front",
-                    "axis": "w",
-                    "offset": 11.25,
-                    "count": 2,
-                    "from": 1,
-                    "to": 9,
-                    "gauge": "#8",
-                    "length": 1.25
-                }
-            ]
+            "qty": 1
         },
         {
             "id": "p_bottom",
@@ -227,16 +227,16 @@
         {
             "id": "j0",
             "type": "screw",
-            "hostPartId": "p_side_l",
-            "insertPartId": "p_front",
+            "hostPartId": "p_front",
+            "insertPartId": "p_side_l",
             "opRef": 0
         },
         {
             "id": "j1",
             "type": "screw",
-            "hostPartId": "p_side_r",
-            "insertPartId": "p_front",
-            "opRef": 0
+            "hostPartId": "p_front",
+            "insertPartId": "p_side_r",
+            "opRef": 1
         },
         {
             "id": "j2",
@@ -248,15 +248,15 @@
         {
             "id": "j3",
             "type": "screw",
-            "hostPartId": "p_side_l",
-            "insertPartId": "p_back",
-            "opRef": 1
+            "hostPartId": "p_back",
+            "insertPartId": "p_side_l",
+            "opRef": 0
         },
         {
             "id": "j4",
             "type": "screw",
-            "hostPartId": "p_side_r",
-            "insertPartId": "p_back",
+            "hostPartId": "p_back",
+            "insertPartId": "p_side_r",
             "opRef": 1
         },
         {

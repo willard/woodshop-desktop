@@ -3379,20 +3379,20 @@
                 "name": "Leg",
                 "materialId": "mat_a",
                 "size": {
-                    "l": 24,
-                    "w": 1.5
+                    "l": 1.5,
+                    "w": 16
                 },
                 "grainAxis": "l",
                 "transform": {
                     "pos": [
                         -10,
-                        12,
+                        23.625,
                         0
                     ],
                     "rot": [
+                        90,
                         0,
-                        0,
-                        90
+                        0
                     ]
                 },
                 "qty": 1
@@ -3402,20 +3402,20 @@
                 "name": "Leg Right",
                 "materialId": "mat_a",
                 "size": {
-                    "l": 24,
-                    "w": 1.5
+                    "l": 1.5,
+                    "w": 16
                 },
                 "grainAxis": "l",
                 "transform": {
                     "pos": [
                         10,
-                        12,
+                        23.625,
                         0
                     ],
                     "rot": [
+                        90,
                         0,
-                        0,
-                        90
+                        0
                     ]
                 },
                 "qty": 1
@@ -3426,6 +3426,12 @@
                 "type": "screw",
                 "hostPartId": "p_top",
                 "insertPartId": "p_leg",
+                "opRef": 0
+            },
+            {
+                "type": "screw",
+                "hostPartId": "p_top",
+                "insertPartId": "p_leg_r",
                 "opRef": 0
             }
         ]

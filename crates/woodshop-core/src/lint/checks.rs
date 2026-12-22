@@ -4,7 +4,7 @@ use std::collections::{HashMap, HashSet};
 
 use super::{EPS, LintIssue, Severity, len};
 use crate::cutlist::DEFAULT_STOCK_LENGTH;
-use crate::fasteners::{POCKET_BITE_FRACTION, pocket_segments, screw_segments};
+use crate::fasteners::{POCKET_BITE_FRACTION, pocket_segments, screw_segments, wood_screw_length};
 use crate::geometry::{
     Aabb, TOUCH_TOL, local_axes_world, obb_penetration, php_float as f, round_to, separation, world_aabb,
 };
@@ -694,6 +694,10 @@ pub(super) fn pierced_parts(spec: &Spec, issues: &mut Vec<LintIssue>) {
     }
 }
 
+/// How far inside a part a screw's tip has to be to hold: one running along the part's face, or
+/// down the seam between two parts, has no wood round it.
+const TIP_GRAZE: f64 = 1.0 / 32.0;
+
 /// Where each screw of a fastener op ends up.
 pub struct FastenerLandings<'a> {
     /// Parts a screw tip lands inside.
@@ -741,7 +745,7 @@ pub fn fastener_landings<'a>(spec: &'a Spec, host: &Part, op: &Op) -> FastenerLa
         .map(|o| (o, aabb(spec, o)))
         .collect();
     let inside =
-        |tip: &Vec3, b: &Aabb| (0..3).all(|i| tip[i] >= b.min[i] - TOUCH_TOL && tip[i] <= b.max[i] + TOUCH_TOL);
+        |tip: &Vec3, b: &Aabb| (0..3).all(|i| tip[i] >= b.min[i] + TIP_GRAZE && tip[i] <= b.max[i] - TIP_GRAZE);
 
     let mates = boxes
         .iter()
@@ -839,6 +843,26 @@ pub(super) fn fastener_ops(spec: &Spec, issues: &mut Vec<LintIssue>) {
             let FastenerLandings { mates, landed, datums } = fastener_landings(spec, part, op);
             let metal = if is_screws { "screws" } else { "pocket screws" };
 
+            // Screws that cross a part and end past it are too long, not badly aimed.
+            if let (true, Op::Screws(screws), Some(through)) = (mates.is_empty(), op, crossed_by(spec, part, op)) {
+                let length = screws
+                    .length
+                    .unwrap_or_else(|| wood_screw_length(thickness(spec, part), thickness(spec, part)));
+                issues.push(LintIssue::op(
+                    Severity::Warn,
+                    "op.screw-blowout",
+                    format!(
+                        "{} screws on \"{}\" go right through \"{}\" — the tips come out the far side. Use shorter screws.",
+                        len(length),
+                        part.name,
+                        through.name
+                    ),
+                    &part.id,
+                    op_index,
+                ));
+                continue;
+            }
+
             if mates.is_empty() {
                 let label = if is_screws { "Screws" } else { "Pocket screws" };
                 issues.push(LintIssue::op(
@@ -892,21 +916,18 @@ pub(super) fn fastener_ops(spec: &Spec, issues: &mut Vec<LintIssue>) {
                 ));
             }
 
-            // Screws longer than the wood they run through come out the far side. Only checked
-            // when the spec names a length — derived lengths are already clamped.
-            if let Some(length) = length {
-                let deepest = mates.iter().map(|m| thickness(spec, m)).fold(0.0, f64::max);
-                let (travel, limit, label) = if is_screws {
-                    (length, thickness(spec, part) + deepest, "screws")
-                } else {
-                    (length * POCKET_BITE_FRACTION, deepest, "pocket screws")
-                };
+            // Pocket screws longer than the wood they run into come out the far side. Only checked
+            // when the spec names a length — derived lengths are already clamped. A straight screw
+            // whose tip is in a mate has not come out of it, however thin the mate is elsewhere.
+            if let Some(length) = length.filter(|_| !is_screws) {
+                let limit = mates.iter().map(|m| thickness(spec, m)).fold(0.0, f64::max);
+                let travel = length * POCKET_BITE_FRACTION;
                 if travel > limit + EPS {
                     issues.push(LintIssue::op(
                         Severity::Warn,
                         "op.screw-blowout",
                         format!(
-                            "{} {label} on \"{}\" bite {} into {} of wood — the tips come out the far side.",
+                            "{} pocket screws on \"{}\" bite {} into {} of wood — the tips come out the far side.",
                             len(length),
                             part.name,
                             len(travel),
@@ -919,6 +940,130 @@ pub(super) fn fastener_ops(spec: &Spec, issues: &mut Vec<LintIssue>) {
             }
         }
     }
+}
+
+/// The first part a row's screws pass through on the way to where they end.
+fn crossed_by<'a>(spec: &'a Spec, host: &Part, op: &Op) -> Option<&'a Part> {
+    const STEPS: usize = 32;
+    let Op::Screws(screws) = op else { return None };
+    let segments = screw_segments(host, thickness(spec, host), screws);
+    spec.parts.iter().filter(|p| p.id != host.id).find(|p| {
+        let b = aabb(spec, p);
+        segments.iter().any(|s| {
+            (0..STEPS).any(|step| {
+                let at = step as f64 / STEPS as f64;
+                let local = std::array::from_fn(|i| s.head[i] + (s.tip[i] - s.head[i]) * at);
+                let q = crate::geometry::local_to_world(host, local);
+                (0..3).all(|i| q[i] >= b.min[i] + TIP_GRAZE && q[i] <= b.max[i] - TIP_GRAZE)
+            })
+        })
+    })
+}
+
+/// Two screws whose centrelines pass closer than this run into each other: a #8's shank is a
+/// little over 5/32" across.
+const SCREW_CLEARANCE: f64 = 0.15;
+
+/// Screws driven from different sides that meet inside the wood: the second one stops against the
+/// first, or splits the board. One finding per pair of rows.
+pub(super) fn screw_collisions(spec: &Spec, issues: &mut Vec<LintIssue>) {
+    struct Row<'a> {
+        part: &'a Part,
+        op_index: usize,
+        screws: Vec<(Vec3, Vec3)>,
+        bounds: Aabb,
+    }
+    let mut rows: Vec<Row> = Vec::new();
+    for part in &spec.parts {
+        let t = thickness(spec, part);
+        for (op_index, op) in part.ops().iter().enumerate() {
+            let segments = match op {
+                Op::PocketHoles(p) => pocket_segments(part, t, p),
+                Op::Screws(s) => screw_segments(part, t, s),
+                _ => continue,
+            };
+            let screws: Vec<(Vec3, Vec3)> = segments
+                .iter()
+                .map(|s| {
+                    (
+                        crate::geometry::local_to_world(part, s.head),
+                        crate::geometry::local_to_world(part, s.tip),
+                    )
+                })
+                .collect();
+            let mut bounds = Aabb::EMPTY;
+            for (a, b) in &screws {
+                bounds.union(&Aabb {
+                    min: std::array::from_fn(|i| a[i].min(b[i])),
+                    max: std::array::from_fn(|i| a[i].max(b[i])),
+                });
+            }
+            rows.push(Row {
+                part,
+                op_index,
+                screws,
+                bounds,
+            });
+        }
+    }
+
+    for (i, a) in rows.iter().enumerate() {
+        for b in &rows[i + 1..] {
+            if separation(&a.bounds, &b.bounds) >= SCREW_CLEARANCE {
+                continue;
+            }
+            let meeting = a
+                .screws
+                .iter()
+                .filter(|p| b.screws.iter().any(|q| segment_distance(p, q) < SCREW_CLEARANCE))
+                .count();
+            if meeting == 0 {
+                continue;
+            }
+            let other = if a.part.id == b.part.id {
+                "another row on the same part".to_string()
+            } else {
+                format!("those on \"{}\"", b.part.name)
+            };
+            issues.push(LintIssue::op(
+                Severity::Warn,
+                "op.screws-collide",
+                format!(
+                    "{meeting} of {} screws on \"{}\" run into {other}. Move one row along or across so the screws pass at least {} apart.",
+                    a.screws.len(),
+                    a.part.name,
+                    len(0.25)
+                ),
+                &a.part.id,
+                a.op_index,
+            ));
+        }
+    }
+}
+
+/// The shortest distance between two line segments.
+fn segment_distance(a: &(Vec3, Vec3), b: &(Vec3, Vec3)) -> f64 {
+    let sub = |p: Vec3, q: Vec3| -> Vec3 { std::array::from_fn(|i| p[i] - q[i]) };
+    let dot = |p: Vec3, q: Vec3| -> f64 { (0..3).map(|i| p[i] * q[i]).sum() };
+    let (d1, d2, r) = (sub(a.1, a.0), sub(b.1, b.0), sub(a.0, b.0));
+    let (aa, ee) = (dot(d1, d1), dot(d2, d2));
+    let (bb, c, ff) = (dot(d1, d2), dot(d1, r), dot(d2, r));
+    if aa < EPS || ee < EPS {
+        return dot(r, r).sqrt();
+    }
+    let denominator = aa * ee - bb * bb;
+    let mut s = if denominator > EPS {
+        ((bb * ff - c * ee) / denominator).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
+    let mut t = (bb * s + ff) / ee;
+    if !(0.0..=1.0).contains(&t) {
+        t = t.clamp(0.0, 1.0);
+        s = ((bb * t - c) / aa).clamp(0.0, 1.0);
+    }
+    let gap: Vec3 = std::array::from_fn(|i| r[i] + d1[i] * s - d2[i] * t);
+    dot(gap, gap).sqrt()
 }
 
 fn face_name(face: crate::spec::Face) -> &'static str {
@@ -1556,6 +1701,73 @@ pub(super) fn hardware_fit(spec: &Spec, issues: &mut Vec<LintIssue>) {
                 Severity::Warn,
                 "movable.slide-clearance",
                 message,
+                front_part_id,
+            ));
+        }
+    }
+}
+
+/// How much room a drawer box needs over and under it to slide without rubbing.
+const DRAWER_RUB_CLEARANCE: f64 = 1.0 / 8.0;
+
+/// A drawer box that touches the case above or below it rubs every time it opens.
+pub(super) fn drawer_rub(spec: &Spec, issues: &mut Vec<LintIssue>) {
+    for movable in spec.movables() {
+        let Movable::Drawer {
+            part_ids,
+            front_part_id,
+            ..
+        } = movable
+        else {
+            continue;
+        };
+        let box_parts: Vec<Aabb> = part_ids
+            .iter()
+            .filter(|id| *id != front_part_id)
+            .filter_map(|id| spec.part(id))
+            .map(|p| aabb(spec, p))
+            .collect();
+        // A front with a bottom hung behind it is a sketch, not a box.
+        if box_parts.len() < 3 {
+            continue;
+        }
+        // The tightest gap under the box and over it, with the part that makes it. A part that
+        // reaches into the box is a pierce, reported as one.
+        let mut tightest: [Option<(f64, &Part)>; 2] = [None, None];
+        for other in spec.parts.iter().filter(|p| !part_ids.contains(&p.id)) {
+            let b = aabb(spec, other);
+            for a in &box_parts {
+                let beside =
+                    |axis: usize| b.min[axis] < a.max[axis] - TOUCH_TOL && b.max[axis] > a.min[axis] + TOUCH_TOL;
+                if !beside(0) || !beside(2) {
+                    continue;
+                }
+                for (side, gap) in [a.min[1] - b.max[1], b.min[1] - a.max[1]].into_iter().enumerate() {
+                    if gap >= -TOUCH_TOL && tightest[side].is_none_or(|(least, _)| gap < least) {
+                        tightest[side] = Some((gap, other));
+                    }
+                }
+            }
+        }
+        for (side, found) in ["under", "over"].into_iter().zip(tightest) {
+            let Some((gap, other)) = found else { continue };
+            if gap >= DRAWER_RUB_CLEARANCE - EPS {
+                continue;
+            }
+            issues.push(LintIssue::part(
+                Severity::Warn,
+                "movable.drawer-rub",
+                format!(
+                    "Drawer \"{}\" has {} {side} its box, against \"{}\", so it rubs. Leave at least {}.",
+                    movable.name().unwrap_or(movable.id()),
+                    if gap < 1.0 / 64.0 {
+                        "no room".to_string()
+                    } else {
+                        format!("only {}", len(gap))
+                    },
+                    other.name,
+                    len(DRAWER_RUB_CLEARANCE)
+                ),
                 front_part_id,
             ));
         }

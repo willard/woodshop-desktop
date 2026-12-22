@@ -441,8 +441,8 @@
           "face": "front",
           "edge": "w0",
           "count": 3,
-          "from": 1,
-          "to": 14.25,
+          "from": 3.5,
+          "to": 12.75,
           "thread": "coarse",
           "length": 1.25
         },
@@ -498,13 +498,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 22,
-        "w": 7.75
+        "w": 7.5
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -22.5,
-          8.125,
+          8.25,
           0.25
         ],
         "rot": [
@@ -529,13 +529,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 22,
-        "w": 7.75
+        "w": 7.5
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -9.5,
-          8.125,
+          8.25,
           0.25
         ],
         "rot": [
@@ -560,13 +560,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 12.5,
-        "w": 7.75
+        "w": 7.5
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -16,
-          8.125,
+          8.25,
           -10.5
         ],
         "rot": [
@@ -603,7 +603,7 @@
       "transform": {
         "pos": [
           -16,
-          4,
+          4.25,
           0.25
         ],
         "rot": [
@@ -618,14 +618,16 @@
           "face": "front",
           "axis": "w",
           "offset": 0.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         },
         {
           "type": "screws",
           "face": "front",
           "axis": "w",
           "offset": 13.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         }
       ],
       "qty": 1
@@ -659,13 +661,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 22,
-        "w": 6.75
+        "w": 6.5
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -22.5,
-          17.125,
+          17.25,
           0.25
         ],
         "rot": [
@@ -690,13 +692,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 22,
-        "w": 6.75
+        "w": 6.5
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -9.5,
-          17.125,
+          17.25,
           0.25
         ],
         "rot": [
@@ -721,13 +723,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 12.5,
-        "w": 6.75
+        "w": 6.5
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -16,
-          17.125,
+          17.25,
           -10.5
         ],
         "rot": [
@@ -764,7 +766,7 @@
       "transform": {
         "pos": [
           -16,
-          13.5,
+          13.75,
           0.25
         ],
         "rot": [
@@ -779,14 +781,16 @@
           "face": "front",
           "axis": "w",
           "offset": 0.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         },
         {
           "type": "screws",
           "face": "front",
           "axis": "w",
           "offset": 13.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         }
       ],
       "qty": 1
@@ -820,13 +824,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 22,
-        "w": 6.5
+        "w": 6.25
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -22.5,
-          25.5,
+          25.625,
           0.25
         ],
         "rot": [
@@ -851,13 +855,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 22,
-        "w": 6.5
+        "w": 6.25
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -9.5,
-          25.5,
+          25.625,
           0.25
         ],
         "rot": [
@@ -882,13 +886,13 @@
       "materialId": "ply_birch_half",
       "size": {
         "l": 12.5,
-        "w": 6.5
+        "w": 6.25
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -16,
-          25.5,
+          25.625,
           -10.5
         ],
         "rot": [
@@ -925,7 +929,7 @@
       "transform": {
         "pos": [
           -16,
-          22,
+          22.25,
           0.25
         ],
         "rot": [
@@ -940,14 +944,16 @@
           "face": "front",
           "axis": "w",
           "offset": 0.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         },
         {
           "type": "screws",
           "face": "front",
           "axis": "w",
           "offset": 13.25,
-          "count": 3
+          "count": 3,
+          "length": 1.25
         }
       ],
       "qty": 1

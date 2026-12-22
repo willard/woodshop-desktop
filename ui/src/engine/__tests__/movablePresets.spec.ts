@@ -165,6 +165,15 @@ describe('planDrawer', () => {
         expect(outerSpan).toBeCloseTo(12 - SLIDE_CLEARANCE * 2, 6);
     });
 
+    it('hangs clear of the case above and below, bottom panel included', () => {
+        const [, left, , , bottom] = plan.parts;
+        const floor = opening.centre[1] - 3;
+        expect(bottom.transform.pos[1] - T / 2 - floor).toBeCloseTo(0.25, 6);
+        expect(floor + 6 - (left.transform.pos[1] + left.size.w / 2)).toBeCloseTo(0.5, 6);
+        // The bottom touches the sides it is screwed to.
+        expect(left.transform.pos[1] - left.size.w / 2).toBeCloseTo(bottom.transform.pos[1] + T / 2, 6);
+    });
+
     it('sizes the box to a stock slide length that fits the carcase', () => {
         // 12" of depth, less an inch of room behind → a 10" slide.
         expect(plan.parts[1].size.l).toBe(10);
