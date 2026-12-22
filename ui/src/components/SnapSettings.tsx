@@ -41,7 +41,7 @@ export function SnapSettings(props: {
                             strokeLinecap="round"
                         />
                     </svg>
-                    {summary}
+                    <span className="hidden @[800px]/toolbar:inline">{summary}</span>
                 </button>
             )}
         >

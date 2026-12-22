@@ -142,7 +142,7 @@ export function ShoppingChecklist({
         <div className="mb-4" data-testid="cutlist-shopping">
             <div className="mb-2 flex items-center gap-2">
                 <button
-                    className="flex flex-1 items-center text-left"
+                    className="flex min-h-6 flex-1 items-center text-left"
                     aria-expanded={open}
                     onClick={() => setOpen(!open)}
                     data-testid="cutlist-shopping-toggle"
@@ -160,7 +160,7 @@ export function ShoppingChecklist({
                     </span>
                 </button>
                 <button
-                    className="text-accent text-xs font-semibold hover:underline"
+                    className="text-accent min-h-6 text-xs font-semibold hover:underline"
                     data-testid="cutlist-shopping-print"
                     title="Print what is left to get"
                     onClick={() => setPrinting((n) => n + 1)}

@@ -119,7 +119,11 @@ export function ProjectsPage({ trashed = false }: { trashed?: boolean }) {
                             </button>
                             <Link
                                 to="/templates"
-                                className="border-fg/12 text-accent hover:bg-surface-2 rounded-md border px-3 py-1.5"
+                                className={
+                                    all.length > 0
+                                        ? 'bg-accent text-accent-ink hover:bg-accent-strong rounded-md px-3 py-1.5 font-medium'
+                                        : 'border-fg/12 text-accent hover:bg-surface-2 rounded-md border px-3 py-1.5'
+                                }
                             >
                                 Start from a template
                             </Link>
@@ -137,12 +141,12 @@ export function ProjectsPage({ trashed = false }: { trashed?: boolean }) {
                         placeholder="New project name"
                         aria-label="New project name"
                         maxLength={120}
-                        className="border-fg/12 bg-surface-1 focus:border-accent flex-1 rounded-md border px-3 py-2 text-sm focus:outline-none"
+                        className="border-fg/12 bg-surface-1 focus:border-accent w-full max-w-sm rounded-md border px-3 py-2 text-sm focus:outline-none"
                     />
                     <button
                         type="submit"
                         disabled={create.isPending || name.trim() === ''}
-                        className="bg-accent text-accent-ink hover:bg-accent-strong rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
+                        className="border-fg/12 hover:bg-surface-2 rounded-md border px-4 py-2 text-sm font-medium disabled:opacity-50"
                     >
                         Create
                     </button>

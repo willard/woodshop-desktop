@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { handleEditorKeydown, type ShortcutActions } from '@/lib/shortcuts';
+import { handleEditorKeydown, keyLabel, type ShortcutActions } from '@/lib/shortcuts';
 
 function actions(overrides: Partial<ShortcutActions> = {}): ShortcutActions {
     return {
@@ -238,5 +238,14 @@ describe('visibility shortcuts', () => {
             toggleExplode: explode,
         });
         expect(explode).not.toHaveBeenCalled();
+    });
+});
+
+describe('keyLabel', () => {
+    it('keeps Mac symbols on a Mac and names the keys elsewhere', () => {
+        expect(keyLabel('⌘Z / ⇧⌘Z', true)).toBe('⌘Z / ⇧⌘Z');
+        expect(keyLabel('⌘Z / ⇧⌘Z', false)).toBe('Ctrl+Z / Ctrl+Shift+Z');
+        expect(keyLabel('H / ⇧H / ⌥H', false)).toBe('H / Shift+H / Alt+H');
+        expect(keyLabel('Nudge (⇧ coarse, ⌥ fine)', false)).toBe('Nudge (Shift coarse, Alt fine)');
     });
 });

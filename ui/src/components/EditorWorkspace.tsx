@@ -126,7 +126,13 @@ import type { Joint, Material, Movable, Op, Part, Spec, Species } from '@/spec';
 import type { CutList } from '@/cutlist';
 import { assessSturdiness } from '@/struct';
 import { dowelLabelOf, nominalOf } from '@/lib/lumberSizes';
-import { handleEditorKeydown, SHORTCUTS, type NudgeDirection, type NudgeStep } from '@/lib/shortcuts';
+import {
+    handleEditorKeydown,
+    keyLabel,
+    SHORTCUTS,
+    type NudgeDirection,
+    type NudgeStep,
+} from '@/lib/shortcuts';
 import { Modal } from './Modal';
 import { leafHingeEdgeFor } from '@/spec/movables';
 import { SIDES } from './HardwareFittings';
@@ -157,6 +163,9 @@ import { useBuildProgress } from '@/cutlist/progress';
 import { SizeLabels } from './SizeLabels';
 import { sizeGroups, type PlacedSize } from '@/engine/sizeLabels';
 import { assemblyOrder } from '@/cutlist';
+
+/** Below this toolbar width in pixels, the view tools live in the overflow menu. */
+const COMPACT_TOOLBAR = 800;
 
 export interface EditorWorkspaceHandle {
     snapshot(maxSize?: number, type?: 'image/png' | 'image/jpeg'): Promise<Blob | null>;
@@ -263,6 +272,38 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
         const [dockOpen, setDockOpen] = useState(true);
         const [activeTab, setActiveTab] = useState<DockTab>('cutlist');
         const [issuesOpen, setIssuesOpen] = useState(false);
+        // A narrow toolbar moves the view tools into the overflow menu, so Undo and Redo stay put.
+        const toolbar = useRef<HTMLDivElement>(null);
+        const [compact, setCompact] = useState(false);
+        const linter = useRef<HTMLDivElement>(null);
+        useEffect(() => {
+            if (!issuesOpen) return;
+            const onPress = (e: PointerEvent) => {
+                if (!linter.current?.contains(e.target as Node)) setIssuesOpen(false);
+            };
+            // Captured, so Escape closes the panel before it deselects anything.
+            const onKey = (e: KeyboardEvent) => {
+                if (e.key !== 'Escape') return;
+                e.stopPropagation();
+                setIssuesOpen(false);
+            };
+            window.addEventListener('pointerdown', onPress, true);
+            window.addEventListener('keydown', onKey, true);
+            return () => {
+                window.removeEventListener('pointerdown', onPress, true);
+                window.removeEventListener('keydown', onKey, true);
+            };
+        }, [issuesOpen]);
+        useEffect(() => {
+            const el = toolbar.current;
+            if (!el || typeof ResizeObserver === 'undefined') return;
+            const observer = new ResizeObserver(([entry]) => {
+                const width = entry?.contentRect.width ?? 0;
+                setCompact(width > 0 && width < COMPACT_TOOLBAR);
+            });
+            observer.observe(el);
+            return () => observer.disconnect();
+        }, []);
         const [explode, setExplode] = useState(0);
         const [explodeOpen, setExplodeOpen] = useState(false);
         // The parts list: open on a wide window unless the user closed it; remembered per device.
@@ -1506,6 +1547,146 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
             </>
         );
 
+        const partsToggle = (
+            <button
+                className={toolBtn(outlineOpen)}
+                aria-pressed={outlineOpen}
+                title={outlineOpen ? 'Hide the parts list (P)' : 'Show the parts list (P)'}
+                onClick={() => setOutlineOpen(!outlineOpen)}
+                data-testid="outline-toggle"
+                aria-label="Parts list"
+            >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path
+                        d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                    />
+                </svg>
+                <span className={compact ? undefined : 'hidden @[1100px]/toolbar:inline'}>Parts</span>
+            </button>
+        );
+
+        const viewTools = (
+            <>
+                {compact && partsToggle}
+                <div className="bg-fg/[0.08] mx-1 h-6 w-px flex-none" />
+                <button
+                    className={toolBtn(explode > 0)}
+                    data-testid="explode-toggle"
+                    aria-label="Explode"
+                    title={
+                        explode > 0 ? 'Reassemble the parts (E)' : 'Explode the view to see every part (E)'
+                    }
+                    aria-pressed={explode > 0}
+                    onClick={toggleExplode}
+                >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                            d="M9 9 4 4m0 0v4m0-4h4M15 9l5-5m0 0v4m0-4h-4M9 15l-5 5m0 0v-4m0 4h4M15 15l5 5m0 0v-4m0 4h-4"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        />
+                    </svg>
+                    <span className={compact ? undefined : 'hidden @[1100px]/toolbar:inline'}>Explode</span>
+                </button>
+                {explodeOpen && (
+                    <input
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.05"
+                        value={explode}
+                        onChange={(e) => applyExplode(Number(e.target.value))}
+                        className="accent-accent w-20 flex-none"
+                        data-testid="explode-slider"
+                        title="Explode distance"
+                    />
+                )}
+                {hasMovables && (
+                    <button
+                        className={toolBtn(doorsOpen > 0)}
+                        data-testid="open-toggle"
+                        aria-label="Open doors, drawers and leaves"
+                        title={
+                            doorsOpen > 0
+                                ? 'Close the doors and drawers (O)'
+                                : 'Swing the doors and drawers open (O)'
+                        }
+                        aria-pressed={doorsOpen > 0}
+                        onClick={toggleOpen}
+                    >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path
+                                d="M4 20V4h9v16M13 4l6 2.5v15L13 20M10 12h.01"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            />
+                        </svg>
+                        <span className={compact ? undefined : 'hidden @[1100px]/toolbar:inline'}>Open</span>
+                    </button>
+                )}
+                {hasMovables && doorsOpenVisible && (
+                    <input
+                        type="range"
+                        min="0"
+                        max="1"
+                        step="0.05"
+                        value={doorsOpen}
+                        onChange={(e) => applyDoorsOpen(Number(e.target.value))}
+                        className="accent-accent w-20 flex-none"
+                        data-testid="open-slider"
+                        title="How far open"
+                    />
+                )}
+                <button
+                    className={toolBtn(measuring)}
+                    data-testid="measure-toggle"
+                    aria-label="Measure"
+                    disabled={!measuring && (explode > 0 || doorsOpen > 0)}
+                    title={measuring ? 'Stop measuring (M)' : 'Measure heights and gaps between parts (M)'}
+                    aria-pressed={measuring}
+                    onClick={toggleMeasure}
+                >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path
+                            d="M3 16 16 3l5 5L8 21l-5-5Zm4-1 2 2m1-5 2 2m1-5 2 2"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        />
+                    </svg>
+                    <span className={compact ? undefined : 'hidden @[1100px]/toolbar:inline'}>Measure</span>
+                </button>
+                {canGroup && (
+                    <button
+                        className="bg-accent/20 text-accent hover:bg-accent/30 h-[30px] flex-none rounded-lg px-3 text-[13px] font-semibold"
+                        data-testid="group"
+                        title={keyLabel(`Group ${selectedIds.length} parts (⌘G)`)}
+                        onClick={group}
+                    >
+                        Group {selectedIds.length}
+                    </button>
+                )}
+                {selectedGroup && (
+                    <button
+                        className={toolBtn(false)}
+                        data-testid="ungroup"
+                        title={keyLabel('Ungroup (⇧⌘G)')}
+                        onClick={ungroup}
+                    >
+                        Ungroup
+                    </button>
+                )}
+            </>
+        );
+
         return (
             <div
                 className="bg-surface-0 text-fg-strong flex h-full w-full overflow-hidden text-sm"
@@ -1514,6 +1695,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                 <div className="flex min-w-0 flex-1 flex-col">
                     {/* Toolbar */}
                     <div
+                        ref={toolbar}
                         className="bg-surface-1 border-fg/[0.07] titlebar-gutter @container/toolbar flex min-h-[52px] flex-none items-center gap-2 border-b px-3 py-2"
                         data-tauri-drag-region
                         data-testid="editor-toolbar"
@@ -1550,34 +1732,11 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                                     </button>
                                 ))}
                             </div>
-                            <button
-                                className={toolBtn(outlineOpen)}
-                                aria-pressed={outlineOpen}
-                                title={outlineOpen ? 'Hide the parts list (P)' : 'Show the parts list (P)'}
-                                onClick={() => setOutlineOpen(!outlineOpen)}
-                                data-testid="outline-toggle"
-                                aria-label="Parts list"
-                            >
-                                <svg
-                                    width="14"
-                                    height="14"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    aria-hidden="true"
-                                >
-                                    <path
-                                        d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"
-                                        stroke="currentColor"
-                                        strokeWidth="2.2"
-                                        strokeLinecap="round"
-                                    />
-                                </svg>
-                                <span className="hidden @[1100px]/toolbar:inline">Parts</span>
-                            </button>
+                            {!compact && partsToggle}
                         </div>
 
                         <div
-                            className="toolbar-scroll flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto"
+                            className="toolbar-scroll flex min-w-[72px] flex-1 items-center gap-1.5 overflow-x-auto"
                             data-testid="toolbar-middle"
                             data-tauri-drag-region
                         >
@@ -1585,7 +1744,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                                 className={iconBtn}
                                 disabled={!doc.canUndo}
                                 data-testid="undo"
-                                title="Undo (⌘Z)"
+                                title={keyLabel('Undo (⌘Z)')}
                                 aria-label="Undo"
                                 onClick={() => doc.undo()}
                             >
@@ -1609,7 +1768,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                                 className={iconBtn}
                                 disabled={!doc.canRedo}
                                 data-testid="redo"
-                                title="Redo (⇧⌘Z)"
+                                title={keyLabel('Redo (⇧⌘Z)')}
                                 aria-label="Redo"
                                 onClick={() => doc.redo()}
                             >
@@ -1629,143 +1788,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                                     />
                                 </svg>
                             </button>
-                            <div className="bg-fg/[0.08] mx-1 h-6 w-px flex-none" />
-                            <button
-                                className={toolBtn(explode > 0)}
-                                data-testid="explode-toggle"
-                                aria-label="Explode"
-                                title={
-                                    explode > 0
-                                        ? 'Reassemble the parts (E)'
-                                        : 'Explode the view to see every part (E)'
-                                }
-                                aria-pressed={explode > 0}
-                                onClick={toggleExplode}
-                            >
-                                <svg
-                                    width="14"
-                                    height="14"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    aria-hidden="true"
-                                >
-                                    <path
-                                        d="M9 9 4 4m0 0v4m0-4h4M15 9l5-5m0 0v4m0-4h-4M9 15l-5 5m0 0v-4m0 4h4M15 15l5 5m0 0v-4m0 4h-4"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    />
-                                </svg>
-                                <span className="hidden @[1100px]/toolbar:inline">Explode</span>
-                            </button>
-                            {explodeOpen && (
-                                <input
-                                    type="range"
-                                    min="0"
-                                    max="1"
-                                    step="0.05"
-                                    value={explode}
-                                    onChange={(e) => applyExplode(Number(e.target.value))}
-                                    className="accent-accent w-20 flex-none"
-                                    data-testid="explode-slider"
-                                    title="Explode distance"
-                                />
-                            )}
-                            {hasMovables && (
-                                <button
-                                    className={toolBtn(doorsOpen > 0)}
-                                    data-testid="open-toggle"
-                                    aria-label="Open doors, drawers and leaves"
-                                    title={
-                                        doorsOpen > 0
-                                            ? 'Close the doors and drawers (O)'
-                                            : 'Swing the doors and drawers open (O)'
-                                    }
-                                    aria-pressed={doorsOpen > 0}
-                                    onClick={toggleOpen}
-                                >
-                                    <svg
-                                        width="14"
-                                        height="14"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        aria-hidden="true"
-                                    >
-                                        <path
-                                            d="M4 20V4h9v16M13 4l6 2.5v15L13 20M10 12h.01"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                        />
-                                    </svg>
-                                    <span className="hidden @[1100px]/toolbar:inline">Open</span>
-                                </button>
-                            )}
-                            {hasMovables && doorsOpenVisible && (
-                                <input
-                                    type="range"
-                                    min="0"
-                                    max="1"
-                                    step="0.05"
-                                    value={doorsOpen}
-                                    onChange={(e) => applyDoorsOpen(Number(e.target.value))}
-                                    className="accent-accent w-20 flex-none"
-                                    data-testid="open-slider"
-                                    title="How far open"
-                                />
-                            )}
-                            <button
-                                className={toolBtn(measuring)}
-                                data-testid="measure-toggle"
-                                aria-label="Measure"
-                                disabled={!measuring && (explode > 0 || doorsOpen > 0)}
-                                title={
-                                    measuring
-                                        ? 'Stop measuring (M)'
-                                        : 'Measure heights and gaps between parts (M)'
-                                }
-                                aria-pressed={measuring}
-                                onClick={toggleMeasure}
-                            >
-                                <svg
-                                    width="14"
-                                    height="14"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    aria-hidden="true"
-                                >
-                                    <path
-                                        d="M3 16 16 3l5 5L8 21l-5-5Zm4-1 2 2m1-5 2 2m1-5 2 2"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    />
-                                </svg>
-                                <span className="hidden @[1100px]/toolbar:inline">Measure</span>
-                            </button>
-                            {canGroup && (
-                                <button
-                                    className="bg-accent/20 text-accent hover:bg-accent/30 h-[30px] flex-none rounded-lg px-3 text-[13px] font-semibold"
-                                    data-testid="group"
-                                    title={`Group ${selectedIds.length} parts (⌘G)`}
-                                    onClick={group}
-                                >
-                                    Group {selectedIds.length}
-                                </button>
-                            )}
-                            {selectedGroup && (
-                                <button
-                                    className={toolBtn(false)}
-                                    data-testid="ungroup"
-                                    title="Ungroup (⇧⌘G)"
-                                    onClick={ungroup}
-                                >
-                                    Ungroup
-                                </button>
-                            )}
+                            {!compact && viewTools}
                         </div>
 
                         <div className="flex flex-none items-center gap-1.5" data-testid="toolbar-right">
@@ -1909,6 +1932,16 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                                 onRecenter={recenter}
                                 onTools={() => setToolsOpen(true)}
                                 extra={props.overflowExtra}
+                                tools={
+                                    compact && (
+                                        <div
+                                            className="flex flex-wrap items-center gap-1.5 px-1 py-1"
+                                            data-testid="overflow-view-tools"
+                                        >
+                                            {viewTools}
+                                        </div>
+                                    )
+                                }
                             />
                         </div>
                     </div>
@@ -1955,7 +1988,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                                     <button
                                         className="text-warn-fg hover:bg-warn/20 rounded px-1.5 py-0.5 font-semibold"
                                         data-testid="show-all"
-                                        title="Show every part (⌥H)"
+                                        title={keyLabel('Show every part (⌥H)')}
                                         onClick={showAllParts}
                                     >
                                         Show all
@@ -1964,6 +1997,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                             )}
 
                             <div
+                                ref={linter}
                                 className="absolute bottom-4 left-4 z-10 flex items-end gap-1.5"
                                 data-testid="linter"
                             >
@@ -2298,9 +2332,9 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
 
                 {/* Right dock */}
                 <div
-                    className={`bg-surface-1 border-fg/[0.07] flex-none overflow-hidden border-l transition-[width] duration-150 ${dockOpen ? 'w-[360px]' : 'w-0 border-l-0'}`}
+                    className={`bg-surface-1 border-fg/[0.07] flex-none overflow-hidden border-l transition-[width] duration-150 ${dockOpen ? 'w-[320px] min-[1100px]:w-[360px]' : 'w-0 border-l-0'}`}
                 >
-                    <div className="flex h-full w-[360px] flex-col">
+                    <div className="flex h-full w-[320px] flex-col min-[1100px]:w-[360px]">
                         <div className="flex flex-none items-center gap-0.5 px-2.5 pt-2">
                             <button
                                 className={tabClass('cutlist')}
@@ -2515,7 +2549,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                             {SHORTCUTS.map(({ keys, does }) => (
                                 <div key={keys} className="contents">
                                     <dt className="text-fg-strong font-mono text-[12px] whitespace-nowrap">
-                                        {keys}
+                                        {keyLabel(keys)}
                                     </dt>
                                     <dd className="text-muted">{does}</dd>
                                 </div>

@@ -33,6 +33,19 @@ export interface ShortcutActions {
     showShortcuts?(): void;
 }
 
+const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
+
+/** A shortcut written with Mac symbols, as this platform's keyboard names it. */
+export function keyLabel(keys: string, mac = IS_MAC): string {
+    if (mac) return keys;
+    return keys
+        .replace(/([⇧⌥]) /g, (_, k) => (k === '⇧' ? 'Shift ' : 'Alt '))
+        .replaceAll('⌘', 'Ctrl+')
+        .replace(/⇧Ctrl\+/g, 'Ctrl+Shift+')
+        .replaceAll('⇧', 'Shift+')
+        .replaceAll('⌥', 'Alt+');
+}
+
 /** Every shortcut, for the "?" list. Keep in step with `handleEditorKeydown`. */
 export const SHORTCUTS: { keys: string; does: string }[] = [
     { keys: '⌘Z / ⇧⌘Z', does: 'Undo / redo' },
