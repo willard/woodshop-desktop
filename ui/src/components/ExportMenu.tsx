@@ -243,16 +243,11 @@ export function ExportMenuItems(
 
     return (
         <>
+            <div className="text-muted px-2.5 pt-2 pb-0.5 text-[11px] font-semibold tracking-wider uppercase">
+                Plans
+            </div>
             <button className={item} data-testid="export-pdf" onClick={run(exports.pdf)}>
                 Export PDF plan…
-            </button>
-            <button
-                className={item}
-                data-testid="export-labels"
-                title="One sticky label per piece, in cutting order: 30 to a Letter sheet (Avery 5160), or 21 to A4 (L7160) in millimetres"
-                onClick={run(async () => (props.onLabels ? props.onLabels() : exports.labels()))}
-            >
-                Print part labels (PDF)…
             </button>
             <button
                 className={item}
@@ -272,6 +267,17 @@ export function ExportMenuItems(
                     Export video (MP4)…
                 </button>
             )}
+            <div className="text-muted px-2.5 pt-2 pb-0.5 text-[11px] font-semibold tracking-wider uppercase">
+                Shop
+            </div>
+            <button
+                className={item}
+                data-testid="export-labels"
+                title="One sticky label per piece, in cutting order: 30 to a Letter sheet (Avery 5160), or 21 to A4 (L7160) in millimetres"
+                onClick={run(async () => (props.onLabels ? props.onLabels() : exports.labels()))}
+            >
+                Print part labels (PDF)…
+            </button>
             <button
                 className={item}
                 data-testid="export-csv"
@@ -296,6 +302,9 @@ export function ExportMenuItems(
             >
                 Export parts for CNC (DXF)…
             </button>
+            <div className="text-muted px-2.5 pt-2 pb-0.5 text-[11px] font-semibold tracking-wider uppercase">
+                3D models
+            </div>
             <button
                 className={item}
                 data-testid="export-gltf"
@@ -330,6 +339,9 @@ export function ExportMenuItems(
             >
                 Export 3D model (OBJ)…
             </button>
+            <div className="text-muted px-2.5 pt-2 pb-0.5 text-[11px] font-semibold tracking-wider uppercase">
+                Data
+            </div>
             <button className={item} onClick={run(exports.spec)}>
                 Export design data (JSON)…
             </button>
@@ -341,7 +353,7 @@ export function ExportMenuItems(
 export function CutListExportButtons(props: ExportTarget & { cutList: CutList; onVideo?: () => void }) {
     const exports = useProjectExports(props);
     const button =
-        'border-fg/10 text-fg/75 hover:bg-fg/5 h-7 rounded-lg border px-2.5 text-xs whitespace-nowrap';
+        'border-fg/10 text-fg/75 hover:bg-fg/5 h-7 rounded-lg border px-2 text-xs whitespace-nowrap';
     return (
         <>
             <button className={button} data-testid="cutlist-export-pdf" onClick={() => void exports.pdf()}>
@@ -353,7 +365,7 @@ export function CutListExportButtons(props: ExportTarget & { cutList: CutList; o
                 title="An interactive, view-only 3D copy of this plan that opens in any browser"
                 onClick={() => void exports.viewer()}
             >
-                3D
+                3D plan
             </button>
             {props.onVideo && (
                 <button

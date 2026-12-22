@@ -2260,3 +2260,29 @@ test('what you already have comes off the shopping list, in the design and on th
     if (!(await page.getByTestId('cutlist').isVisible())) await page.getByTestId('cutlist-toggle').click();
     await expect(page.getByTestId('cutlist-shopping-count')).toHaveText(`(${before - 2} to get)`);
 });
+
+test('at the smallest window, undo and redo stay on the toolbar and the view tools move to its menu', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 960, height: 600 });
+    await page.goto('/#/projects/1');
+    await expect(page.getByTestId('undo')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByTestId('redo')).toBeInViewport({ ratio: 1 });
+    await page.getByTestId('toolbar-overflow-toggle').click();
+    const tools = page.getByTestId('overflow-view-tools');
+    await tools.getByTestId('explode-toggle').click();
+    await expect(tools.getByTestId('explode-slider')).toBeVisible();
+});
+
+test('the advisory panel closes on Escape and on a press elsewhere', async ({ page }) => {
+    await page.goto('/#/projects/1');
+    const badge = page.getByTestId('lint-badge');
+    const panel = page.getByTestId('struct-advisories');
+    await badge.click();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await badge.click();
+    await expect(panel).toBeVisible();
+    await page.getByTestId('save-state').click();
+    await expect(panel).toBeHidden();
+});

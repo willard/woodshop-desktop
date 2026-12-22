@@ -8,11 +8,14 @@ export function ToolbarOverflow({
     onRecenter,
     onTools,
     extra,
+    tools,
 }: {
     canRecenter: boolean;
     isFocusMode: boolean;
     onRecenter(): void;
     onTools(): void;
+    /** View tools that do not fit on a narrow toolbar. */
+    tools?: React.ReactNode;
     /** Project-level actions contributed by the editor page (exports, versions …). */
     extra?: (close: () => void) => React.ReactNode;
 }) {
@@ -41,6 +44,7 @@ export function ToolbarOverflow({
         >
             {(close) => (
                 <>
+                    {tools}
                     <button
                         className={item}
                         data-testid="recenter"

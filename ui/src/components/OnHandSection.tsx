@@ -79,7 +79,7 @@ export function OnHandSection({ spec, cutList }: { spec: Spec; cutList: CutList 
             )}
             {(leftovers > 0 || used.size > 0) && (
                 <button
-                    className="text-accent mb-2 block text-left text-xs font-semibold"
+                    className="text-accent mb-2 block min-h-6 text-left text-xs font-semibold"
                     title={`Once you've cut this design: the pieces left over (at least ${len(12)} × ${len(6)} of sheet, ${len(12)} of board) go on this list, and the pieces used here come off it.`}
                     data-testid="on-hand-keep"
                     onClick={() => void keepLeftovers(spec, cutList)}

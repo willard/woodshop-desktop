@@ -224,7 +224,7 @@ export function CutListPanel(props: CutListPanelProps) {
     return (
         <div className="flex-1 overflow-y-auto px-4 pt-3.5 pb-5 text-sm" data-testid="cutlist">
             <div className="mb-3.5 flex items-center justify-between gap-2">
-                <h2 className="text-[15px] font-semibold">Cut list</h2>
+                <h2 className="text-[15px] font-semibold whitespace-nowrap">Cut list</h2>
                 <div className="flex items-center gap-2">{props.actions?.(cutList)}</div>
             </div>
 
@@ -302,7 +302,7 @@ export function CutListPanel(props: CutListPanelProps) {
                 )}
                 {/* A sheet much bigger than the job is offcut you keep, not waste: say so, and why. */}
                 <Stat
-                    label={advice.length > 0 ? 'Offcut' : 'Waste'}
+                    label="Offcut"
                     value={pct(cutList.totals.wastePercent)}
                     tone={advice.length > 0 ? 'warn' : undefined}
                 />
@@ -541,7 +541,7 @@ export function CutListPanel(props: CutListPanelProps) {
                         ))}
                     </div>
                     <button
-                        className="text-accent ml-auto text-xs font-semibold hover:underline"
+                        className="text-accent ml-auto min-h-6 text-xs font-semibold hover:underline"
                         data-testid="cutlist-print"
                         title="Print the sheet and board layouts and the checklist, without the rest of the plan"
                         onClick={() => setPrinting((n) => n + 1)}
@@ -591,7 +591,7 @@ export function CutListPanel(props: CutListPanelProps) {
                         <SectionHeading>Hardware</SectionHeading>
                         {!readonly && (
                             <button
-                                className="text-accent mb-2 text-xs font-semibold"
+                                className="text-accent mb-2 min-h-6 text-xs font-semibold"
                                 aria-pressed={pricing}
                                 data-testid="hardware-prices-toggle"
                                 onClick={() => {
@@ -660,7 +660,7 @@ export function CutListPanel(props: CutListPanelProps) {
             {steps.length > 0 && (
                 <div className="mb-4" data-testid="cutlist-assembly">
                     <button
-                        className="mb-2 flex w-full items-center text-left"
+                        className="mb-2 flex min-h-6 w-full items-center text-left"
                         aria-expanded={assemblyOpen}
                         onClick={() => setAssemblyOpen(!assemblyOpen)}
                         data-testid="cutlist-assembly-toggle"
@@ -744,7 +744,7 @@ export function CutListPanel(props: CutListPanelProps) {
             {toolList.length > 0 && (
                 <div className="mb-4" data-testid="cutlist-tools">
                     <button
-                        className="mb-2 flex w-full items-center text-left"
+                        className="mb-2 flex min-h-6 w-full items-center text-left"
                         aria-expanded={toolsOpen}
                         onClick={() => setToolsOpen(!toolsOpen)}
                         data-testid="cutlist-tools-toggle"
@@ -788,7 +788,7 @@ export function CutListPanel(props: CutListPanelProps) {
             {work.parts.length > 0 && (
                 <div className="mb-4" data-testid="cutlist-joinery">
                     <button
-                        className="mb-2 flex w-full items-center text-left"
+                        className="mb-2 flex min-h-6 w-full items-center text-left"
                         aria-expanded={joineryOpen}
                         onClick={() => setJoineryOpen(!joineryOpen)}
                         data-testid="cutlist-joinery-toggle"
@@ -906,7 +906,7 @@ export function CutListPanel(props: CutListPanelProps) {
                                             disabled={blocked !== null}
                                             title={blocked ?? 'Remove this material'}
                                             data-testid={`material-delete-${material.id}`}
-                                            className="text-muted enabled:hover:bg-danger/15 enabled:hover:text-danger-fg flex-none rounded px-1.5 py-0.5 text-xs disabled:cursor-not-allowed disabled:opacity-30"
+                                            className="text-muted enabled:hover:bg-danger/15 enabled:hover:text-danger-fg flex min-h-6 flex-none items-center rounded px-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-30"
                                             aria-label="Remove this material"
                                             onClick={() => props.onDeleteMaterial?.(material.id)}
                                         >
