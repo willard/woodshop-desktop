@@ -15,6 +15,7 @@ All notable changes to Woodshop are listed here. The format follows
 - In the dark theme, checkboxes and scrollbars are dark instead of white.
 - A part's name on a sheet layout fits its piece: it shrinks, or turns to run up a tall narrow
   one, instead of running off both ends.
+- In the light theme, sheet layouts are drawn light instead of dark.
 
 ## [0.1.6] — 2026-12-21
 
