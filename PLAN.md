@@ -916,7 +916,7 @@ the owner to check, as computer use of the app is declined.
   what it takes, Choose a size). Published 2026-12-15.
 - **Release v0.1.6.** Prepared (2026-12-21), on the owner's go, the same way. It ships formats 1.24
   and 1.25 (face veneers, a finish per part), the wood and hardware remodel, the two Blum CLIP
-  hinges, and the template audit. Done once the draft release for the tag `v0.1.6` is published.
+  hinges, and the template audit. Published 2026-12-22.
 
 ### 7c. Bigger bets (owner decides first)
 
