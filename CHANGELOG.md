@@ -35,6 +35,11 @@ All notable changes to Woodshop are listed here. The format follows
 
 ### Changed
 
+- The editor fits a narrow window better: Undo and Redo stay on the toolbar, Parts and the view tools
+  move into its overflow menu, and the side panel is narrower.
+- The export menu is grouped, and the HTML export is called "3D plan". The cut list always
+  says "Offcut" where it sometimes said "Waste".
+- "Start from a template" is the main button on the projects page once you have projects.
 - Drawer slides, casters, catches, lid stays, plates, braces, latches and hooks are modelled
   properly instead of as plain blocks:
   - Side-mount and undermount slides are three nested members, and the middle one pulls out half
@@ -92,6 +97,10 @@ All notable changes to Woodshop are listed here. The format follows
 
 ### Fixed
 
+- Dialogs take the keyboard focus when they open, keep Tab inside, and give the focus back when they
+  close; screen readers announce them by their heading. The design check panel closes on Escape or a
+  click elsewhere, and small text links are easier to hit.
+- Shortcuts are written with Ctrl, Shift and Alt on Windows and Linux.
 - **Make a drawer** left no room under the box, so the drawer rubbed on the case. It now leaves 1/4"
   under the bottom and 1/2" over the sides, and its bottom screws bite 3/4" of the sides.
 - The templates, after checking every one for fit. The four with drawers no longer rub. The bed
