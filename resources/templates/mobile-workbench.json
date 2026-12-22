@@ -332,6 +332,150 @@
       ]
     },
     {
+      "id": "p_block_fl",
+      "name": "Caster Block Front-Left",
+      "materialId": "mat_2x4",
+      "size": {
+        "l": 2.35,
+        "w": 3.5
+      },
+      "grainAxis": "l",
+      "transform": {
+        "pos": [
+          -33,
+          5.075,
+          13.5
+        ],
+        "rot": [
+          0,
+          0,
+          90
+        ]
+      },
+      "qty": 1,
+      "ops": [
+        {
+          "type": "screws",
+          "face": "back",
+          "axis": "w",
+          "offset": 1.175,
+          "count": 2,
+          "from": 0.875,
+          "to": 2.625,
+          "gauge": "#8",
+          "length": 2.5
+        }
+      ]
+    },
+    {
+      "id": "p_block_fr",
+      "name": "Caster Block Front-Right",
+      "materialId": "mat_2x4",
+      "size": {
+        "l": 2.35,
+        "w": 3.5
+      },
+      "grainAxis": "l",
+      "transform": {
+        "pos": [
+          33,
+          5.075,
+          13.5
+        ],
+        "rot": [
+          0,
+          0,
+          90
+        ]
+      },
+      "qty": 1,
+      "ops": [
+        {
+          "type": "screws",
+          "face": "back",
+          "axis": "w",
+          "offset": 1.175,
+          "count": 2,
+          "from": 0.875,
+          "to": 2.625,
+          "gauge": "#8",
+          "length": 2.5
+        }
+      ]
+    },
+    {
+      "id": "p_block_bl",
+      "name": "Caster Block Back-Left",
+      "materialId": "mat_2x4",
+      "size": {
+        "l": 2.35,
+        "w": 3.5
+      },
+      "grainAxis": "l",
+      "transform": {
+        "pos": [
+          -33,
+          5.075,
+          -13.5
+        ],
+        "rot": [
+          0,
+          0,
+          90
+        ]
+      },
+      "qty": 1,
+      "ops": [
+        {
+          "type": "screws",
+          "face": "front",
+          "axis": "w",
+          "offset": 1.175,
+          "count": 2,
+          "from": 0.875,
+          "to": 2.625,
+          "gauge": "#8",
+          "length": 2.5
+        }
+      ]
+    },
+    {
+      "id": "p_block_br",
+      "name": "Caster Block Back-Right",
+      "materialId": "mat_2x4",
+      "size": {
+        "l": 2.35,
+        "w": 3.5
+      },
+      "grainAxis": "l",
+      "transform": {
+        "pos": [
+          33,
+          5.075,
+          -13.5
+        ],
+        "rot": [
+          0,
+          0,
+          90
+        ]
+      },
+      "qty": 1,
+      "ops": [
+        {
+          "type": "screws",
+          "face": "front",
+          "axis": "w",
+          "offset": 1.175,
+          "count": 2,
+          "from": 0.875,
+          "to": 2.625,
+          "gauge": "#8",
+          "length": 2.5
+        }
+      ]
+    },
+    {
       "id": "p_apron_front",
       "name": "Front Apron",
       "materialId": "mat_2x4",
@@ -833,11 +977,39 @@
       "hostPartId": "p_shelf",
       "insertPartId": "p_rail_back",
       "opRef": 1
+    },
+    {
+      "id": "j_block_fl",
+      "type": "screw",
+      "hostPartId": "p_block_fl",
+      "insertPartId": "p_leg_fl",
+      "opRef": 0
+    },
+    {
+      "id": "j_block_fr",
+      "type": "screw",
+      "hostPartId": "p_block_fr",
+      "insertPartId": "p_leg_fr",
+      "opRef": 0
+    },
+    {
+      "id": "j_block_bl",
+      "type": "screw",
+      "hostPartId": "p_block_bl",
+      "insertPartId": "p_leg_bl",
+      "opRef": 0
+    },
+    {
+      "id": "j_block_br",
+      "type": "screw",
+      "hostPartId": "p_block_br",
+      "insertPartId": "p_leg_br",
+      "opRef": 0
     }
   ],
   "meta": {
     "difficulty": "intermediate",
-    "notes": "A 72 × 36 plywood-topped workbench on a 2x4 frame with a lower shelf, rolling on four 3\" locking casters. The legs are cut short by the casters' height, so the top stays at a 34\" working height.",
+    "notes": "A 72 × 36 plywood-topped workbench on a 2x4 frame with a lower shelf, rolling on four 3\" locking casters. A 2x4 block inside the foot of each leg, tight under the end rail, gives the caster's plate its full bearing. The legs are cut short by the casters' height, so the top stays at a 34\" working height.",
     "tags": [
       "shop",
       "workbench",
@@ -851,7 +1023,7 @@
       "partId": "p_leg_fl",
       "side": "w0",
       "x": 1.75,
-      "y": 0.75
+      "y": 0
     },
     {
       "id": "hw_caster_fr",
@@ -859,7 +1031,7 @@
       "partId": "p_leg_fr",
       "side": "w0",
       "x": 1.75,
-      "y": 0.75
+      "y": 0
     },
     {
       "id": "hw_caster_bl",
@@ -867,7 +1039,7 @@
       "partId": "p_leg_bl",
       "side": "w0",
       "x": 1.75,
-      "y": 0.75
+      "y": 1.5
     },
     {
       "id": "hw_caster_br",
@@ -875,7 +1047,7 @@
       "partId": "p_leg_br",
       "side": "w0",
       "x": 1.75,
-      "y": 0.75
+      "y": 1.5
     }
   ]
 }

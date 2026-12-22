@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { itemName, type HardwareItem } from '@/hardware/catalog';
 import { buildHardwareGeometry } from '@/engine/geometry/hardwareModels';
-import { createHardwareMaterial } from '@/engine/geometry/movableHardware';
+import { createHardwareMaterial, dressed } from '@/engine/geometry/movableHardware';
 
 export function HardwarePreview({ item, className = '' }: { item: HardwareItem | null; className?: string }) {
     const canvas = useRef<HTMLCanvasElement>(null);
@@ -33,7 +33,7 @@ export function HardwarePreview({ item, className = '' }: { item: HardwareItem |
 
         const geometry = buildHardwareGeometry(item.model);
         const material = createHardwareMaterial();
-        const piece = new THREE.Mesh(geometry, material);
+        const piece = new THREE.Mesh(geometry, dressed(geometry, material));
         // Stand it up as it would sit on a door front: mounting surface behind, facing the viewer.
         scene.add(piece);
 

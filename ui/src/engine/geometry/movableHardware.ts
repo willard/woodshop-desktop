@@ -8,6 +8,7 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { Trim } from './hardwarePrimitives';
 
 /** A butt hinge's barrel length — the visible bit down the edge of a door. */
 export const HINGE_LENGTH = 2;
@@ -71,6 +72,35 @@ export const FINISH_LOOKS: Record<Finish, { color: number; metalness: number; ro
     brass: { color: 0xd1a54a, metalness: 0.9, roughness: 0.32 },
     bronze: { color: 0x5a3e2b, metalness: 0.7, roughness: 0.5 },
 };
+
+/** What isn't metal on a piece of hardware: tyres and dampers, nylon rollers, a rope handle. */
+const TRIM_LOOKS: Record<Trim, { color: number; metalness: number; roughness: number }> = {
+    rubber: { color: 0x2a2a2d, metalness: 0, roughness: 0.75 },
+    white: { color: 0xe9e6dd, metalness: 0, roughness: 0.55 },
+    rope: { color: 0xb79a6b, metalness: 0, roughness: 0.95 },
+};
+const trimMaterials = new Map<Trim, THREE.MeshStandardMaterial>();
+
+/**
+ * The materials for a piece of hardware: its metal, or one material a group when some of it is
+ * rubber, nylon or rope (`merge` in hardwarePrimitives.ts). The finish only changes the metal.
+ */
+export function dressed(
+    geometry: THREE.BufferGeometry,
+    metal: THREE.Material,
+): THREE.Material | THREE.Material[] {
+    const trims = geometry.userData.trims as (Trim | null)[] | undefined;
+    if (trims === undefined) return metal;
+    return trims.map((trim) => {
+        if (trim === null) return metal;
+        let material = trimMaterials.get(trim);
+        if (material === undefined) {
+            material = new THREE.MeshStandardMaterial(TRIM_LOOKS[trim]);
+            trimMaterials.set(trim, material);
+        }
+        return material;
+    });
+}
 
 /** One material per finish, shared by every piece in it. */
 export function hardwareMaterials(): (finish?: Finish) => THREE.MeshStandardMaterial {

@@ -200,20 +200,26 @@ mod tests {
                 "minDoor",
             ],
         ),
-        ("slide", &["mount", "height", "thickness"]),
-        ("caster", &["wheel", "height", "plate", "swivel", "brake"]),
+        ("slide", &["mount", "height", "thickness", "softClose", "roller"]),
+        ("caster", &["wheel", "height", "plate", "stem", "swivel", "brake"]),
         ("leveler", &["base", "height", "stem"]),
         ("cornerBracket", &["leg", "width", "thickness"]),
         ("foldingBracket", &["arm", "leg", "width", "thickness", "load"]),
         ("flatPlate", &["length", "width", "thickness"]),
+        ("figureEight", &["length", "width", "smallEnd", "thickness"]),
+        ("legPlate", &["length", "width", "thickness", "angle"]),
+        ("shelfStandard", &["length", "width", "thickness"]),
         ("shelfPin", &["diameter", "length"]),
         ("barrelBolt", &["length", "width", "projection"]),
         ("hasp", &["length", "width", "projection"]),
         ("toggleLatch", &["length", "width", "projection"]),
         ("block", &["length", "width", "projection"]),
-        ("lidStay", &["length", "width", "projection"]),
+        ("magneticCatch", &["length", "width", "projection"]),
+        ("rollerCatch", &["length", "width", "projection"]),
+        ("ropeCleat", &["length", "width", "projection"]),
+        ("lidStay", &["length", "width", "projection", "piston", "chain"]),
         ("chestHandle", &["width", "height", "projection"]),
-        ("hook", &["height", "width", "projection", "double"]),
+        ("hook", &["height", "width", "projection", "double", "screwIn"]),
         (
             "tote",
             &[
@@ -230,7 +236,17 @@ mod tests {
             ],
         ),
     ];
-    const FLAGS: &[&str] = &["square", "swivel", "brake", "double"];
+    const FLAGS: &[&str] = &[
+        "square",
+        "swivel",
+        "brake",
+        "double",
+        "softClose",
+        "roller",
+        "piston",
+        "chain",
+        "screwIn",
+    ];
 
     #[test]
     fn every_model_uses_its_shapes_fields() {

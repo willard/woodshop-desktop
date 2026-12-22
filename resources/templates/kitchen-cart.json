@@ -66,14 +66,14 @@
       "name": "Leg FL",
       "materialId": "maple_8_4",
       "size": {
-        "l": 31.35,
+        "l": 31.375,
         "w": 1.5
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -13.25,
-          19.575,
+          19.5625,
           8.25
         ],
         "rot": [
@@ -89,14 +89,14 @@
       "name": "Leg FR",
       "materialId": "maple_8_4",
       "size": {
-        "l": 31.35,
+        "l": 31.375,
         "w": 1.5
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           13.25,
-          19.575,
+          19.5625,
           8.25
         ],
         "rot": [
@@ -112,14 +112,14 @@
       "name": "Leg BL",
       "materialId": "maple_8_4",
       "size": {
-        "l": 31.35,
+        "l": 31.375,
         "w": 1.5
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           -13.25,
-          19.575,
+          19.5625,
           -8.25
         ],
         "rot": [
@@ -135,14 +135,14 @@
       "name": "Leg BR",
       "materialId": "maple_8_4",
       "size": {
-        "l": 31.35,
+        "l": 31.375,
         "w": 1.5
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           13.25,
-          19.575,
+          19.5625,
           -8.25
         ],
         "rot": [
@@ -785,32 +785,32 @@
   ],
   "hardware": [
     {
-      "id": "hw_caster_locking_3in_1",
-      "item": "caster.locking-3in",
+      "id": "hw_caster_stem_1",
+      "item": "caster.stem-locking-3in",
       "partId": "p_leg_fl",
       "side": "w0",
       "x": 0.75,
       "y": 0.75
     },
     {
-      "id": "hw_caster_locking_3in_2",
-      "item": "caster.locking-3in",
+      "id": "hw_caster_stem_2",
+      "item": "caster.stem-locking-3in",
       "partId": "p_leg_fr",
       "side": "w0",
       "x": 0.75,
       "y": 0.75
     },
     {
-      "id": "hw_caster_locking_3in_3",
-      "item": "caster.locking-3in",
+      "id": "hw_caster_stem_3",
+      "item": "caster.stem-locking-3in",
       "partId": "p_leg_bl",
       "side": "w0",
       "x": 0.75,
       "y": 0.75
     },
     {
-      "id": "hw_caster_locking_3in_4",
-      "item": "caster.locking-3in",
+      "id": "hw_caster_stem_4",
+      "item": "caster.stem-locking-3in",
       "partId": "p_leg_br",
       "side": "w0",
       "x": 0.75,
@@ -819,7 +819,7 @@
   ],
   "meta": {
     "difficulty": "intermediate",
-    "notes": "A 30 × 20 rolling kitchen cart at counter height (36\"), with a lower shelf. Maple frame, birch-plywood top, on four 3\" locking casters; the legs are cut short by the casters' height.",
+    "notes": "A 30 × 20 rolling kitchen cart at counter height (36\"), with a lower shelf. Maple frame, birch-plywood top, on four 3\" locking stem casters; the legs are cut short by the casters' height. Each caster's stem pushes into a 7/16\" hole, 1 1/2\" deep, drilled up the middle of the leg's end.",
     "tags": [
       "kitchen",
       "cart",

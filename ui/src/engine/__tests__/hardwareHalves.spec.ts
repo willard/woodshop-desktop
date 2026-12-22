@@ -167,7 +167,9 @@ describe('drawer slides in two members', () => {
         const spec = template('nightstand');
         const drawer = spec.movables![0];
         const group = buildSpecGroup(spec);
-        const rails = pieces(group).filter((p) => p.object.userData.hardware === 'slideRail');
+        const rails = pieces(group).filter(
+            (p) => p.object.userData.hardware === 'slideRail' && !p.object.userData.slideMiddle,
+        );
         const fixed = rails.filter((p) => p.object.userData.cabinetHalf === true);
         const moving = rails.filter((p) => p.object.userData.cabinetHalf !== true);
         expect(fixed).toHaveLength(2);

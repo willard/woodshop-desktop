@@ -177,16 +177,16 @@
     {
       "id": "p_hook_rail",
       "name": "Hook Rail",
-      "materialId": "pine_1x4",
+      "materialId": "pine_1x8",
       "size": {
         "l": 22.5,
-        "w": 3.5
+        "w": 7.25
       },
       "grainAxis": "l",
       "transform": {
         "pos": [
           0,
-          1.75,
+          3.625,
           -3.25
         ],
         "rot": [
@@ -200,9 +200,9 @@
           "type": "pocketHoles",
           "face": "back",
           "edge": "w0",
-          "count": 2,
-          "from": 0.875,
-          "to": 2.625,
+          "count": 3,
+          "from": 1,
+          "to": 6.25,
           "thread": "coarse",
           "length": 1.25
         },
@@ -210,9 +210,9 @@
           "type": "pocketHoles",
           "face": "back",
           "edge": "w1",
-          "count": 2,
-          "from": 0.875,
-          "to": 2.625,
+          "count": 3,
+          "from": 1,
+          "to": 6.25,
           "thread": "coarse",
           "length": 1.25
         }
@@ -292,7 +292,8 @@
       "partId": "p_hook_rail",
       "side": "front",
       "x": 5.625,
-      "y": 1.75
+      "y": 3.625,
+      "rot": 90
     },
     {
       "id": "hw_hook_coat_double_2",
@@ -300,7 +301,8 @@
       "partId": "p_hook_rail",
       "side": "front",
       "x": 11.25,
-      "y": 1.75
+      "y": 3.625,
+      "rot": 90
     },
     {
       "id": "hw_hook_coat_double_3",
@@ -308,7 +310,8 @@
       "partId": "p_hook_rail",
       "side": "front",
       "x": 16.875,
-      "y": 1.75
+      "y": 3.625,
+      "rot": 90
     }
   ],
   "meta": {

@@ -102,11 +102,15 @@ Drawer slides, cut to the drawer's depth.
 - `height`: of the rail.
 - `thickness`: of the rail. For side-mount slides this is the gap each side of the drawer box,
   and the design check uses it.
+- `softClose`: `true` for a side-mount slide with a damper at the back.
+- `roller`: `true` for an epoxy-coated slide on two nylon rollers instead of ball bearings.
 
 #### `caster`
 - `wheel`: wheel diameter.
 - `height`: from the mounting plate to the floor. This is what it adds under the piece.
 - `plate`: width of the mounting plate.
+- `stem`: diameter of the stem, for one that pushes into the end of a leg instead of having a
+  plate; its `height` is from the end of the leg to the floor.
 - `swivel`: `true` for a swivel caster.
 - `brake`: `true` for one that locks.
 
@@ -128,19 +132,37 @@ surface along the item's length, its top at the far end, the arm standing out fr
 - `load`: the maker's rating for a pair, in pounds, spread over the arm.
 
 #### `flatPlate`
-Mending plates and shelf standards.
+Mending plates, with rounded ends and countersunk screws.
 - `length`, `width`, `thickness`.
+
+#### `figureEight`
+A tabletop fastener: two discs joined, the larger screwed to the apron.
+- `length`: overall.
+- `width`: across the larger disc; `smallEnd`: across the smaller.
+- `thickness`: of the steel.
+
+#### `legPlate`
+A plate that takes a leg's hanger bolt at an angle.
+- `length`, `width`, `thickness`: of the plate.
+- `angle`: how far the leg leans, in degrees.
+
+#### `shelfStandard`
+A channel slotted every 1/2" for shelf clips.
+- `length`, `width`; `thickness`: how far it stands off the side.
 
 #### `shelfPin`
 - `diameter`: of the hole it fits.
 - `length`: overall; about half goes in the hole.
 
-#### `barrelBolt`, `hasp`, `toggleLatch`, `block`, `lidStay`
-A hasp and a toggle latch are drawn closed, across the joint: the latch from the −X end, its
-staple or keeper in the last quarter toward +X, on the other part.
+#### `barrelBolt`, `hasp`, `toggleLatch`, `magneticCatch`, `rollerCatch`, `ropeCleat`, `block`, `lidStay`
+A barrel bolt, a hasp and a toggle latch are drawn closed, across the joint: the latch from the −X
+end, its staple or keeper in the last quarter toward +X, on the other part. A `block` is a plain
+box, for an item no other shape fits.
 - `length`: along the item.
 - `width`: across it.
 - `projection`: from the surface.
+- `piston`: `true` for a lid stay that is a damped strut; `chain`: `true` for a lid chain. With
+  neither, a lid stay is two arms on a friction knuckle.
 
 #### `tote`
 A storage tote, in the `props` category with `"prop": true`: shown with a piece (on a tote rack)
@@ -162,6 +184,7 @@ but never built, listed or counted. Drawn standing on its bottom, length along X
 - `width`: across it.
 - `projection`: how far the hook reaches.
 - `double`: `true` for a second, shorter hook.
+- `screwIn`: `true` for a bent wire that screws straight into the wood, with no plate.
 
 A new shape needs a builder in `ui/src/engine/geometry/hardwareModels.ts` and a section here,
 which is a code change; open an issue first.

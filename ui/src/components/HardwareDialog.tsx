@@ -41,6 +41,12 @@ export function keySize(item: HardwareItem): string {
             case 'hasp':
             case 'toggleLatch':
             case 'block':
+            case 'shelfStandard':
+            case 'figureEight':
+            case 'legPlate':
+            case 'magneticCatch':
+            case 'rollerCatch':
+            case 'ropeCleat':
                 return [inches('length') && `${inches('length')} long`];
             case 'caster':
                 return [

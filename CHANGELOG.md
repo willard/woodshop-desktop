@@ -8,6 +8,7 @@ All notable changes to Woodshop are listed here. The format follows
 
 ### Added
 
+- A 3" locking stem caster (`caster.stem-locking-3in`), for legs too narrow for a plate.
 - A CLIP 100° full-overlay hinge (`hinge.blum-clip-100-fo`), drawn like a common clip-on
   concealed hinge (a cross-shaped plate with four screws, a box arm with two adjusting screws and
   a square window, a U-channel link with a bar sliding in it, a flange beside the cup). The
@@ -39,6 +40,12 @@ All notable changes to Woodshop are listed here. The format follows
   always drew on it, and the hardware list names that hinge. Existing designs with such a door
   gain its cup holes.
 - A door too short for two hinges is drawn with one and lists one.
+- The Entry Shelf's coat hooks were mounted sideways, being taller than their rail. They now hang
+  upright on a rail cut from the same 1x8 as the shelf.
+- The Kitchen Cart rolls on stem casters, since a caster plate is wider than its 1 1/2" legs and
+  the screws would have missed them.
+- The Mobile Workbench has a 2x4 block inside the foot of each leg, so its caster plates bear on
+  wood all over instead of overhanging a 1 1/2" edge.
 - The Record Stand (dado) template's door sits inside its opening, so it has inset hinges and a
   1/16" gap each side.
 - Screws driven through a face showed as an empty black ring: the screw head's faces pointed
@@ -46,6 +53,18 @@ All notable changes to Woodshop are listed here. The format follows
 
 ### Changed
 
+- Drawer slides, casters, catches, lid stays, plates, braces, latches and hooks are modelled
+  properly instead of as plain blocks:
+  - Side-mount and undermount slides are three nested members, and the middle one pulls out half
+    as far as the drawer. Bottom-mount slides run on two nylon rollers.
+  - Casters have a rubber tyre, a hub on an axle, a tapered fork, a ball race on swivel ones and a
+    brake pedal on locking ones.
+  - Lid stays are a damped strut or two arms on a friction knuckle, and a lid chain is links.
+  - Magnetic and roller catches, the rope cleat, the figure-8 fastener, the angled leg plate and
+    the slotted shelf standard each have a shape of their own.
+  - Cup pulls are a hollow hood; square knobs, corner braces, mending plates, barrel bolts, hasps,
+    chest handles and hooks have rounded edges, screws and the depth the catalog gives.
+  Rubber, nylon and rope keep their own colour whatever finish the metal has.
 - The linter checks every concealed hinge against how far its door covers the side
   (`movable.hinge-overlay`), not only the Blum CLIP: a full-overlay hinge on an inset door, or
   an inset one on an overlay door, now warns.

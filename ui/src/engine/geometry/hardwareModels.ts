@@ -10,109 +10,23 @@
  * caster has a plate, a fork and a wheel) — not to reproduce a manufacturer's casting.
  */
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { HardwareModel } from '@/hardware/catalog';
-
-type Axis = 'x' | 'y' | 'z';
-
-/** A box of the given size centred at (x, y, z). */
-function box(sx: number, sy: number, sz: number, x = 0, y = 0, z = 0): THREE.BufferGeometry {
-    return new THREE.BoxGeometry(sx, sy, sz).translate(x, y, z);
-}
-
-/** A cylinder of radius `r` and length `len` along `axis`, centred at (x, y, z). */
-function cyl(r: number, len: number, axis: Axis, x = 0, y = 0, z = 0, segments = 16): THREE.BufferGeometry {
-    const g = new THREE.CylinderGeometry(r, r, len, segments);
-    if (axis === 'x') g.rotateZ(Math.PI / 2);
-    if (axis === 'z') g.rotateX(Math.PI / 2);
-    return g.translate(x, y, z);
-}
-
-/** Half a torus standing on the surface: feet at x = ±radius, crown at z = `height`. */
-function arch(radius: number, tube: number, height: number): THREE.BufferGeometry {
-    const g = new THREE.TorusGeometry(radius, tube, 8, 20, Math.PI);
-    g.rotateX(Math.PI / 2); // the arc now rises along +Z
-    g.scale(1, 1, height / (radius + tube));
-    return g;
-}
-
-function merge(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
-    // Primitives differ in whether they are indexed; merging needs them alike.
-    const flat = parts.map((p) => (p.index ? p.toNonIndexed() : p));
-    const merged = mergeGeometries(flat, false) ?? new THREE.BoxGeometry(0.5, 0.5, 0.5);
-    for (const p of parts) p.dispose();
-    for (const f of flat) f.dispose();
-    return merged;
-}
-
-const num = (model: HardwareModel, key: string, fallback: number): number => {
-    const v = model[key];
-    return typeof v === 'number' && Number.isFinite(v) ? v : fallback;
-};
-
-/** Sheet-metal thickness for leaves, plates and brackets. */
-const PLATE = 0.08;
-
-/** A flat outline as sheet metal: extruded PLATE thick, from the surface out (+Z). */
-function plate(shape: THREE.Shape): THREE.BufferGeometry {
-    return new THREE.ExtrudeGeometry(shape, { depth: PLATE, bevelEnabled: false, curveSegments: 8 });
-}
-
-/** A rectangle from (x0, y0) to (x1, y1) with its corners rounded by `r`. */
-function roundedRect(x0: number, y0: number, x1: number, y1: number, r: number): THREE.Shape {
-    const s = new THREE.Shape();
-    s.moveTo(x0 + r, y0);
-    s.lineTo(x1 - r, y0);
-    s.absarc(x1 - r, y0 + r, r, -Math.PI / 2, 0, false);
-    s.lineTo(x1, y1 - r);
-    s.absarc(x1 - r, y1 - r, r, 0, Math.PI / 2, false);
-    s.lineTo(x0 + r, y1);
-    s.absarc(x0 + r, y1 - r, r, Math.PI / 2, Math.PI, false);
-    s.lineTo(x0, y0 + r);
-    s.absarc(x0 + r, y0 + r, r, Math.PI, Math.PI * 1.5, false);
-    return s;
-}
-
-/**
- * A countersunk flat-head screw, flush with the metal at `z`: the cone sits in its countersink, so
- * only a slightly domed disc shows. `facing` is the way the head looks out from the surface.
- */
-function flatHead(x: number, y: number, z: number, facing: 'z' | '-x' = 'z', r = 0.1): THREE.BufferGeometry {
-    const g = new THREE.CylinderGeometry(r * 0.8, r, 0.025, 16);
-    if (facing === 'z') return g.rotateX(Math.PI / 2).translate(x, y, z + 0.0125);
-    return g.rotateZ(Math.PI / 2).translate(x - 0.0125, y, z);
-}
-
-/** A round hole of radius `r` at (x, y), for an outline's `holes`. */
-function circle(x: number, y: number, r: number): THREE.Path {
-    const p = new THREE.Path();
-    p.absarc(x, y, r, 0, Math.PI * 2, true);
-    return p;
-}
-
-/** A rectangular hole from (x0, y0) to (x1, y1), for an outline's `holes`. */
-function rectPath(x0: number, y0: number, x1: number, y1: number): THREE.Path {
-    const p = new THREE.Path();
-    p.moveTo(x0, y0);
-    p.lineTo(x0, y1);
-    p.lineTo(x1, y1);
-    p.lineTo(x1, y0);
-    p.closePath();
-    return p;
-}
-
-/** A slot `length` long and `width` wide, centred on (x, y) and running along y. */
-function slotPath(x: number, y: number, length: number, width: number): THREE.Path {
-    const r = width / 2;
-    const half = length / 2 - r;
-    const p = new THREE.Path();
-    p.moveTo(x + r, y - half);
-    p.absarc(x, y - half, r, 0, -Math.PI, true);
-    p.lineTo(x - r, y + half);
-    p.absarc(x, y + half, r, Math.PI, 0, true);
-    p.closePath();
-    return p;
-}
+import { FITTINGS } from './hardwareFittings';
+import {
+    PLATE,
+    arch,
+    box,
+    circle,
+    cyl,
+    flatHead,
+    merge,
+    num,
+    plate,
+    rectPath,
+    roundedRect,
+    slotPath,
+} from './hardwarePrimitives';
+import { slideParts } from './slideModels';
 
 /** A flat outline `depth` thick lying against a wall at x = `wall`, standing out toward −X. */
 function wallPlate(shape: THREE.Shape, wall: number, depth: number): THREE.BufferGeometry {
@@ -176,13 +90,34 @@ function wholeHinge(m: HardwareModel, length?: number): THREE.BufferGeometry[] {
 type Builder = (m: HardwareModel, length?: number) => THREE.BufferGeometry[];
 
 const BUILDERS: Record<string, Builder> = {
+    ...FITTINGS,
+
+    slide: (m, length) => {
+        const { fixed, middle, moving } = slideParts(m, length ?? 12, 1);
+        return [...fixed, ...middle, ...moving];
+    },
+
     knob: (m) => {
         const d = num(m, 'diameter', 1.25);
         const p = num(m, 'projection', 1.1);
-        const post = cyl(d * 0.18, p * 0.55, 'z', 0, 0, p * 0.275);
         if (m.square === true) {
-            return [post, box(d, d, p * 0.45, 0, 0, p * 0.775)];
+            // A block with its arrises eased, on a square neck that flares to a foot on the wood.
+            const ease = 0.06;
+            const half = d / 2 - ease;
+            const head = new THREE.ExtrudeGeometry(roundedRect(-half, -half, half, half, 0.05), {
+                depth: p * 0.4 - 2 * ease,
+                bevelThickness: ease,
+                bevelSize: ease,
+                bevelSegments: 3,
+                curveSegments: 4,
+            }).translate(0, 0, p * 0.6 + ease);
+            const neck = new THREE.CylinderGeometry(d * 0.24, d * 0.36, p * 0.62, 4)
+                .rotateY(Math.PI / 4)
+                .rotateX(Math.PI / 2)
+                .translate(0, 0, p * 0.31);
+            return [neck, head];
         }
+        const post = cyl(d * 0.18, p * 0.55, 'z', 0, 0, p * 0.275);
         const head = new THREE.SphereGeometry(d / 2, 16, 12)
             .scale(1, 1, (p * 0.5) / d)
             .translate(0, 0, p * 0.75);
@@ -204,49 +139,12 @@ const BUILDERS: Record<string, Builder> = {
         return [arch(c / 2, d / 2, num(m, 'projection', 1.2))];
     },
 
-    cupPull: (m) => {
-        const w = num(m, 'width', 3.75);
-        const h = num(m, 'height', 1.4);
-        const p = num(m, 'projection', 0.9);
-        // A quarter-sphere hood: domed at the top and front, open underneath for fingers and
-        // at the back where it meets the wood. (theta 0..90° keeps y >= 0; phi 0..180° keeps z >= 0.)
-        const hood = new THREE.SphereGeometry(1, 24, 12, 0, Math.PI, 0, Math.PI / 2).scale(w / 2, h, p);
-        return [hood.translate(0, -h / 2, 0), box(w + 0.3, 0.22, PLATE, 0, h / 2, PLATE / 2)];
-    },
-
     // Hinges are drawn from their two halves (below), so the one-piece and the opening drawings
     // can never disagree.
     buttHinge: (m, length) => wholeHinge(m, length),
     pianoHinge: (m, length) => wholeHinge(m, length),
     teeHinge: (m) => wholeHinge(m),
     euroHinge: (m) => wholeHinge(m),
-
-    slide: (m, length) => {
-        const l = length ?? 12;
-        return [box(l, num(m, 'height', 1.77), num(m, 'thickness', 0.5), 0, 0, num(m, 'thickness', 0.5) / 2)];
-    },
-
-    caster: (m) => {
-        const wheel = num(m, 'wheel', 2);
-        const height = num(m, 'height', wheel * 1.3);
-        const plate = num(m, 'plate', wheel * 1.25);
-        const tread = wheel * 0.3;
-        const axleZ = height - wheel / 2;
-        // A swivel caster trails its wheel behind the kingpin.
-        const offset = m.swivel === true ? wheel * 0.28 : 0;
-        const cheek = (y: number) =>
-            box(wheel * 0.5, PLATE, axleZ + wheel * 0.12, offset, y, (axleZ + wheel * 0.12) / 2);
-        const parts = [
-            box(plate, plate * 0.8, 0.12, 0, 0, 0.06),
-            cheek(tread / 2 + PLATE),
-            cheek(-tread / 2 - PLATE),
-            cyl(wheel / 2, tread, 'y', offset, 0, axleZ, 24),
-        ];
-        if (m.swivel === true) parts.push(cyl(plate * 0.3, 0.3, 'z', 0, 0, 0.27, 20));
-        if (m.brake === true)
-            parts.push(box(wheel * 0.45, tread * 0.9, 0.12, offset + wheel * 0.55, 0, axleZ - wheel * 0.25));
-        return parts;
-    },
 
     leveler: (m) => {
         const base = num(m, 'base', 1.5);
@@ -258,19 +156,7 @@ const BUILDERS: Record<string, Builder> = {
         return parts;
     },
 
-    cornerBracket: (m) => {
-        const leg = num(m, 'leg', 2);
-        const w = num(m, 'width', 0.75);
-        const t = num(m, 'thickness', PLATE);
-        return [box(leg, w, t, leg / 2, 0, t / 2), box(t, w, leg, t / 2, 0, leg / 2)];
-    },
-
     foldingBracket: (m) => foldingBracketParts(m, 0),
-
-    flatPlate: (m) => {
-        const t = num(m, 'thickness', PLATE);
-        return [box(num(m, 'length', 2), num(m, 'width', 0.75), t, 0, 0, t / 2)];
-    },
 
     shelfPin: (m) => {
         const d = num(m, 'diameter', 0.25);
@@ -297,32 +183,6 @@ const BUILDERS: Record<string, Builder> = {
         ];
     },
 
-    barrelBolt: (m) => {
-        const l = num(m, 'length', 3);
-        const w = num(m, 'width', 1.1);
-        const p = num(m, 'projection', 0.55);
-        return [
-            box(l, w, PLATE, 0, 0, PLATE / 2),
-            cyl(p * 0.32, l * 1.15, 'x', l * 0.1, 0, p * 0.6),
-            cyl(p * 0.22, p * 0.9, 'z', -l * 0.15, 0, p * 0.75, 10),
-        ];
-    },
-
-    hasp: (m) => {
-        const l = num(m, 'length', 3);
-        const w = num(m, 'width', 1.25);
-        const p = num(m, 'projection', 0.35);
-        const staple = arch(w * 0.22, 0.06, p + 0.25)
-            .rotateZ(Math.PI / 2)
-            .translate(l * 0.3, 0, 0);
-        return [
-            box(l * 0.4, w, PLATE, -l * 0.3, 0, PLATE / 2),
-            box(l * 0.62, w * 0.62, PLATE, l * 0.16, 0, PLATE * 1.5),
-            cyl(0.1, w, 'y', -l * 0.1, 0, 0.1, 10),
-            staple,
-        ];
-    },
-
     toggleLatch: (m) => {
         // Closed, across the joint: the base and its lever folded flat from the -X end, the wire
         // loop running from the lever's pivot over the hook of the keeper, which sits in the last
@@ -345,39 +205,6 @@ const BUILDERS: Record<string, Builder> = {
     block: (m) => {
         const p = num(m, 'projection', 0.55);
         return [box(num(m, 'length', 1.8), num(m, 'width', 0.6), p, 0, 0, p / 2)];
-    },
-
-    lidStay: (m) => {
-        const l = num(m, 'length', 9);
-        const w = num(m, 'width', 0.9);
-        const p = num(m, 'projection', 0.7);
-        const end = (x: number) => box(w, w, p, x, 0, p / 2);
-        return [end(-l / 2 + w / 2), end(l / 2 - w / 2), box(l - w, w * 0.35, p * 0.4, 0, 0, p * 0.7)];
-    },
-
-    chestHandle: (m) => {
-        const w = num(m, 'width', 4);
-        const h = num(m, 'height', 2.2);
-        const p = num(m, 'projection', 1);
-        // A drop bail hanging below its pivots.
-        const bail = new THREE.TorusGeometry(w * 0.36, 0.11, 8, 20, Math.PI).rotateZ(Math.PI);
-        bail.scale(1, (h * 0.55) / (w * 0.36), 1).translate(0, h * 0.2, p * 0.55);
-        const lug = (x: number) => box(0.3, 0.3, p * 0.6, x, h * 0.2, p * 0.3);
-        return [box(w, h, PLATE, 0, 0, PLATE / 2), bail, lug(-w * 0.36), lug(w * 0.36)];
-    },
-
-    hook: (m) => {
-        const h = num(m, 'height', 3.2);
-        const w = num(m, 'width', 0.9);
-        const p = num(m, 'projection', 1.9);
-        const r = Math.min(w, 0.5) * 0.3;
-        const prong = (x: number, reach: number, lip: number) => [
-            cyl(r, reach, 'z', x, 0, reach / 2, 10),
-            cyl(r, lip, 'x', x + lip / 2, 0, reach, 10),
-        ];
-        const parts = [box(h, w, 0.12, 0, 0, 0.06), ...prong(-h * 0.3, p, h * 0.3)];
-        if (m.double === true) parts.push(...prong(h * 0.1, p * 0.55, h * 0.18));
-        return parts;
     },
 };
 

@@ -410,9 +410,12 @@ describe('movable hardware in the scene (spec 1.12)', () => {
         const colour = (finish?: 'brass') => {
             spec.movables![0] = { ...spec.movables![0], finish } as NonNullable<Spec['movables']>[number];
             const pieces = hardwareOf(buildSpecGroup(spec), 'p_drawer_front') as THREE.Mesh[];
+            // The metal comes first where a piece has rubber or nylon on it too.
             const of = (kind: string) =>
                 (
-                    pieces.find((h) => h.userData.hardware === kind)!.material as THREE.MeshStandardMaterial
+                    [
+                        pieces.find((h) => h.userData.hardware === kind)!.material,
+                    ].flat()[0] as THREE.MeshStandardMaterial
                 ).color.getHex();
             return { pull: of('knob'), rail: of('slideRail') };
         };
@@ -438,8 +441,10 @@ describe('movable hardware in the scene (spec 1.12)', () => {
         expect(under.found).toHaveLength(2);
         for (const rail of under.found) {
             expect(rail.position.y + 0.25).toBeCloseTo(16.75 - under.t / 2 - 19.75, 6);
-            // The drawer member: the inner half of the rail's section.
-            expect(Math.abs(rail.position.x)).toBeCloseTo(9.75 + under.t / 2 - 0.6 - 1.2 / 4, 6);
+            // It starts at the outside of the box and reaches in under it.
+            expect(Math.abs(rail.position.x)).toBeCloseTo(9.75 + under.t / 2, 6);
+            const reach = new THREE.Vector3(0, 0, 1).applyQuaternion(rail.quaternion);
+            expect(reach.x * Math.sign(rail.position.x)).toBeCloseTo(-1, 6);
         }
         const side = rails('slide.side-mount');
         for (const rail of side.found) expect(rail.position.y).toBe(0);

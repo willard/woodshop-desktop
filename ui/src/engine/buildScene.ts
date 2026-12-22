@@ -32,7 +32,8 @@ import { aabbFromPart } from './snapping';
 import { SHAPE_COLOURS, buildPropGeometry, buildShapeGeometry } from './geometry/propModels';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { findItem, mountFrame } from '@/hardware/catalog';
-import { hingeGeometry, knobGeometry, hardwareMaterials } from './geometry/movableHardware';
+import { dressed, hingeGeometry, knobGeometry, hardwareMaterials } from './geometry/movableHardware';
+import { slideMembers } from './geometry/slideModels';
 import { POCKET_ANGLE, pocketFits } from '../spec/fasteners';
 import { BLUM_OVERLAY, blumGroupMatrix, createDoorHinge, isBlumModel } from './blumHinge';
 import type { BlumClipHinge } from '../../../resources/js/hardware/blum-clip-hinge/blum-clip-hinge.js';
@@ -398,10 +399,8 @@ function addMountedHardware(
         }
         const thickness = materialsById.get(part.materialId)?.thickness ?? 0.75;
         const frame = mountFrame(part, thickness, mount);
-        const piece = new THREE.Mesh(
-            buildHardwareGeometry(findItem(mount.item)?.model),
-            materialFor(mount.finish),
-        );
+        const geometry = buildHardwareGeometry(findItem(mount.item)?.model);
+        const piece = new THREE.Mesh(geometry, dressed(geometry, materialFor(mount.finish)));
         orient(piece, frame.point, frame.along, frame.normal);
         // Quarter turns about the outward normal, which is the piece's own +Z.
         piece.rotateZ(((mount.rot ?? 0) * Math.PI) / 180);
@@ -444,21 +443,36 @@ function addMovableHardware(spec: Spec, meshesById: Map<string, THREE.Mesh>): vo
             let piece: THREE.Object3D;
             let fixed: THREE.Object3D | null = null;
 
-            if (placement.kind === 'slideRail') {
-                // The drawer member rides the box; the cabinet member beside it, a little taller,
-                // stays on the cabinet as the drawer pulls out of it. Sections as the item sets them.
-                const t = typeof item?.model.thickness === 'number' ? item.model.thickness : 0.2;
-                const h = typeof item?.model.height === 'number' ? item.model.height : 0.75;
-                const length = Math.max(placement.length ?? 1, 0.5);
-                const out = ((placement.side ?? 1) * t) / 4;
-                const shift = new THREE.Vector3(Math.cos(placement.spinZ), Math.sin(placement.spinZ), 0);
-                const centre = new THREE.Vector3(...placement.pos);
-                piece = new THREE.Mesh(new THREE.BoxGeometry(t / 2, h * 0.8, length), material);
-                piece.position.copy(centre).addScaledVector(shift, -out);
-                piece.rotation.z = placement.spinZ;
-                fixed = new THREE.Mesh(new THREE.BoxGeometry(t / 2, h, length), material);
-                fixed.position.copy(centre).addScaledVector(shift, out);
-                fixed.rotation.z = placement.spinZ;
+            if (placement.kind === 'slideRail' && item !== undefined) {
+                // The drawer member rides the box; the cabinet member stays on the cabinet as the
+                // drawer pulls out of it, and the one between goes half way (`updateHingeLinks`).
+                const t = typeof item.model.thickness === 'number' ? item.model.thickness : 0.5;
+                const side = placement.side ?? 1;
+                const out: Vec3 = [Math.cos(placement.spinZ) * side, Math.sin(placement.spinZ) * side, 0];
+                // Off the cabinet's face, pointing at the box: on an undermount slide `side` is
+                // still which side of the drawer it is on, so this holds for both.
+                const face: Vec3 = [
+                    placement.pos[0] + (out[0] * t) / 2,
+                    placement.pos[1] + (out[1] * t) / 2,
+                    placement.pos[2],
+                ];
+                // The slide's own +Y is its frame's (out of the cabinet) × (toward the front).
+                const y = new THREE.Vector3(...neg(out)).cross(new THREE.Vector3(0, 0, 1));
+                const upright = y.applyQuaternion(mesh.quaternion).y >= 0 ? 1 : -1;
+                const members = slideMembers(item.model, Math.max(placement.length ?? 1, 0.5), upright);
+                const place = (geometry: THREE.BufferGeometry): THREE.Mesh => {
+                    const member = new THREE.Mesh(geometry, dressed(geometry, material));
+                    orient(member, face, [0, 0, 1], neg(out));
+                    return member;
+                };
+                piece = place(members.moving);
+                fixed = place(members.fixed);
+                if (members.middle !== null) {
+                    const middle = new THREE.Mesh(members.middle, dressed(members.middle, material));
+                    middle.userData = { ...userData, slideMiddle: true };
+                    SLIDE_MIDDLES.set(middle, fixed);
+                    piece.add(middle);
+                }
             } else if (item !== undefined && placement.basis !== undefined && isBlumModel(item.model)) {
                 // The vendored Blum CLIP model, whole: its group hangs on the cabinet side, its cup
                 // rides its own door pivot, and the door follows the hinge (`openHingedDoors`).
@@ -605,14 +619,27 @@ function tag(root: THREE.Object3D, data: Record<string, unknown>): void {
 /** Each hinge link bar (a child of its moving half) and the fixed half it reaches to. */
 const HINGE_LINKS = new WeakMap<THREE.Object3D, { link: HingeLink; fixed: THREE.Object3D }>();
 
+/** Each slide's middle member (a child of the drawer's) and the cabinet member it runs in. */
+const SLIDE_MIDDLES = new WeakMap<THREE.Object3D, THREE.Object3D>();
+
 /**
- * Redraws every hinge link under `root` between its two halves as they now stand: called after
+ * Pulls each slide's middle member half as far as its drawer, and redraws every hinge link under `root` between its two halves as they now stand: called after
  * the Open view has turned the doors. In the exploded view the halves fly apart, so the links
  * are hidden there rather than stretched across the gap.
  */
 export function updateHingeLinks(root: THREE.Object3D, exploded: boolean): void {
     root.updateMatrixWorld(true);
     root.traverse((object) => {
+        const cabinetMember = SLIDE_MIDDLES.get(object);
+        if (cabinetMember !== undefined && object.parent !== null) {
+            // Half way from the drawer's member back to the cabinet's; exploded, it stays nested.
+            object.position.set(0, 0, 0);
+            if (!exploded)
+                object.parent
+                    .worldToLocal(cabinetMember.getWorldPosition(object.position))
+                    .multiplyScalar(0.5);
+            return;
+        }
         const entry = HINGE_LINKS.get(object);
         if (entry === undefined || !(object instanceof THREE.Mesh) || object.parent === null) return;
         object.visible = !exploded;

@@ -96,7 +96,13 @@ function halves(group: THREE.Group, movable: Movable, kind: string) {
     const found: THREE.Mesh[] = [];
     group.traverse((o) => {
         const d = o.userData;
-        if (o instanceof THREE.Mesh && d.movableId === movable.id && d.hardware === kind && !d.hingeLink)
+        if (
+            o instanceof THREE.Mesh &&
+            d.movableId === movable.id &&
+            d.hardware === kind &&
+            !d.hingeLink &&
+            !d.slideMiddle
+        )
             found.push(o);
     });
     return {
@@ -234,7 +240,78 @@ const drawerCases: [string, () => Spec][] = [
     ['drawer front with upright grain', uprightFront],
 ];
 
+describe('mounted hardware', () => {
+    const mounted = Object.keys(templates).filter((id) => (template(id).hardware ?? []).length > 0);
+
+    it.each(mounted)('%s: everything lies wholly on the wood it is screwed to', (id) => {
+        const spec = template(id);
+        const group = buildSpecGroup(spec);
+        group.updateMatrixWorld(true);
+        // A plate may bridge two parts that are flush, as a caster does a leg and its block.
+        const wood = spec.parts.map((p) => boxOf(spec, [p.id]).expandByScalar(1e-4));
+        for (const mount of spec.hardware!) {
+            const mesh = group.children.find((c) => c.name === mount.partId)!;
+            const piece = mesh.children.find((c) => c.userData.hardwareId === mount.id) as THREE.Mesh;
+            const position = piece.geometry.getAttribute('position');
+            for (let v = 0; v < position.count; v += 1) {
+                const at = new THREE.Vector3().fromBufferAttribute(position, v);
+                if (at.z > 1e-4) continue; // off the surface, where it may reach past the edge
+                at.applyMatrix4(piece.matrixWorld);
+                expect(
+                    wood.some((box) => box.containsPoint(at)),
+                    `${mount.id} at ${at.toArray().map((c) => c.toFixed(2))}`,
+                ).toBe(true);
+            }
+        }
+    });
+
+    it('hangs the entry shelf hooks with their prongs pointing up', () => {
+        const spec = template('entry-shelf');
+        const group = buildSpecGroup(spec);
+        group.updateMatrixWorld(true);
+        let hooks = 0;
+        group.traverse((o) => {
+            if (o.userData.itemId !== 'hook.coat-double') return;
+            hooks += 1;
+            const up = new THREE.Vector3(1, 0, 0).applyQuaternion(
+                o.getWorldQuaternion(new THREE.Quaternion()),
+            );
+            expect(up.y).toBeCloseTo(1, 6);
+        });
+        expect(hooks).toBe(3);
+    });
+
+    it('stands the kitchen cart on the floor at counter height', () => {
+        const spec = template('kitchen-cart');
+        const box = new THREE.Box3().setFromObject(buildSpecGroup(spec));
+        expect(box.min.y).toBeCloseTo(0, 3);
+        expect(box.max.y).toBeCloseTo(36, 3);
+    });
+});
+
 describe('drawer slides', () => {
+    it.each(['slide.side-mount', 'slide.side-mount-soft-close', 'slide.undermount'])(
+        '%s: the middle member goes half as far as the drawer, and nests again when shut',
+        (id) => {
+            const spec = template('base-cabinet');
+            const drawer = spec.movables!.find((m) => m.kind === 'drawer')!;
+            (drawer as { slide?: string }).slide = id;
+            const group = buildSpecGroup(spec);
+            const { fixed, moving } = halves(group, drawer, 'slideRail');
+            const middles = moving.map((m) => m.children.find((c) => c.userData.slideMiddle === true)!);
+            const z = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3()).z;
+            const home = z(fixed[0]);
+            for (const factor of [0, 0.5, 1, 0]) {
+                pose(group, spec, factor);
+                moving.forEach((rail, i) => {
+                    expect(z(middles[i]) - home).toBeCloseTo((z(rail) - home) / 2, 6);
+                    if (factor > 0) expect(z(rail) - home).toBeGreaterThan(1);
+                    else expect(z(rail)).toBeCloseTo(home, 6);
+                });
+            }
+        },
+    );
+
     it.each(drawerCases)(
         '%s: fill the gap from the box to the cabinet, no longer than the box',
         (_, make) => {

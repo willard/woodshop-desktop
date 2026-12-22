@@ -493,7 +493,8 @@
     "shape": "slide",
     "mount": "side",
     "height": 1.77,
-    "thickness": 0.5
+    "thickness": 0.5,
+    "softClose": true
    },
    "role": "slide",
    "placeable": false,
@@ -523,7 +524,8 @@
     "shape": "slide",
     "mount": "side",
     "height": 1.0,
-    "thickness": 0.5
+    "thickness": 0.5,
+    "roller": true
    },
    "role": "slide",
    "placeable": false,
@@ -603,6 +605,22 @@
     "swivel": true,
     "brake": true
    }
+  },
+  {
+   "id": "caster.stem-locking-3in",
+   "category": "casters",
+   "name": "Locking stem caster 3\"",
+   "list": "3\" locking swivel stem casters",
+   "metric": {"name": "Locking stem caster 75 mm", "list": "75 mm locking swivel stem casters"},
+   "model": {
+    "shape": "caster",
+    "wheel": 3,
+    "height": 3.875,
+    "stem": 0.4375,
+    "swivel": true,
+    "brake": true
+   },
+   "description": "For a leg too narrow for a plate. The grip-ring stem pushes into a 7/16\" hole, 1 1/2\" deep, in the end of the leg."
   },
   {
    "id": "caster.fixed-3in",
@@ -868,10 +886,11 @@
    "name": "Figure-8 tabletop fastener",
    "list": "figure-8 tabletop fasteners",
    "model": {
-    "shape": "flatPlate",
-    "length": 1.4,
-    "width": 0.7,
-    "thickness": 0.09
+    "shape": "figureEight",
+    "length": 1.3125,
+    "width": 0.75,
+    "smallEnd": 0.625,
+    "thickness": 0.125
    },
    "description": "Lets a solid top move with the seasons."
   },
@@ -881,10 +900,11 @@
    "name": "Angled leg mounting plate",
    "list": "leg mounting plates",
    "model": {
-    "shape": "flatPlate",
+    "shape": "legPlate",
     "length": 2.5,
     "width": 2.5,
-    "thickness": 0.2
+    "thickness": 0.1,
+    "angle": 11
    }
   },
   {
@@ -919,10 +939,10 @@
    "list": "24\" shelf standards (pilaster strips)",
    "metric": {"name": "Shelf standard 600 mm", "list": "600 mm shelf standards (pilaster strips)"},
    "model": {
-    "shape": "flatPlate",
+    "shape": "shelfStandard",
     "length": 24,
     "width": 0.625,
-    "thickness": 0.19
+    "thickness": 0.1875
    }
   },
   {
@@ -1011,7 +1031,7 @@
    "name": "Magnetic catch",
    "list": "magnetic door catches",
    "model": {
-    "shape": "block",
+    "shape": "magneticCatch",
     "length": 1.8,
     "width": 0.6,
     "projection": 0.55
@@ -1023,7 +1043,7 @@
    "name": "Roller catch",
    "list": "roller door catches",
    "model": {
-    "shape": "block",
+    "shape": "rollerCatch",
     "length": 1.4,
     "width": 0.75,
     "projection": 0.6
@@ -1038,7 +1058,8 @@
     "shape": "lidStay",
     "length": 9,
     "width": 0.9,
-    "projection": 0.7
+    "projection": 0.7,
+    "piston": true
    },
    "description": "Holds a lid open and lowers it slowly. Two for a wide or heavy lid."
   },
@@ -1064,7 +1085,8 @@
     "shape": "lidStay",
     "length": 12,
     "width": 0.3,
-    "projection": 0.2
+    "projection": 0.2,
+    "chain": true
    }
   },
   {
@@ -1086,7 +1108,7 @@
    "name": "Rope handle cleat",
    "list": "rope handle cleats (pairs)",
    "model": {
-    "shape": "block",
+    "shape": "ropeCleat",
     "length": 3,
     "width": 1,
     "projection": 0.75
@@ -1126,7 +1148,8 @@
     "shape": "hook",
     "height": 2.2,
     "width": 0.4,
-    "projection": 1.6
+    "projection": 1.6,
+    "screwIn": true
    }
   },
   {

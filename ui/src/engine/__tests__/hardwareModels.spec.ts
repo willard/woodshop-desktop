@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { catalog, findItem } from '@/hardware/catalog';
 import { buildHardwareGeometry, hardwareHalves, knowsShape } from '@/engine/geometry/hardwareModels';
+import { createHardwareMaterial, dressed } from '@/engine/geometry/movableHardware';
 import { knowsPropShape } from '@/engine/geometry/propModels';
 import { buildSpecGroup } from '@/engine/buildScene';
 import { parseSpec } from '@/spec';
@@ -166,6 +167,88 @@ describe('catalog hardware geometry', () => {
             expect(reach, id).toBeLessThanOrEqual(wall + 1e-5); // float32 vertices
             expect(reach, `${id}: plate on the side`).toBeGreaterThan(wall - 0.01);
         }
+    });
+
+    it('stays inside the sizes the catalog gives, and fills them', () => {
+        for (const item of catalog().items) {
+            const m = item.model as Record<string, number> & { shape: string };
+            // [along X, along Y, out along Z] for the shapes whose fields say all three.
+            const sizes: Record<string, () => [number, number, number]> = {
+                cupPull: () => [m.width, m.height, m.projection],
+                chestHandle: () => [m.width, m.height, m.projection],
+                hook: () => [m.height, m.width, m.projection],
+                barrelBolt: () => [m.length, m.width, m.projection],
+                hasp: () => [m.length, m.width, m.projection],
+                lidStay: () => [m.length, m.width, m.projection],
+                magneticCatch: () => [m.length, m.width, m.projection],
+                rollerCatch: () => [m.length, m.width, m.projection],
+                ropeCleat: () => [m.length, m.width, m.projection],
+                cornerBracket: () => [m.leg, m.width, m.leg],
+                slide: () => [12, m.height, m.thickness],
+                // A screw head may stand a hair above sheet metal.
+                flatPlate: () => [m.length, m.width, m.thickness + 0.025],
+                figureEight: () => [m.length, m.width, m.thickness + 0.025],
+                shelfStandard: () => [m.length, m.width, m.thickness + 0.025],
+            };
+            if (sizes[m.shape] === undefined) continue;
+            const got = boundsOf(buildHardwareGeometry(item.model)).getSize(new THREE.Vector3()).toArray();
+            sizes[m.shape]().forEach((size, axis) => {
+                expect(got[axis], `${item.id}: axis ${axis}`).toBeLessThan(size + 0.02);
+                expect(got[axis], `${item.id}: axis ${axis}`).toBeGreaterThan(size * 0.94);
+            });
+        }
+    });
+
+    it('shows every face from outside: triangles are wound the way their normals point', () => {
+        for (const item of catalog().items) {
+            if (item.prop === true) continue;
+            const g = buildHardwareGeometry(item.model);
+            const [p, n] = [g.getAttribute('position'), g.getAttribute('normal')];
+            const at = (a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, i: number) =>
+                new THREE.Vector3().fromBufferAttribute(a, i);
+            let wrong = 0;
+            for (let v = 0; v < p.count; v += 3) {
+                const face = at(p, v + 1)
+                    .sub(at(p, v))
+                    .cross(at(p, v + 2).sub(at(p, v)));
+                const normal = at(n, v)
+                    .add(at(n, v + 1))
+                    .add(at(n, v + 2));
+                if (face.length() > 1e-9 && face.dot(normal) < 0) wrong += 1;
+            }
+            expect(wrong, item.id).toBe(0);
+        }
+    });
+
+    it('gives tyres, dampers, rollers and rope their own material, whatever the finish', () => {
+        const trims = (id: string) => buildHardwareGeometry(findItem(id)!.model).userData.trims;
+        expect(trims('caster.swivel-3in')).toEqual([null, 'rubber']);
+        expect(trims('catch.roller')).toEqual([null, 'white']);
+        expect(trims('handle.rope-cleat')).toEqual([null, 'rope']);
+        expect(trims('plate.mending-3in')).toBeUndefined();
+
+        const g = buildHardwareGeometry(findItem('caster.swivel-3in')!.model);
+        // The groups cover the whole piece, one after the other.
+        expect(g.groups.map((x) => x.materialIndex)).toEqual([0, 1]);
+        expect(g.groups[0].count).toBe(g.groups[1].start);
+        expect(g.groups[1].start + g.groups[1].count).toBe(g.getAttribute('position').count);
+        const [metal, tyre] = dressed(g, createHardwareMaterial('brass')) as THREE.MeshStandardMaterial[];
+        expect(metal.metalness).toBeGreaterThan(0.5);
+        expect(tyre.metalness).toBe(0);
+    });
+
+    it('slots a shelf standard every half inch', () => {
+        const position = buildHardwareGeometry(findItem('shelf.standard-24in')!.model).getAttribute(
+            'position',
+        );
+        // The straight sides of each slot end 0.122" either side of the middle, 0.1" apart.
+        const xs = new Set<number>();
+        for (let v = 0; v < position.count; v += 1)
+            if (Math.abs(position.getX(v)) < 5 && Math.abs(Math.abs(position.getY(v)) - 0.1219) < 0.001)
+                xs.add(Math.round(position.getX(v) * 1000) / 1000);
+        const sides = [...xs].sort((a, b) => a - b);
+        expect(sides.length).toBeGreaterThan(30);
+        for (let i = 2; i < sides.length; i += 1) expect(sides[i] - sides[i - 2]).toBeCloseTo(0.5, 2);
     });
 
     it('falls back to a placeholder for a shape this version does not know', () => {
