@@ -64,6 +64,16 @@ describe.each(Object.entries(themes))('%s theme text contrast', (_name, t) => {
     });
 });
 
+it('tells the webview which scheme each theme is, for native controls and scrollbars', () => {
+    const scheme = (selector: string) =>
+        /color-scheme:\s*(\w+)/.exec(
+            css.slice(css.indexOf(selector), css.indexOf('}', css.indexOf(selector))),
+        )?.[1];
+    expect(scheme(':root {')).toBe('dark');
+    expect(scheme(":root[data-theme='light'] {")).toBe('light');
+    expect(scheme(":root:not([data-theme='dark']) {")).toBe('light');
+});
+
 it('the system light theme matches the chosen light theme', () => {
     const system = block(":root:not([data-theme='dark']) {");
     expect(system).toEqual(themes.light);

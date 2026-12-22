@@ -57,6 +57,19 @@ export function boardWord(spec: Spec, materialId: string): string {
     return spec.materials.find((m) => m.id === materialId)?.type === 'round' ? 'stick' : 'board';
 }
 
+/**
+ * The type size for a piece's name, and whether to turn it to run up the piece: as large as the
+ * short side suggests, shrunk until the whole name fits, turned when that reads bigger.
+ */
+export function pieceLabel(name: string, w: number, h: number): { font: number; turned: boolean } {
+    // 0.62em is a generous average glyph width for the sans stack; 0.9 leaves a margin.
+    const fit = (along: number, across: number) =>
+        Math.min(Math.min(w, h) * 0.22, (along * 0.9) / (name.length * 0.62), across * 0.6);
+    const flat = fit(w, h);
+    const up = fit(h, w);
+    return up > flat ? { font: up, turned: true } : { font: flat, turned: false };
+}
+
 export function SectionHeading({ children }: { children: React.ReactNode }) {
     return <h3 className="text-muted mb-2 text-xs font-semibold tracking-wider uppercase">{children}</h3>;
 }
@@ -444,6 +457,8 @@ export function SheetDiagram({
                 const copy = copies[i];
                 const cut = ticks?.isCut(p.partId, copy) ?? false;
                 const toggle = ticks?.toggle;
+                const text = cut ? `✓ ${p.name}` : p.name;
+                const label = pieceLabel(text, p.w, p.h);
                 return (
                     <g
                         key={`${p.partId}-${p.x}-${p.y}`}
@@ -478,11 +493,14 @@ export function SheetDiagram({
                             x={p.x + p.w / 2}
                             y={y + p.h / 2}
                             fill="#1c1917"
-                            fontSize={Math.min(p.w, p.h) * 0.22}
+                            fontSize={label.font}
                             textAnchor="middle"
                             dominantBaseline="central"
+                            transform={
+                                label.turned ? `rotate(-90 ${p.x + p.w / 2} ${y + p.h / 2})` : undefined
+                            }
                         >
-                            {cut ? `✓ ${p.name}` : p.name}
+                            {text}
                         </text>
                     </g>
                 );
