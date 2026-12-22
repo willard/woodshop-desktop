@@ -20,6 +20,7 @@ import {
 } from '@/cutlist';
 import { overallSize, type Material, type Spec } from '@/spec';
 import { MaterialLook } from './MaterialLook';
+import { Fractions } from './Fractions';
 import { dims, len, lenValue, parseLen, size as sizeOf, useUnits, weight, finishArea } from '@/lib/display';
 import { plural } from '@/app/format';
 import { saveHardwarePrice, useHardwarePrices } from '@/cutlist/prices';
@@ -237,7 +238,7 @@ export function CutListPanel(props: CutListPanelProps) {
                     >
                         <div className="text-muted text-xs">Overall (W × D × H)</div>
                         <div className="mt-0.5 text-lg font-semibold">
-                            {dims(overall.width, overall.depth, overall.height)}
+                            <Fractions text={dims(overall.width, overall.depth, overall.height)} />
                         </div>
                         {cutList.totals.weight > 0 && (
                             <div
@@ -425,8 +426,14 @@ export function CutListPanel(props: CutListPanelProps) {
                                                             {b.label}
                                                         </span>
                                                     ))}
-                                                    <span className="whitespace-nowrap">
-                                                        {dims(group.length, group.width, group.thickness)}
+                                                    <span className="text-sm whitespace-nowrap">
+                                                        <Fractions
+                                                            text={dims(
+                                                                group.length,
+                                                                group.width,
+                                                                group.thickness,
+                                                            )}
+                                                        />
                                                     </span>
                                                 </span>
                                             </span>
