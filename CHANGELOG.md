@@ -6,6 +6,10 @@ All notable changes to Woodshop are listed here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The cut list draws fractions of an inch as fractions, and sets each part's size larger.
+
 ### Fixed
 
 - In the dark theme, checkboxes and scrollbars are dark instead of white.
