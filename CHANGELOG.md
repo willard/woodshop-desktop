@@ -6,6 +6,8 @@ All notable changes to Woodshop are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.1.6] — 2026-12-21
+
 ### Added
 
 - Two linter checks: a drawer with no room above or below its box (`movable.drawer-rub`), and
@@ -30,47 +32,6 @@ All notable changes to Woodshop are listed here. The format follows
   door doesn't cover 16 mm of the side, give or take the hinge's 2 mm of adjustment
   (`movable.hinge-overlay`).
 - An open concealed hinge's link no longer cuts through the door's edge: it bends round it.
-
-### Fixed
-
-- **Make a drawer** left no room under the box, so the drawer rubbed on the case. It now leaves 1/4"
-  under the bottom and 1/2" over the sides, and its bottom screws bite 3/4" of the sides.
-- The templates, after checking every one for fit. The four with drawers no longer rub. The bed
-  frame takes a 60 × 80 mattress inside its rails, on twelve slats. The planter box's corners meet
-  and are screwed. The workbench's aprons carry its top. The nightstand's drawer box and slides are
-  fastened to something. Screws that met inside the wood, or ran through air, are moved in the bench
-  planter, picket planter, media console, desk, desk with drawers, dado record stand, side table,
-  sawhorse, picnic table, garage shelving and mobile workbench. Several descriptions gave the wrong
-  size or named joints the design doesn't have.
-- The linter no longer calls a screw too long because the board it is driven into is thin the other
-  way (`op.screw-blowout`), and a screw running down the seam between two parts now counts as
-  holding nothing.
-- Side-mount drawer slides are drawn against the drawer box, filling the gap to the cabinet.
-  They were placed from the front's width, so they cut into the cabinet side or were buried in it.
-- The slide length on the hardware list comes from the drawer box alone. It counted the front's
-  thickness too, and could list slides longer than the box.
-- Butt, piano and T-hinges on an overlay door or lid are folded into the joint between door and
-  cabinet, instead of one leaf sticking out into the air behind it.
-- A door on butt, piano or T-hinges turns about the hinge's pin, so the two halves of the barrel
-  stay together as it opens. Any door set back between the sides, or on such hinges and only just
-  covering the side, stops at 90° rather than swinging into the cabinet.
-- An overlay door that names no hinge is bored for the full-overlay concealed hinge the 3D view
-  always drew on it, and the hardware list names that hinge. Existing designs with such a door
-  gain its cup holes.
-- A door too short for two hinges is drawn with one and lists one.
-- The inset doors in the Base Cabinet, Bookcase with Doors, Media Console, Record Stand (dado) and
-  Wall Cabinet hang on the new CLIP inset hinge. The Wall Cabinet's shelf sits 1/2" back from its
-  doors, which swing a little into the cabinet as they open.
-- The Entry Shelf's coat hooks were mounted sideways, being taller than their rail. They now hang
-  upright on a rail cut from the same 1x8 as the shelf.
-- The Kitchen Cart rolls on stem casters, since a caster plate is wider than its 1 1/2" legs and
-  the screws would have missed them.
-- The Mobile Workbench has a 2x4 block inside the foot of each leg, so its caster plates bear on
-  wood all over instead of overhanging a 1 1/2" edge.
-- The Record Stand (dado) template's door sits inside its opening, so it has inset hinges and a
-  1/16" gap each side.
-- Screws driven through a face showed as an empty black ring: the screw head's faces pointed
-  into the wood and were hidden. The head now shows in its countersink.
 
 ### Changed
 
@@ -131,6 +92,44 @@ All notable changes to Woodshop are listed here. The format follows
 
 ### Fixed
 
+- **Make a drawer** left no room under the box, so the drawer rubbed on the case. It now leaves 1/4"
+  under the bottom and 1/2" over the sides, and its bottom screws bite 3/4" of the sides.
+- The templates, after checking every one for fit. The four with drawers no longer rub. The bed
+  frame takes a 60 × 80 mattress inside its rails, on twelve slats. The planter box's corners meet
+  and are screwed. The workbench's aprons carry its top. The nightstand's drawer box and slides are
+  fastened to something. Screws that met inside the wood, or ran through air, are moved in the bench
+  planter, picket planter, media console, desk, desk with drawers, dado record stand, side table,
+  sawhorse, picnic table, garage shelving and mobile workbench. Several descriptions gave the wrong
+  size or named joints the design doesn't have.
+- The linter no longer calls a screw too long because the board it is driven into is thin the other
+  way (`op.screw-blowout`), and a screw running down the seam between two parts now counts as
+  holding nothing.
+- Side-mount drawer slides are drawn against the drawer box, filling the gap to the cabinet.
+  They were placed from the front's width, so they cut into the cabinet side or were buried in it.
+- The slide length on the hardware list comes from the drawer box alone. It counted the front's
+  thickness too, and could list slides longer than the box.
+- Butt, piano and T-hinges on an overlay door or lid are folded into the joint between door and
+  cabinet, instead of one leaf sticking out into the air behind it.
+- A door on butt, piano or T-hinges turns about the hinge's pin, so the two halves of the barrel
+  stay together as it opens. Any door set back between the sides, or on such hinges and only just
+  covering the side, stops at 90° rather than swinging into the cabinet.
+- An overlay door that names no hinge is bored for the full-overlay concealed hinge the 3D view
+  always drew on it, and the hardware list names that hinge. Existing designs with such a door
+  gain its cup holes.
+- A door too short for two hinges is drawn with one and lists one.
+- The inset doors in the Base Cabinet, Bookcase with Doors, Media Console, Record Stand (dado) and
+  Wall Cabinet hang on the new CLIP inset hinge. The Wall Cabinet's shelf sits 1/2" back from its
+  doors, which swing a little into the cabinet as they open.
+- The Entry Shelf's coat hooks were mounted sideways, being taller than their rail. They now hang
+  upright on a rail cut from the same 1x8 as the shelf.
+- The Kitchen Cart rolls on stem casters, since a caster plate is wider than its 1 1/2" legs and
+  the screws would have missed them.
+- The Mobile Workbench has a 2x4 block inside the foot of each leg, so its caster plates bear on
+  wood all over instead of overhanging a 1 1/2" edge.
+- The Record Stand (dado) template's door sits inside its opening, so it has inset hinges and a
+  1/16" gap each side.
+- Screws driven through a face showed as an empty black ring: the screw head's faces pointed
+  into the wood and were hidden. The head now shows in its countersink.
 - Pocket holes no longer float in the air beside a board too narrow to drill them, such as a
   1 1/2" leg. The design check now warns about such pockets ("Drill the pockets in the part it
   meets instead"), and adding pocket screws from a narrow part drills the part it meets. The
@@ -549,7 +548,8 @@ The first release build, for macOS (universal), Windows and Linux.
 - A local MCP server (`woodshop --mcp`) so AI agents can read and edit designs.
 - Signed in-app updates from GitHub Releases.
 
-[Unreleased]: https://github.com/willard/woodshop-desktop/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/willard/woodshop-desktop/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/willard/woodshop-desktop/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/willard/woodshop-desktop/compare/v0.1.4...v0.1.5
 [0.1.4]: https://github.com/willard/woodshop-desktop/compare/v0.1.3...v0.1.4
 [0.1.3]: https://github.com/willard/woodshop-desktop/compare/v0.1.2...v0.1.3

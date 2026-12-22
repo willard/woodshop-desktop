@@ -913,8 +913,10 @@ the owner to check, as computer use of the app is declined.
   `Cargo.toml`, `package.json`, `src-tauri/tauri.conf.json` and the lock files, and the
   changelog's Unreleased notes dated under 0.1.5. It ships formats 1.22 and 1.23 (folding
   surfaces, things to show, resizable templates) and Phase 8 (build mode, ticks, tools, have it,
-  what it takes, Choose a size). Done once the owner pushes the tag `v0.1.5` and publishes the
-  draft release the workflow builds.
+  what it takes, Choose a size). Published 2026-12-15.
+- **Release v0.1.6.** Prepared (2026-12-21), on the owner's go, the same way. It ships formats 1.24
+  and 1.25 (face veneers, a finish per part), the wood and hardware remodel, the two Blum CLIP
+  hinges, and the template audit. Done once the draft release for the tag `v0.1.6` is published.
 
 ### 7c. Bigger bets (owner decides first)
 
