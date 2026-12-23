@@ -1324,10 +1324,10 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
         };
         const measureChipClass = (label: MeasureLabel): string =>
             label.kind === 'gap'
-                ? 'bg-warn/25 text-warn-fg'
+                ? 'bg-surface-1 text-warn-fg border-warn/60'
                 : label.kind === 'size'
-                  ? 'bg-surface-1/85 text-fg/70'
-                  : 'bg-info/25 text-info-fg';
+                  ? 'bg-surface-1/85 text-fg/70 border-transparent'
+                  : 'bg-tape text-tape-ink border-tape-ink/30';
 
         const toolBtn = (active: boolean) =>
             `flex h-[30px] flex-none items-center gap-1.5 rounded-lg px-2.5 text-[13px] font-semibold disabled:opacity-40 ${active ? 'bg-fg/[0.1] text-fg-strong' : 'text-fg/65 hover:bg-fg/5'}`;
@@ -1378,7 +1378,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                         <div className="text-fg/70 text-[13px]">{selectedIds.length} parts selected</div>
                         {canGroup ? (
                             <button
-                                className="bg-accent text-accent-ink hover:bg-accent-strong h-9 rounded-lg text-xs font-semibold"
+                                className="bg-tape text-tape-ink hover:bg-tape-strong h-9 rounded-lg text-xs font-semibold"
                                 data-testid="multi-group"
                                 onClick={group}
                             >
@@ -1807,7 +1807,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                                 panelClassName="flex w-44 flex-col gap-px p-1.5"
                                 trigger={({ toggle }) => (
                                     <button
-                                        className="bg-accent text-accent-ink hover:bg-accent-strong flex h-[30px] items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold"
+                                        className="bg-tape text-tape-ink hover:bg-tape-strong flex h-[30px] items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold"
                                         data-testid="add-menu-toggle"
                                         title="Add a part, a door or drawer, or hardware"
                                         onClick={toggle}
@@ -1952,7 +1952,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                                 className="bg-surface-1 border-fg/[0.07] flex w-56 flex-none flex-col border-r"
                                 aria-label="Parts list"
                             >
-                                <div className="text-muted flex items-center justify-between px-3 pt-2.5 pb-1 text-xs font-semibold tracking-wide uppercase">
+                                <div className="text-muted flex items-center justify-between px-3 pt-2.5 pb-1 text-xs font-semibold">
                                     Parts
                                     <span className="text-faint font-normal normal-case">
                                         {spec.parts.length}
@@ -2031,7 +2031,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                                             {structIssues.length > 0 && (
                                                 <div data-testid="struct-advisories">
                                                     {issues.length > 0 && (
-                                                        <div className="text-muted pt-1.5 text-xs font-semibold tracking-wider uppercase">
+                                                        <div className="text-muted pt-1.5 text-xs font-semibold">
                                                             Sturdiness
                                                         </div>
                                                     )}
@@ -2250,7 +2250,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                             {measureLabels.map((label, i) => (
                                 <div
                                     key={`measure-${i}`}
-                                    className={`pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 rounded-md px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap backdrop-blur ${measureChipClass(label)}`}
+                                    className={`pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 rounded-md border px-1.5 py-0.5 text-[13px] font-semibold whitespace-nowrap tabular-nums shadow-sm ${measureChipClass(label)}`}
                                     style={{ left: `${label.x}px`, top: `${label.y}px` }}
                                     data-testid="measure-label"
                                 >
@@ -2435,7 +2435,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                     >
                         <div
                             ref={contextMenuRef}
-                            className="bg-surface-3 border-fg/10 absolute min-w-40 overflow-hidden rounded-xl border text-sm shadow-xl"
+                            className="bg-overlay border-fg/10 absolute min-w-40 overflow-hidden rounded-xl border text-sm shadow-xl"
                             style={{ left: contextMenu.x, top: contextMenu.y }}
                             data-testid="context-menu"
                             onClick={(e) => e.stopPropagation()}

@@ -84,7 +84,7 @@ export function VersionsPanel(props: {
                         onKeyDown={(e) => e.key === 'Enter' && void save()}
                     />
                     <button
-                        className="bg-accent text-accent-ink hover:bg-accent-strong rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
+                        className="bg-tape text-tape-ink hover:bg-tape-strong rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50"
                         data-testid="save-version"
                         disabled={busy}
                         onClick={() => void save()}

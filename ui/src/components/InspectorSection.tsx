@@ -31,7 +31,7 @@ export function Section({ id, title, children }: { id: string; title: ReactNode;
     return (
         <section className="mb-1" data-testid={`section-${id}`} data-open={open || undefined}>
             <button
-                className="text-muted hover:text-fg-strong mb-2 flex w-full items-center gap-1.5 text-left text-xs font-semibold tracking-wider uppercase"
+                className="text-muted hover:text-fg-strong mb-2 flex w-full items-center gap-1.5 text-left text-xs font-semibold"
                 aria-expanded={open}
                 onClick={toggle}
                 data-testid={`section-toggle-${id}`}

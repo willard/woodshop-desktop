@@ -1891,9 +1891,7 @@ export function PartInspector(p: PartInspectorProps) {
                 {p.overlaps.length > 0 && (
                     <div className="mb-3" data-testid="overlap-list">
                         <div className="mb-2 flex items-center justify-between">
-                            <span className="text-muted text-xs font-semibold tracking-wider uppercase">
-                                Overlapping parts
-                            </span>
+                            <span className="text-muted text-xs font-semibold">Overlapping parts</span>
                             <label className="text-muted flex items-center gap-1.5 text-xs">
                                 clearance
                                 <input

@@ -140,7 +140,7 @@ export function AddMovableDialog({
                     Cancel
                 </button>
                 <button
-                    className="bg-accent text-accent-ink hover:bg-accent-strong h-10 rounded-lg text-xs font-semibold disabled:opacity-40"
+                    className="bg-tape text-tape-ink hover:bg-tape-strong h-10 rounded-lg text-xs font-semibold disabled:opacity-40"
                     data-testid="movable-add"
                     disabled={!valid}
                     onClick={submit}

@@ -66,7 +66,7 @@ export function LabelsDialog({
                     Cancel
                 </button>
                 <button
-                    className="bg-accent text-accent-ink hover:bg-accent-strong rounded-lg px-3 py-1.5 text-sm font-semibold"
+                    className="bg-tape text-tape-ink hover:bg-tape-strong rounded-lg px-3 py-1.5 text-sm font-semibold"
                     data-testid="labels-print"
                     onClick={() => onPrint(start)}
                 >

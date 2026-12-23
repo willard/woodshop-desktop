@@ -48,7 +48,7 @@ export function OnHandSection({ spec, cutList }: { spec: Spec; cutList: CutList 
     if (stock.length === 0) return null;
     return (
         <div className="mb-4" data-testid="on-hand">
-            <h3 className="text-muted mb-1 text-xs font-semibold tracking-wider uppercase">On hand</h3>
+            <h3 className="text-muted mb-1 text-xs font-semibold">On hand</h3>
             <p className="text-faint mb-2 text-xs">
                 Pieces left from other jobs. The cut list cuts from them before it has you buy more.
             </p>
@@ -128,7 +128,7 @@ export function OnHandSection({ spec, cutList }: { spec: Spec; cutList: CutList 
                     </label>
                 )}
                 <button
-                    className="bg-accent text-accent-ink hover:bg-accent-strong h-7 rounded-lg px-2.5 text-xs font-semibold disabled:opacity-50"
+                    className="bg-tape text-tape-ink hover:bg-tape-strong h-7 rounded-lg px-2.5 text-xs font-semibold disabled:opacity-50"
                     disabled={!valid}
                     aria-label="Add this piece on hand"
                     data-testid="on-hand-add"

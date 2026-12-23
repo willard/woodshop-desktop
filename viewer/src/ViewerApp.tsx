@@ -189,9 +189,7 @@ export function ViewerApp({ payload, arHref }: { payload: ExportPayload; arHref?
                     data-testid="viewer-notes"
                     data-print="keep"
                 >
-                    <h2 className="text-muted mb-2 text-xs font-semibold tracking-wider uppercase">
-                        Shop notes
-                    </h2>
+                    <h2 className="text-muted mb-2 text-sm font-semibold">Shop notes</h2>
                     <ul className="space-y-1.5">
                         {notes.map((note, i) => (
                             <li

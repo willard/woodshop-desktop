@@ -161,7 +161,7 @@ export function VideoDialog({
                     Cancel
                 </button>
                 <button
-                    className="bg-accent text-accent-ink hover:bg-accent-strong rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-50"
+                    className="bg-tape text-tape-ink hover:bg-tape-strong rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-50"
                     data-testid="video-make"
                     disabled={busy || supported !== true}
                     onClick={() => void make()}

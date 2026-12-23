@@ -13,6 +13,13 @@ describe('Fractions', () => {
         ]);
     });
 
+    it('draws a fraction close to its whole number, and only then', () => {
+        const { container } = render(<Fractions text={'36 9/16" × 11/16"'} />);
+        const tight = [...container.querySelectorAll('span')].filter((e) => e.textContent === ' ');
+        expect(tight).toHaveLength(1);
+        expect(tight[0].nextElementSibling?.textContent).toBe('9/16');
+    });
+
     it('leaves a size with no fraction alone', () => {
         const { container } = render(<Fractions text="450 mm" />);
         expect(container.innerHTML).toBe('450 mm');

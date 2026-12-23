@@ -115,7 +115,7 @@ export function Popover({
                         <div
                             ref={panel}
                             style={position}
-                            className={`bg-surface-3 border-fg/10 fixed z-40 overflow-y-auto overscroll-contain rounded-xl border shadow-2xl ${panelClassName}`}
+                            className={`bg-overlay border-fg/10 fixed z-40 overflow-y-auto overscroll-contain rounded-xl border shadow-2xl ${panelClassName}`}
                             data-testid={testId}
                         >
                             {children(close)}

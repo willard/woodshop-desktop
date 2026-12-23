@@ -261,13 +261,11 @@ export default function SettingsPage() {
                     >
                         {mcp.data ? (
                             <>
-                                <p className="text-muted mb-2 text-xs font-semibold tracking-wider uppercase">
+                                <p className="text-muted mb-2 text-xs font-semibold">
                                     Claude Desktop — claude_desktop_config.json
                                 </p>
                                 <Copyable text={mcp.data.claudeDesktopConfig} testId="mcp-desktop-config" />
-                                <p className="text-muted mt-4 mb-2 text-xs font-semibold tracking-wider uppercase">
-                                    Claude Code
-                                </p>
+                                <p className="text-muted mt-4 mb-2 text-xs font-semibold">Claude Code</p>
                                 <Copyable text={mcp.data.claudeCodeCommand} testId="mcp-code-command" />
                                 <p className="text-faint mt-3 text-xs">
                                     Every agent edit is snapshotted as a version first, and an open editor
@@ -290,7 +288,7 @@ export default function SettingsPage() {
                     >
                         <div className="flex items-center gap-3">
                             <button
-                                className="bg-accent text-accent-ink hover:bg-accent-strong rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
+                                className="bg-tape text-tape-ink hover:bg-tape-strong rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50"
                                 disabled={checking}
                                 onClick={() => void checkForUpdates()}
                             >

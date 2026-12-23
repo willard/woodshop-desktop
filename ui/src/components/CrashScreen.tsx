@@ -33,7 +33,7 @@ export function CrashScreen({ error, context = 'screen crashed' }: { error: unkn
                 </pre>
                 <div className="flex flex-wrap gap-2">
                     <button
-                        className="bg-accent text-accent-ink rounded-lg px-3 py-2 text-sm font-semibold"
+                        className="bg-tape text-tape-ink rounded-lg px-3 py-2 text-sm font-semibold"
                         onClick={() => window.location.reload()}
                     >
                         Reload

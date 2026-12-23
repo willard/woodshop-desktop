@@ -174,7 +174,7 @@ export function QuickBuildDialog({
                     Cancel
                 </button>
                 <button
-                    className="bg-accent text-accent-ink hover:bg-accent-strong rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-50"
+                    className="bg-tape text-tape-ink hover:bg-tape-strong rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-50"
                     data-testid="quick-build-create"
                     disabled={'error' in result}
                     onClick={() => 'spec' in result && onCreate(title, result.spec)}

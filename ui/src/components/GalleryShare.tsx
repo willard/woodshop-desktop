@@ -118,7 +118,7 @@ export function GalleryShare({
                         Cancel
                     </button>
                     <button
-                        className="bg-accent text-accent-ink hover:bg-accent-strong h-8 rounded-lg px-3 text-[13px] font-semibold disabled:opacity-50"
+                        className="bg-tape text-tape-ink hover:bg-tape-strong h-8 rounded-lg px-3 text-[13px] font-semibold disabled:opacity-50"
                         data-testid="gallery-share"
                         disabled={busy}
                         onClick={() => void share()}

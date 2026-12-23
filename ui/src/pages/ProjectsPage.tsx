@@ -121,7 +121,7 @@ export function ProjectsPage({ trashed = false }: { trashed?: boolean }) {
                                 to="/templates"
                                 className={
                                     all.length > 0
-                                        ? 'bg-accent text-accent-ink hover:bg-accent-strong rounded-md px-3 py-1.5 font-medium'
+                                        ? 'bg-tape text-tape-ink hover:bg-tape-strong rounded-md px-3 py-1.5 font-medium'
                                         : 'border-fg/12 text-accent hover:bg-surface-2 rounded-md border px-3 py-1.5'
                                 }
                             >
@@ -490,7 +490,7 @@ function Welcome() {
                     type="button"
                     onClick={() => sample.mutate()}
                     disabled={sample.isPending}
-                    className="bg-accent text-accent-ink hover:bg-accent-strong rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
+                    className="bg-tape text-tape-ink hover:bg-tape-strong rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
                     data-testid="open-sample"
                 >
                     Open the sample and take the tour

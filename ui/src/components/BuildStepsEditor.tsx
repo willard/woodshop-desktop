@@ -159,7 +159,7 @@ export function BuildStepsEditor({
                     Reset to suggested
                 </button>
                 <button
-                    className="bg-accent text-accent-ink hover:bg-accent-strong ml-auto h-7 rounded-lg px-3 text-xs font-semibold"
+                    className="bg-tape text-tape-ink hover:bg-tape-strong ml-auto h-7 rounded-lg px-3 text-xs font-semibold"
                     data-testid="build-steps-done"
                     onClick={onDone}
                 >

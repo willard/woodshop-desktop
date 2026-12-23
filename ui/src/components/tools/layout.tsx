@@ -22,7 +22,7 @@ export function CalcPanel({
 }
 
 export function Heading({ children }: { children: ReactNode }) {
-    return <p className="text-muted mb-3 text-xs font-semibold tracking-wider uppercase">{children}</p>;
+    return <p className="text-muted mb-3 text-xs font-semibold">{children}</p>;
 }
 
 export function Footnote({ children }: { children: ReactNode }) {

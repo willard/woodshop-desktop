@@ -39,7 +39,7 @@ function stubSystem(prefersLight: boolean) {
 beforeEach(() => {
     window.localStorage.clear();
     delete document.documentElement.dataset.theme;
-    document.head.innerHTML = '<meta name="theme-color" content="#1c1917">';
+    document.head.innerHTML = '<meta name="theme-color" content="#17191b">';
     vi.unstubAllGlobals();
 });
 
@@ -100,10 +100,10 @@ describe('preference', () => {
 describe('applyTheme', () => {
     it('tracks the PWA status-bar colour so the phone chrome matches', () => {
         applyTheme('light');
-        expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#e9e5dc');
+        expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#ecedea');
 
         applyTheme('dark');
-        expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#1c1917');
+        expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe('#17191b');
     });
 
     it('reports dark for an unstamped document', () => {

@@ -38,7 +38,7 @@ const themes = {
 };
 
 describe.each(Object.entries(themes))('%s theme text contrast', (_name, t) => {
-    const surfaces = ['surface-0', 'surface-1', 'surface-2', 'surface-3'];
+    const surfaces = ['surface-0', 'surface-1', 'surface-2', 'surface-3', 'overlay'];
 
     it.each(['fg-strong', 'muted', 'faint', 'accent'])('%s clears AA on every surface', (tone) => {
         for (const surface of surfaces) {

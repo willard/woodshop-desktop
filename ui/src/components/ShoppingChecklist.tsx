@@ -99,9 +99,7 @@ export function PrintShopping({
                 if (rows.length === 0) return null;
                 return (
                     <div key={group} className="mb-4 break-inside-avoid">
-                        <h2 className="mb-1 text-xs font-semibold tracking-wider text-neutral-600 uppercase">
-                            {group}
-                        </h2>
+                        <h2 className="mb-1 text-xs font-semibold text-neutral-600">{group}</h2>
                         <ul>
                             {rows.map((i) => (
                                 <li
@@ -152,9 +150,7 @@ export function ShoppingChecklist({
                     ) : (
                         <ChevronRight size={13} aria-hidden="true" className="text-faint mr-1" />
                     )}
-                    <span className="text-muted text-xs font-semibold tracking-wider uppercase">
-                        Shopping list
-                    </span>
+                    <span className="text-muted text-xs font-semibold">Shopping list</span>
                     <span className="text-faint ml-1 text-xs" data-testid="cutlist-shopping-count">
                         ({toGet.length === 0 ? 'you have everything' : `${toGet.length} to get`})
                     </span>
@@ -176,9 +172,7 @@ export function ShoppingChecklist({
                         if (rows.length === 0) return null;
                         return (
                             <div key={group}>
-                                <div className="text-faint px-1 text-[10px] font-semibold tracking-wider uppercase">
-                                    {group}
-                                </div>
+                                <div className="text-faint px-1 text-[10px] font-semibold">{group}</div>
                                 <ul>
                                     {rows.map((i) => {
                                         const had = has(i);

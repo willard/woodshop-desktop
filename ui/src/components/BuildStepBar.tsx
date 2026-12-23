@@ -48,10 +48,7 @@ export function BuildStepBar({
         >
             <div className="min-h-0 flex-1 overflow-y-auto p-3 pb-0">
                 <div className="flex items-center gap-2">
-                    <div
-                        className="text-accent text-[11px] font-semibold tracking-wider uppercase"
-                        data-testid="build-step-count"
-                    >
+                    <div className="text-accent text-[11px] font-semibold" data-testid="build-step-count">
                         Step {index + 1} of {steps.length}
                     </div>
                     {progress && doneCount > 0 && (
@@ -98,9 +95,7 @@ export function BuildStepBar({
                 </div>
                 {gather && (
                     <div className="mt-1.5" data-testid="build-step-gather">
-                        <div className="text-faint text-[10px] font-semibold tracking-wider uppercase">
-                            You need
-                        </div>
+                        <div className="text-faint text-[10px] font-semibold">You need</div>
                         <ul className="text-fg/80 mt-0.5 space-y-0.5 text-xs pointer-coarse:text-sm">
                             {step.pieces.map((p, i) => (
                                 <li key={`p${i}`} className="flex gap-2">
@@ -166,7 +161,7 @@ export function BuildStepBar({
                         </button>
                     ) : (
                         <button
-                            className="bg-accent text-accent-ink hover:bg-accent-strong h-8 rounded-lg px-3 text-xs font-semibold pointer-coarse:h-11 pointer-coarse:px-4 pointer-coarse:text-sm"
+                            className="bg-tape text-tape-ink hover:bg-tape-strong h-8 rounded-lg px-3 text-xs font-semibold pointer-coarse:h-11 pointer-coarse:px-4 pointer-coarse:text-sm"
                             data-testid="build-step-mark"
                             aria-pressed="false"
                             onClick={() => {
