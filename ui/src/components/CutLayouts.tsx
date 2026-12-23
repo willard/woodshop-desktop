@@ -396,8 +396,10 @@ export function SheetDiagram({
             <rect
                 width={size.l}
                 height={size.w}
-                fill={paper ? '#fafaf9' : '#16171b'}
-                stroke={paper ? '#a8a29e' : '#3a3d44'}
+                // Paper has its own fixed colours; on screen they follow the theme.
+                {...(paper
+                    ? { fill: '#fafaf9', stroke: '#a8a29e' }
+                    : { className: 'fill-surface-1 stroke-fg/20' })}
                 strokeWidth="0.3"
             />
             {sheet < plan.sheetCount && (plan.trim ?? 0) > 0 && (
@@ -433,14 +435,14 @@ export function SheetDiagram({
                                 width={left.l}
                                 height={w}
                                 fill="none"
-                                stroke={paper ? '#78716c' : '#a3a3a3'}
+                                {...(paper ? { stroke: '#78716c' } : { className: 'stroke-muted' })}
                                 strokeWidth="0.3"
                                 strokeDasharray="1.5 1"
                             />
                             <text
                                 x={left.x + left.l / 2}
                                 y={y + w / 2}
-                                fill={paper ? '#57534e' : '#a3a3a3'}
+                                {...(paper ? { fill: '#57534e' } : { className: 'fill-muted' })}
                                 fontSize={font}
                                 textAnchor="middle"
                                 dominantBaseline="central"
