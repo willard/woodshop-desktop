@@ -2,29 +2,13 @@
 // reference photos), on the same frame and API as createBlumClipHinge.
 //   - a cross-shaped mounting plate, four screws;
 //   - a box-section arm with a front and a rear adjusting screw and a square window between;
-//   - a link made as a U channel on the cup pin, a bar on the arm pin sliding inside it, and a
-//     ribbed spring roller at the cup end;
+//   - two curved links, the outer one in two plates, on a ribbed spring roller at the cup end;
 //   - a cup flange beside the cup, screws top and bottom.
 // Units: millimetres; see HINGE_SPEC.md for the frame.
 //
-// The motion is faked (HINGE_SPEC.md, known issue 1): Blum's four-bar pins swing the door's edge
-// through the arm and the links through the door, and no four pins that fit inside the arm and
-// cup were found. So the door turns about one hidden pivot just inside its back edge, which keeps
-// it clear of the side and the arm, and the link telescopes between a pin in the arm's nose and a
-// pin in the cup. Both pins and the pivot were searched so that the link's centre line stays
-// 1.9 mm clear of the door's wood, the flange and the side over the whole swing.
+// The door rides the true four-bar linkage of BLUM_CLIP_100 (HINGE_SPEC.md, "The linkage").
 import * as THREE from 'three';
-import { BLUM_CLIP_100 } from './blum-clip-hinge.js';
-
-/** The faked motion, in the asset frame (x, z): the door's pivot and the link's two pins. */
-export const CLIP_LOOK = {
-  pivot: [-15, 2],
-  armPin: [10, -6],
-  cupPin: [-5, 3.5], // closed-pose (door) coordinates
-  channel: 21, // the U channel's length from the cup pin
-  slide: 14, // the bar's length from the arm pin
-  linkHalf: 1.6, // half the channel's width; the link's room each side of its centre line
-};
+import { BLUM_CLIP_100, curvedLink, solveLinkage } from './blum-clip-hinge.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -99,8 +83,8 @@ function bar(M, L, w, y0, y1) {
  */
 export function createClipHinge(cfg = BLUM_CLIP_100, materials = defaultMaterials()) {
   const M = materials;
-  const { pivot: P, armPin: B, cupPin: A } = CLIP_LOOK;
-  const maxDeg = cfg.maxDeg;
+  const { B1, B2, A1, A2 } = cfg;
+  const kin = solveLinkage(cfg);
   const group = new THREE.Group(); group.name = 'BlumClipHinge';
 
   // ---- mounting plate: a cross, two screws in each wing ----
@@ -118,10 +102,9 @@ export function createClipHinge(cfg = BLUM_CLIP_100, materials = defaultMaterial
   // ---- arm: a box channel, two adjusting screws, a square window ----
   const arm = new THREE.Group(); arm.name = 'arm'; group.add(arm);
   {
-    // Side walls, running from the back of the plate round the nose and the link's pin.
+    // Side walls, running from the back of the plate round the nose and the links' pins.
     const s = new THREE.Shape();
-    s.moveTo(3.6, -80); s.lineTo(14.5, -80); s.lineTo(14.5, -7); s.quadraticCurveTo(14.5, -3.4, 11, -3.4);
-    s.lineTo(4.5, -3.4); s.quadraticCurveTo(0.6, -3.4, 0.6, -7.5); s.lineTo(1.2, -13); s.quadraticCurveTo(3, -18, 3.6, -22); s.lineTo(3.6, -80);
+    s.moveTo(3.6, -80); s.lineTo(14.5, -80); for (const [x, z] of cfg.nose) s.lineTo(x, z); s.lineTo(3.6, -23); s.closePath();
     for (const y of [9, -7.8]) { const m = new THREE.Mesh(ext(s, 1.2), M.metal); m.rotation.x = Math.PI / 2; m.position.y = y; arm.add(m); }
     // The top: front screw, square window, rear screw, and grip ribs at the back.
     const t = rrect(new THREE.Shape(), 18, -9, 80, 9, 2.2);
@@ -130,23 +113,16 @@ export function createClipHinge(cfg = BLUM_CLIP_100, materials = defaultMaterial
     arm.add(box(10.5, 13.3, -2.6, 2.6, -39.5, -34, M.dark)); // the dark seen through the window
     for (const u of [70, 72.5, 75]) arm.add(box(14.6, 14.95, -6.5, 6.5, -u - 0.4, -u + 0.4, M.metal));
     arm.add(box(4, 14.6, -9, 9, -81.2, -80, M.metal)); // end cap
-    const strip = (p, q) => {
-      const dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz);
-      const m = new THREE.Mesh(new THREE.BoxGeometry(L, 18, 1.2), M.metal);
-      m.position.set((p[0] + q[0]) / 2, 0, (p[1] + q[1]) / 2); m.rotation.y = -Math.atan2(dz, dx); return m;
-    };
-    arm.add(strip([14, -18.2], [14, -6.5]), strip([14, -6.5], [12.2, -4.0])); // the nose's top, open below
     const overlayScrew = screw(M, V(14.7, 0, -26), V(1, 0, 0), 3.3, 1.5, 4.4); overlayScrew.name = 'overlayAdjustScrew';
     const depthScrew = screw(M, V(14.7, 0, -49), V(1, 0, 0), 3.8, 1.7, 5.0); depthScrew.name = 'depthAdjustScrew';
     arm.add(overlayScrew, depthScrew);
-    arm.add(pin(M, B[0], B[1], -9.4, 9.4, 1.3));
+    arm.add(pin(M, B1[0], B1[1], -9.4, 9.4, 1.1), pin(M, B2[0], B2[1], -9.4, 9.4, 1.1));
   }
 
   // ---- moving side: cup + flange, carried by doorMount ----
   const doorPivot = new THREE.Group(); doorPivot.name = 'doorPivot'; group.add(doorPivot);
   const doorMount = new THREE.Group(); doorMount.name = 'doorMount'; doorPivot.add(doorMount);
-  doorPivot.position.set(P[0], 0, P[1]);
-  doorMount.position.set(-P[0], 0, -P[1]);
+  doorMount.position.set(-A1[0], 0, -A1[1]);
   const cupG = new THREE.Group(); cupG.name = 'cup'; doorMount.add(cupG);
   {
     const cx = cfg.cupX, cr = cfg.cupR, cd = cfg.cupDepth, wh = cfg.windowHalf, aw = Math.asin(wh / cr);
@@ -169,41 +145,35 @@ export function createClipHinge(cfg = BLUM_CLIP_100, materials = defaultMaterial
     lip.holes.push(polyHole(octagon(x0 + 2.4, -13, x1 - 2.8, 13, 4)));
     const lm = new THREE.Mesh(ext(lip, 0.8), M.metal); lm.position.z = -2.6; cupG.add(lm);
     cupG.add(screw(M, V(cx + 9.5, 22.5, -1.8), V(0, 0, -1), 3.6, 1.5), screw(M, V(cx + 9.5, -22.5, -1.8), V(0, 0, -1), 3.6, 1.5));
-    cupG.add(pin(M, A[0], A[1], -9.4, 9.4, 1.3));
+    cupG.add(pin(M, A1[0], A1[1], -9.4, 9.4, 1.1), pin(M, A2[0], A2[1], -5.2, 5.2, 1.1));
     cupG.add(box(-7, 3, -9.6, -8, -1, 10, M.dark), box(-7, 3, 8, 9.6, -1, 10, M.dark));
   }
 
-  // ---- link: a U channel hung on the cup pin, a bar hung on the arm pin sliding inside it ----
+  // ---- links: the outer's two plates with the spring roller between them, and the inner ----
   const links = new THREE.Group(); links.name = 'links'; group.add(links);
   const outer = new THREE.Group(); outer.name = 'outerLink';
-  const { channel, slide, linkHalf: h } = CLIP_LOOK;
-  outer.add(bar(M, channel, 2 * h, 5.6, 7.1), bar(M, channel, 2 * h, -7.1, -5.6));
-  {
-    // The channel's web joins its two plates along the edge toward the cabinet's inside.
-    const web = box(1.6, channel - 1.6, -7.1, 7.1, -0.5, 0.5, M.link);
-    web.position.z = -1.4; outer.add(web);
-    for (let i = 0; i < 11; i++) {
-      const r = i % 2 === 0 ? 2.5 : 2.05;
-      const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 20), M.metal);
-      c.position.set(0, -5 + i, 0); outer.add(c);
-    }
+  for (const y of [5.6, -7.1]) outer.add(curvedLink(M, kin.L1, cfg.outer, cfg.linkHalf, y, y + 1.5));
+  for (let i = 0; i < 11; i++) {
+    const r = i % 2 === 0 ? 1.45 : 1.2; // small enough for the inner link to pass
+    const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 20), M.metal);
+    c.position.set(kin.L1, -5 + i, 0); outer.add(c);
   }
-  const inner = bar(M, slide, 1.7, -4.2, 4.2); inner.name = 'innerLink';
+  const inner = curvedLink(M, kin.L2, cfg.inner, cfg.linkHalf, -4.2, 4.2); inner.name = 'innerLink';
   links.add(outer, inner);
   const aim = (m, p, q) => { m.position.set(p[0], 0, p[1]); m.rotation.y = -Math.atan2(q[1] - p[1], q[0] - p[0]); };
 
   let openDeg = 0;
   function setOpen(deg) {
-    openDeg = Math.max(0, Math.min(maxDeg, deg));
-    const f = THREE.MathUtils.degToRad(openDeg), c = Math.cos(f), sn = Math.sin(f);
-    doorPivot.rotation.y = -f; // the door's free end swings toward +z
-    const a = [P[0] + (A[0] - P[0]) * c - (A[1] - P[1]) * sn, P[1] + (A[0] - P[0]) * sn + (A[1] - P[1]) * c];
-    aim(outer, a, B); aim(inner, B, a);
+    openDeg = Math.max(0, Math.min(kin.maxDeg, deg));
+    const p = kin.pose(openDeg);
+    doorPivot.position.set(p.a1[0], 0, p.a1[1]);
+    doorPivot.rotation.y = -p.th; // the door's free end swings toward +z
+    aim(outer, B1, p.a1); aim(inner, B2, p.a2);
   }
   setOpen(0);
 
   return {
-    group, doorMount, setOpen, get openDeg() { return openDeg; }, maxDeg,
+    group, doorMount, setOpen, get openDeg() { return openDeg; }, maxDeg: kin.maxDeg,
     parts: { mountingPlate: plate, arm, cup: cupG, links },
     dispose() { group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); },
   };

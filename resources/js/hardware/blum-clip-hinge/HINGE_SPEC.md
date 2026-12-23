@@ -55,6 +55,16 @@ Map this frame onto the Woodshop locked coordinate/op contract with one transfor
 
 Use the bore and flange pattern for the door ops and the plate holes for the side-panel ops. A hardware entry in the spec JSON could hold `{ type: "blum_clip_100_fo", door_bore: { d: 35, boring_distance: 5 }, flange_holes: [[9.5, 22.5], [9.5, -22.5]], plate_holes: [...] }`, with SpecLinter checks for door thickness ≥ 16 mm and bore-to-edge clearance.
 
+## The linkage
+
+The door rides a true four-bar linkage (`solveLinkage`), in both `createBlumClipHinge` and Woodshop's `createClipHinge`. Blum doesn't publish the pins, so they were searched for, together with the links' curves (`outer`, `inner`) and the arm's nose (`nose`), all in `BLUM_CLIP_100`. No straight links were found that clear both the door and the side, so the links are cranked, as a real hinge's are. With a 19 mm door, from 0 to 100°:
+
+- the door clears the side by at least 1 mm and the arm's nose by at least 0.9 mm;
+- each link keeps at least 0.5 mm from the door's wood, the flange and the side, and 0.1 mm from the pins and spring of the other;
+- the door's hinge edge never goes past its closed line (`x = -16`), so a door beside it isn't hit.
+
+The inner link runs between the outer link's two plates.
+
 ## The inset hinge (`clip-inset-hinge.js`)
 
 `createClipInsetHinge()` is the Blum CLIP 100° **inset** hinge, 71M2750 (Home Depot model # BP71M27521180), in the same frame and with the same API. What differs:
@@ -67,11 +77,8 @@ Use the bore and flange pattern for the door ops and the plate holes for the sid
 
 ## Known issues
 
-1. **Linkage passes through the door edge past ~70°.** The pin positions in `BLUM_CLIP_100.B1/B2/A1/A2` were tuned to reach 100° without the door hitting the side panel, but between ~70° and 100° the links cut through the door's hinge-side edge. The fix is a new set of four pins, found by searching for positions where both links stay inside the cup (crossing the door back plane within the cup circle) for the whole swing, with no door/panel collision. Keep every link length ≥ 7 mm and the cup pins at z ∈ [0.5, 10.5].
-
-   *Woodshop:* the viewer draws `createClipHinge` (`clip-hinge-look.js`), which fakes the motion instead: the door turns about one hidden pivot (`CLIP_LOOK.pivot`, just inside its back edge), and one link telescopes, a U channel on a cup pin and a bar on an arm pin sliding inside it. A search found no four pins that fit inside the arm and cup and keep the door clear; the fake's pivot and pins keep the door 1.76 mm clear of the side and the arm and the link's centre line 1.9 mm clear of the door's wood, the flange and the side, from 0 to 100°. `createBlumClipHinge` itself is unchanged and still has this issue.
-2. **Shapes are approximate.** Everything except the 35 mm cup and the 45/9.5 flange pattern was drawn from a product photo, not Blum CAD.
-3. The cup wall has a window on the door-edge side (`windowHalf`) so the links pass through it instead of the wall.
+1. **Shapes are approximate.** Everything except the 35 mm cup and the 45/9.5 flange pattern was drawn from a product photo, not Blum CAD.
+2. The cup wall has a window on the door-edge side (`windowHalf`) so the links pass through it instead of the wall.
 
 ## Acceptance checks for the integration
 

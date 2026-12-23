@@ -15,7 +15,7 @@ import {
     type BlumClipHinge,
     type BlumClipMaterials,
 } from '../../../resources/js/hardware/blum-clip-hinge/blum-clip-hinge.js';
-// Drawn like a common clip-on concealed hinge (cross plate, box arm, U-channel link, flange with
+// Drawn like a common clip-on concealed hinge (cross plate, box arm, cranked links, flange with
 // an octagonal opening), on the Blum model's linkage and frame.
 import { createClipHinge } from '../../../resources/js/hardware/blum-clip-hinge/clip-hinge-look.js';
 import { createClipInsetHinge } from '../../../resources/js/hardware/blum-clip-hinge/clip-inset-hinge.js';

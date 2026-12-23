@@ -88,7 +88,7 @@ Concealed cup hinges. The door gets its cup bored from these numbers, so they mu
 - `arm`: how far the arm reaches back to its plate.
 - `asset` (optional): draw a vendored procedural model instead of the generic hinge. `blumClip100`
   is the Blum CLIP 100° from `resources/js/hardware/blum-clip-hinge/`; its door swings on the
-  model itself. `blumClip100Inset` is the inset one, on a four-bar linkage.
+  model's own four-bar linkage. `blumClip100Inset` is the inset one, likewise.
 - `boringMin`, `boringMax` (optional): the boring distance the maker allows, from the cup's rim to
   the door's edge. The linter checks the cup against it.
 - `flangeIn`, `flangeApart` (optional): a screw-on cup's two flange screws, `flangeIn` farther from
