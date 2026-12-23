@@ -14,6 +14,9 @@ All notable changes to Woodshop are listed here. The format follows
 - The cut list has one Export button, and its totals take less room.
 - Checkboxes are drawn by the app, square with a clear tick, on screen and on paper.
 - The cut list draws fractions of an inch as fractions, and sets each part's size larger.
+- The CLIP 100° full-overlay hinge (`hinge.blum-clip-100-fo`) moves on a real four-bar linkage with
+  two cranked links, like the inset one, instead of a drawn motion with a link that stretched. The
+  door's hinge edge no longer swings out past the cabinet's side, where a door beside it would be.
 
 ### Fixed
 

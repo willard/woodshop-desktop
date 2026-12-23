@@ -7,12 +7,10 @@ import * as THREE from 'three';
 import {
     BLUM_CLIP_100,
     createBlumClipHinge,
+    linkPath,
     solveLinkage,
 } from '../../../../resources/js/hardware/blum-clip-hinge/blum-clip-hinge.js';
-import {
-    CLIP_LOOK,
-    createClipHinge,
-} from '../../../../resources/js/hardware/blum-clip-hinge/clip-hinge-look.js';
+import { createClipHinge } from '../../../../resources/js/hardware/blum-clip-hinge/clip-hinge-look.js';
 import { buildSpecGroup, openHingedDoors } from '@/engine/buildScene';
 import { openedPoses } from '@/engine/open';
 import { BLUM_OVERLAY, blumGroupMatrix } from '@/engine/blumHinge';
@@ -91,18 +89,6 @@ function doorAt(
     return { hinge, door };
 }
 
-/** The arm and plate seen from above, as boxes in the hinge's frame. */
-function fixedFootprints(hinge: ReturnType<typeof createBlumClipHinge>): Quad[] {
-    return [hinge.parts.arm, hinge.parts.mountingPlate].map((part) => {
-        const box = new THREE.Box3().setFromObject(part);
-        return footprint(
-            new THREE.Matrix4(),
-            box.getCenter(new THREE.Vector3()),
-            box.getSize(new THREE.Vector3()),
-        );
-    });
-}
-
 /** How far (x, z) is outside the rectangle [x0, x1] x [z0, z1]; negative inside. */
 function outside([x, z]: number[], [x0, x1, z0, z1]: number[]): number {
     const d = Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
@@ -116,7 +102,8 @@ describe('the Blum CLIP asset on its own cabinet (HINGE_SPEC.md)', () => {
         expect(box.min.z).toBeCloseTo(0, 9); // the back face on the front plane
         expect(box.min.x).toBeCloseTo(-16, 9); // 16 mm overlay
         expect(box.min.z - -2).toBeCloseTo(2, 9); // the side's front edge is 2 mm behind
-        expect(hinge.doorMount.matrixWorld.equals(new THREE.Matrix4())).toBe(true);
+        const rest = new THREE.Matrix4().elements;
+        hinge.doorMount.matrixWorld.elements.forEach((v, i) => expect(v).toBeCloseTo(rest[i], 12));
         hinge.dispose();
     });
 
@@ -127,6 +114,12 @@ describe('the Blum CLIP asset on its own cabinet (HINGE_SPEC.md)', () => {
         for (let deg = 0.25; deg <= kin.maxDeg + 1e-9; deg += 0.25) {
             const pose = kin.pose(deg);
             expect(pose.th).toBeGreaterThan(last.th);
+            // Rigid links: every pin keeps its distance.
+            const { A1, A2, B1, B2 } = BLUM_CLIP_100;
+            const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+            expect(dist(pose.a1, B1)).toBeCloseTo(dist(A1, B1), 9);
+            expect(dist(pose.a2, B2)).toBeCloseTo(dist(A2, B2), 9);
+            expect(dist(pose.a1, pose.a2)).toBeCloseTo(dist(A1, A2), 9);
             expect(THREE.MathUtils.radToDeg(pose.th)).toBeCloseTo(deg, 6);
             // A quarter degree moves the pins a fraction of a millimetre, never a leap.
             expect(Math.hypot(pose.a1[0] - last.a1[0], pose.a1[1] - last.a1[1])).toBeLessThan(0.5);
@@ -146,46 +139,6 @@ describe('the Blum CLIP asset on its own cabinet (HINGE_SPEC.md)', () => {
             expect(overlaps(quad, side), `at ${deg}°`).toBe(false);
         }
         hinge.dispose();
-    });
-
-    // HINGE_SPEC.md known issue 1: the model's pins swing the door's hinge edge through its own
-    // arm, and the links out of the cup. `it.fails` until new pins are found; it flips then.
-    it.fails("never swings the door through the hinge's own arm or plate", () => {
-        const { door, hinge } = doorAt(0);
-        const fixed = fixedFootprints(hinge);
-        for (let deg = 0; deg <= 100; deg += 0.5) {
-            hinge.setOpen(deg);
-            hinge.group.updateMatrixWorld(true);
-            const quad = footprint(door.matrixWorld, new THREE.Vector3(), doorBox.size);
-            for (const part of fixed) expect(overlaps(quad, part), `at ${deg}°`).toBe(false);
-        }
-        hinge.dispose();
-    });
-
-    it.fails("keeps both links inside the cup wherever they reach the door's back face", () => {
-        // In the door's frame: a link point at or past the back face (z >= 0) must be inside the
-        // cup's bore (the outer links run 7 mm off centre, where the 35 mm bore is 32 mm wide).
-        const kin = solveLinkage(BLUM_CLIP_100);
-        const { B1, B2, A1, cupX, cupDepth } = BLUM_CLIP_100;
-        for (let deg = 0; deg <= kin.maxDeg; deg += 0.5) {
-            const p = kin.pose(deg);
-            const [c, s] = [Math.cos(p.th), Math.sin(p.th)];
-            const toDoor = (x: number, z: number) => {
-                const [dx, dz] = [x - p.a1[0], z - p.a1[1]];
-                return [A1[0] + dx * c + dz * s, A1[1] - dx * s + dz * c];
-            };
-            for (const [b, a] of [
-                [B1, p.a1],
-                [B2, p.a2],
-            ]) {
-                for (let t = 0; t <= 1; t += 0.02) {
-                    const [x, z] = toDoor(b[0] + (a[0] - b[0]) * t, b[1] + (a[1] - b[1]) * t);
-                    if (z < 0) continue;
-                    expect(Math.abs(x - cupX), `at ${deg}°`).toBeLessThan(16);
-                    expect(z, `at ${deg}°`).toBeLessThan(cupDepth);
-                }
-            }
-        }
     });
 
     it('dispose() frees every geometry it made', () => {
@@ -254,60 +207,144 @@ describe('the clip-on look of the CLIP hinge', () => {
         hinge.dispose();
         blum.dispose();
     });
+});
 
-    it('swings the door clear of the side, the arm and the plate', () => {
-        const { door, hinge } = doorAt(0, createClipHinge);
-        const fixed = [side, ...fixedFootprints(hinge)];
+describe.each([
+    ['the Blum model', createBlumClipHinge],
+    ['the clip-on look', createClipHinge],
+])('the linkage as %s draws it', (_, make) => {
+    const { cupX, cupR, cupDepth, A1, linkHalf, nose, outer, inner } = BLUM_CLIP_100;
+    const SIDE = [-18, 0, -400, -2];
+    /** The door's solid parts at `y` off the hinge's centre line: wood round the bore, and the flange. */
+    const doorSolids = (y: number) => {
+        const half = Math.sqrt(cupR * cupR - y * y);
+        return [
+            [-16, cupX - half, 0, 19],
+            [cupX + half, 400, 0, 19],
+            [-16, 400, cupDepth, 19],
+            [cupX + 3.5, cupX + 15.5, -3.4, 0],
+        ];
+    };
+    const closest = (points: number[][], solids: number[][]) =>
+        Math.min(...points.flatMap((p) => solids.map((solid) => outside(p, solid))));
+    /** Every half degree: the hinge's own matrices, with maps from the cabinet to the door and back. */
+    function swing(
+        check: (deg: number, toDoor: (p: number[]) => number[], link: (name: string) => number[][]) => void,
+    ) {
+        const hinge = make();
+        const kin = solveLinkage();
         for (let deg = 0; deg <= 100; deg += 0.5) {
             hinge.setOpen(deg);
             hinge.group.updateMatrixWorld(true);
-            const quad = footprint(door.matrixWorld, new THREE.Vector3(), doorBox.size);
-            for (const part of fixed) expect(overlaps(quad, part), `at ${deg}°`).toBe(false);
+            const inv = hinge.doorMount.matrixWorld.clone().invert();
+            const map =
+                (m: THREE.Matrix4) =>
+                ([x, z]: number[]) => {
+                    const p = new THREE.Vector3(x, 0, z).applyMatrix4(m);
+                    return [p.x, p.z];
+                };
+            const pose = kin.pose(deg);
+            check(deg, map(inv), (name) => {
+                const [b, a, length, curve] =
+                    name === 'outer'
+                        ? [BLUM_CLIP_100.B1, pose.a1, kin.L1, outer]
+                        : [BLUM_CLIP_100.B2, pose.a2, kin.L2, inner];
+                const [ux, uz] = [(a[0] - b[0]) / length, (a[1] - b[1]) / length];
+                return linkPath(length, curve).map(([s, o]) => [
+                    b[0] + s * ux - o * uz,
+                    b[1] + s * uz + o * ux,
+                ]);
+            });
         }
+        hinge.dispose();
+    }
+
+    it('swings the door clear of the side and the arm, and never out past its closed edge', () => {
+        const arm = [...nose, [14.5, -30], [14.95, -60]].flatMap((p, i, all) => {
+            const q = all[(i + 1) % all.length];
+            return Array.from({ length: 20 }, (__, k) => [p[0] + ((q[0] - p[0]) * k) / 20, p[1] + ((q[1] - p[1]) * k) / 20]);
+        }); // prettier-ignore
+        const { door, hinge } = doorAt(0, make);
+        swing((deg, toDoor) => {
+            hinge.setOpen(deg);
+            hinge.group.updateMatrixWorld(true);
+            const quad = footprint(door.matrixWorld, new THREE.Vector3(), doorBox.size).map((p) => [
+                p.x,
+                p.y,
+            ]);
+            expect(closest(quad, [SIDE]), `side at ${deg}°`).toBeGreaterThan(1);
+            expect(closest([toDoor([0, -2]), toDoor([-18, -2])], [[-16, 400, 0, 19]])).toBeGreaterThan(1);
+            expect(Math.min(quad[0][0], quad[3][0]), `edge at ${deg}°`).toBeGreaterThan(-16.001);
+            expect(closest(arm.map(toDoor), doorSolids(9.5)), `arm at ${deg}°`).toBeGreaterThan(0.9);
+        });
         hinge.dispose();
     });
 
-    it("keeps the link out of the door's wood, the flange and the side, its pins on their pins", () => {
-        const hinge = createClipHinge();
-        const { cupX, cupR, cupDepth } = BLUM_CLIP_100;
-        const h = CLIP_LOOK.linkHalf;
-        const outer = hinge.parts.links.getObjectByName('outerLink')!;
-        const inner = hinge.parts.links.getObjectByName('innerLink')!;
-        for (let deg = 0; deg <= 100; deg += 0.5) {
-            hinge.setOpen(deg);
-            hinge.group.updateMatrixWorld(true);
-            const toDoor = hinge.doorMount.matrixWorld.clone().invert();
-            // The channel hangs on the cup's pin, the bar on the arm's.
-            const a = outer.getWorldPosition(new THREE.Vector3());
-            const b = inner.getWorldPosition(new THREE.Vector3());
-            const cupPin = new THREE.Vector3(CLIP_LOOK.cupPin[0], 0, CLIP_LOOK.cupPin[1]).applyMatrix4(
-                hinge.doorMount.matrixWorld,
-            );
-            expect(a.distanceTo(cupPin), `at ${deg}°`).toBeLessThan(1e-9);
-            expect(b.distanceTo(new THREE.Vector3(CLIP_LOOK.armPin[0], 0, CLIP_LOOK.armPin[1]))).toBeLessThan(
-                1e-9,
-            );
-            // The two pieces always overlap, so the link never comes apart.
-            expect(CLIP_LOOK.channel + CLIP_LOOK.slide - a.distanceTo(b), `at ${deg}°`).toBeGreaterThan(1);
-            for (let t = 0; t <= 1; t += 0.02) {
-                const w = b.clone().lerp(a, t);
-                expect(outside([w.x, w.z], [-18, 0, -400, -2]), `side at ${deg}°`).toBeGreaterThan(h);
-                // The door's wood, seen from above: the strip between its edge and the bore, the
-                // wood past the bore, and the wood under it.
-                const d = w.clone().applyMatrix4(toDoor);
-                for (const wood of [
-                    [-16, cupX - cupR, 0, 19],
-                    [cupX + cupR, 400, 0, 19],
-                    [-16, 400, cupDepth, 19],
-                ]) {
-                    expect(outside([d.x, d.z], wood), `door at ${deg}°, t ${t}`).toBeGreaterThan(h);
-                }
+    it("keeps both links out of the door's wood, the flange and the side", () => {
+        swing((deg, toDoor, link) => {
+            for (const [name, y] of [
+                ['outer', 7.1],
+                ['inner', 4.2],
+            ] as const) {
+                const path = link(name);
+                const room = linkHalf + 0.5;
+                // The eye round the cup's pin is wider than the link.
                 expect(
-                    outside([d.x, d.z], [cupX + 3.5, cupX + 15.5, -3.4, 0]),
-                    `flange at ${deg}°`,
-                ).toBeGreaterThan(h);
+                    closest([toDoor(path[path.length - 1])], doorSolids(y)),
+                    `${name} eye at ${deg}°`,
+                ).toBeGreaterThan(1.8);
+                expect(closest(path, [SIDE]), `${name}, side at ${deg}°`).toBeGreaterThan(room);
+                expect(closest(path.map(toDoor), doorSolids(y)), `${name}, door at ${deg}°`).toBeGreaterThan(
+                    room,
+                );
             }
-        }
+        });
+    });
+
+    it("runs each link past the other's pins", () => {
+        swing((deg, _toDoor, link) => {
+            const [o, i] = [link('outer'), link('inner')];
+            for (const [path, other] of [
+                [o, i],
+                [i, o],
+            ]) {
+                for (const pin of [other[0], other[other.length - 1]]) {
+                    // The thickest thing on a pin is the spring roller (or coil), 1.45 mm in radius.
+                    const gap = Math.min(...path.map((p) => Math.hypot(p[0] - pin[0], p[1] - pin[1])));
+                    expect(gap, `at ${deg}°`).toBeGreaterThan(linkHalf + 1.45 + 0.1);
+                }
+            }
+        });
+    });
+
+    it('draws the links on their pins and on the path checked here', () => {
+        const hinge = make();
+        const kin = solveLinkage();
+        hinge.setOpen(65);
+        hinge.group.updateMatrixWorld(true);
+        const { a1, a2 } = kin.pose(65);
+        const drawn = new THREE.Vector3(A1[0], 0, A1[1]).applyMatrix4(hinge.doorMount.matrixWorld);
+        expect(drawn.distanceTo(new THREE.Vector3(a1[0], 0, a1[1]))).toBeLessThan(1e-9);
+        const seen = new THREE.Box3().setFromObject(hinge.parts.links, true);
+        const [b1, b2] = [BLUM_CLIP_100.B1, BLUM_CLIP_100.B2];
+        const points = [
+            [b1, a1, kin.L1, outer] as const,
+            [b2, a2, kin.L2, inner] as const,
+        ].flatMap(([b, a, length, curve]) => {
+            const [ux, uz] = [(a[0] - b[0]) / length, (a[1] - b[1]) / length];
+            return linkPath(length, curve).map(([s, o]) => [b[0] + s * ux - o * uz, b[1] + s * uz + o * ux]);
+        }); // prettier-ignore
+        // The metal reaches half a link's width (an eye, 1.8 mm) past the centre lines and no more.
+        for (const [axis, at] of [['x', 0], ['z', 1]] as const) {
+            const span = points.map((p) => p[at]);
+            for (const [edge, line] of [
+                [seen.max[axis], Math.max(...span)],
+                [-seen.min[axis], -Math.min(...span)],
+            ]) {
+                expect(edge - line).toBeGreaterThan(linkHalf - 0.05);
+                expect(edge - line).toBeLessThan(1.85);
+            }
+        } // prettier-ignore
         hinge.dispose();
     });
 });

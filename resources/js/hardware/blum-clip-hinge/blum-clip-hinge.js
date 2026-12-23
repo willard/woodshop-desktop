@@ -6,10 +6,19 @@ import * as THREE from 'three';
 export const BLUM_CLIP_100 = {
   model: 'Blum CLIP 100° full overlay, model # BP71M25521180',
   // Four-bar pins in the xz plane (x across the cabinet, z depth; door back face at z = 0).
-  B1: [3.1056, -8.4614],   // front arm pin
-  B2: [12.8649, -19.4179], // rear arm pin
-  A1: [-5.2274, 7.9207],   // cup pin, outer link
-  A2: [0.2939, 1.7007],    // cup pin, inner link
+  // Woodshop: Blum doesn't publish them, so the pins, the links' curves and the arm's nose were
+  // searched for together (HINGE_SPEC.md, "The linkage").
+  B1: [12.999, -6.677],  // front arm pin, outer link
+  B2: [11.043, -13.74],  // rear arm pin, inner link
+  A1: [-6.217, 6.528],   // cup pin, outer link
+  A2: [-8.227, 2.263],   // cup pin, inner link
+  // Each link is a cubic curve from its arm pin to its cup pin. Its two handles, [along, off,
+  // along, off]: along the line of the pins as a part of its length, and off it in mm.
+  outer: [0.001, 12.325, 0.868, -18.747],
+  inner: [0.043, 7.745, 0.91, -13.578],
+  linkHalf: 1.2,    // half a link's width
+  // The arm's side walls round the front pin, (x, z), from its top to its underside.
+  nose: [[14.5, -16], [15.2, -7.2], [14.9, -5.6], [13.9, -4.7], [12.6, -4.5], [11.4, -5.2], [10.9, -6.2], [4, -20]],
   cupX: 6.5,        // cup centre, x (with door hinge edge at x = -16)
   cupR: 17.5,       // 35 mm cup
   cupDepth: 11.5,
@@ -31,56 +40,32 @@ function defaultMaterials() {
 }
 
 // ---------- kinematics ----------
-function circleCircle(p, r0, q, r1, s) {
-  const dx = q[0] - p[0], dz = q[1] - p[1], d = Math.hypot(dx, dz);
-  if (d > r0 + r1 || d < Math.abs(r0 - r1)) return null;
-  const a = (r0 * r0 - r1 * r1 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r0 * r0 - a * a));
-  return [p[0] + a * dx / d + s * h * dz / d, p[1] + a * dz / d - s * h * dx / d];
-}
-
-/** Precomputes the linkage poses. Returns { maxDeg, pose(deg) -> { a1, a2, th } }. */
+/** The linkage: `pose(deg)` gives both cup pins with the door turned `deg` from closed. */
 export function solveLinkage(cfg = BLUM_CLIP_100) {
   const { B1, B2, A1, A2 } = cfg;
   const hyp = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  const L1 = hyp(A1, B1), L2 = hyp(A2, B2), C = hyp(A1, A2);
-  const phi0 = Math.atan2(A1[1] - B1[1], A1[0] - B1[0]);
-  const th0 = Math.atan2(A2[1] - A1[1], A2[0] - A1[0]);
-  // Drive the outer link round whichever way opens the door (Woodshop: the original turned it
-  // one way only, so a linkage that opens the other way stopped after a few degrees).
-  const run = (dir) => {
-  const tab = [{ deg: 0, a1: A1, a2: A2, th: 0 }];
-  let prev = A2;
-  for (let i = 1; i < 4000; i++) {
-    const ph = phi0 + dir * i * 0.001;
-    const a1 = [B1[0] + L1 * Math.cos(ph), B1[1] + L1 * Math.sin(ph)];
-    let best = null;
-    for (const s of [1, -1]) {
-      const q = circleCircle(a1, C, B2, L2, s);
-      if (q && (!best || hyp(q, prev) < hyp(best, prev))) best = q;
-    }
-    if (!best) break;
-    prev = best;
-    let th = Math.atan2(best[1] - a1[1], best[0] - a1[0]) - th0;
-    th = Math.atan2(Math.sin(th), Math.cos(th));
-    const deg = th * 180 / Math.PI;
-    if (deg < tab[tab.length - 1].deg) break;
-    tab.push({ deg, a1, a2: best, th });
-    if (deg >= cfg.maxDeg + 0.5) break;
-  }
-  return tab;
+  const L1 = hyp(A1, B1), L2 = hyp(A2, B2);
+  const c = [A2[0] - A1[0], A2[1] - A1[1]];
+  // The cup turned by `deg` leaves its first pin where two circles cross: L1 round the arm's
+  // first pin, and L2 round its second shifted back by the turned cup. `side` picks the crossing.
+  const at = (deg, side) => {
+    const f = deg * Math.PI / 180, cs = Math.cos(f), sn = Math.sin(f);
+    const u = [c[0] * cs - c[1] * sn, c[0] * sn + c[1] * cs];
+    const dx = B2[0] - u[0] - B1[0], dz = B2[1] - u[1] - B1[1], d = Math.hypot(dx, dz);
+    const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d), h = side * Math.sqrt(Math.max(0, L1 * L1 - a * a));
+    const a1 = [B1[0] + (a * dx - h * dz) / d, B1[1] + (a * dz + h * dx) / d];
+    return { a1, a2: [a1[0] + u[0], a1[1] + u[1]], th: f };
   };
-  const runs = [run(-1), run(1)];
-  const tab = runs[0][runs[0].length - 1].deg >= runs[1][runs[1].length - 1].deg ? runs[0] : runs[1];
-  const maxDeg = Math.min(cfg.maxDeg, tab[tab.length - 1].deg);
-  function pose(deg) {
-    deg = Math.max(0, Math.min(maxDeg, deg));
-    let lo = 0, hi = tab.length - 1;
-    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (tab[m].deg < deg) lo = m; else hi = m; }
-    const a = tab[lo], b = tab[hi], t = b.deg === a.deg ? 0 : (deg - a.deg) / (b.deg - a.deg);
-    const L = (u, v) => [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t];
-    return { a1: L(a.a1, b.a1), a2: L(a.a2, b.a2), th: a.th + (b.th - a.th) * t };
-  }
-  return { maxDeg, pose, L1, L2 };
+  const side = hyp(at(0, 1).a1, A1) < hyp(at(0, -1).a1, A1) ? 1 : -1;
+  return { maxDeg: cfg.maxDeg, L1, L2, pose: (deg) => at(Math.max(0, Math.min(cfg.maxDeg, deg)), side) };
+}
+
+/** A link's centre line as `n` + 1 points in its own frame: arm pin at (0, 0), cup pin at (L, 0). */
+export function linkPath(L, [u1, o1, u2, o2], n = 48) {
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n, w = 1 - t, p = 3 * w * w * t, q = 3 * w * t * t;
+    return [L * (p * u1 + q * u2 + t * t * t), p * o1 + q * o2];
+  });
 }
 
 // ---------- geometry helpers ----------
@@ -116,14 +101,23 @@ const pin = (M, x, z, y0, y1, r) => {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, y1 - y0, 20), M.dark);
   m.position.set(x, (y0 + y1) / 2, z); return m;
 };
-function bar(M, L, w, y0, y1) {
-  const r = w / 2, sh = new THREE.Shape();
-  sh.absarc(0, 0, r, Math.PI / 2, Math.PI * 1.5, false);
-  sh.absarc(L, 0, r, -Math.PI / 2, Math.PI / 2, false); sh.closePath();
-  sh.holes.push(circ(0, 0, 1.55), circ(L, 0, 1.55));
-  const g = new THREE.ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.2, bevelSegments: 2, curveSegments: 20 });
-  g.rotateX(-Math.PI / 2); g.translate(0, y0, 0);
-  return new THREE.Mesh(g, M.link);
+/** A curved link plate between heights y0..y1, with an eye round each pin. */
+export function curvedLink(M, L, curve, half, y0, y1) {
+  const path = linkPath(L, curve), b = 0.15, w = half - b, left = [], right = [];
+  path.forEach(([x, z], i) => {
+    const p = path[Math.max(0, i - 1)], q = path[Math.min(path.length - 1, i + 1)];
+    const d = Math.hypot(q[0] - p[0], q[1] - p[1]), nx = -(q[1] - p[1]) / d, nz = (q[0] - p[0]) / d;
+    left.push(new THREE.Vector2(x + nx * w, -(z + nz * w)));
+    right.push(new THREE.Vector2(x - nx * w, -(z - nz * w)));
+  });
+  const g = new THREE.ExtrudeGeometry(new THREE.Shape([...left, ...right.reverse()]), { depth: y1 - y0 - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 2 });
+  g.rotateX(-Math.PI / 2); g.translate(0, y0 + b, 0);
+  const link = new THREE.Group(); link.add(new THREE.Mesh(g, M.link));
+  for (const x of [0, L]) {
+    const eye = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, y1 - y0, 24), M.link);
+    eye.position.set(x, (y0 + y1) / 2, 0); link.add(eye);
+  }
+  return link;
 }
 
 /**
@@ -151,33 +145,26 @@ export function createBlumClipHinge(cfg = BLUM_CLIP_100, materials = defaultMate
   const arm = new THREE.Group(); arm.name = 'arm'; group.add(arm);
   {
     const s = new THREE.Shape();
-    s.moveTo(5, -76); s.lineTo(14.5, -76); s.lineTo(14.5, -18); s.lineTo(11, -10.5); s.lineTo(6.5, -4.8);
-    s.quadraticCurveTo(0.4, -3.2, 0.6, -9); s.lineTo(1.2, -13); s.quadraticCurveTo(3, -18, 5, -20); s.lineTo(5, -76);
+    s.moveTo(5, -76); s.lineTo(14.5, -76); for (const [x, z] of cfg.nose) s.lineTo(x, z); s.lineTo(5, -26); s.closePath();
     for (const y of [9, -7.8]) { const m = new THREE.Mesh(ext(s, 1.2), M.metal); m.rotation.x = Math.PI / 2; m.position.y = y; arm.add(m); }
     const t = rrect(new THREE.Shape(), -76, -9, -18, 9, 6);
     const ov = new THREE.Path(); ov.absellipse(-38, 0, 5, 3.2, 0, Math.PI * 2, true);
     t.holes.push(circ(-25, 0, 2.6), ov, circ(-53, 0, 3.4));
     const top = new THREE.Mesh(ext(t, 1.4), M.metal); top.rotation.y = -Math.PI / 2; top.position.x = 14.6; arm.add(top);
-    const strip = (p, q) => {
-      const dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz);
-      const m = new THREE.Mesh(new THREE.BoxGeometry(L, 18, 1.4), M.metal);
-      m.position.set((p[0] + q[0]) / 2, 0, (p[1] + q[1]) / 2); m.rotation.y = -Math.atan2(dz, dx); return m;
-    };
-    arm.add(strip([14.5, -18], [11, -10.5]), strip([11, -10.5], [6.5, -4.8]));
     arm.add(box(13, 15.8, -7, 7, -79, -74, M.metal)); // CLIP release lever
     const overlayScrew = screw(M, V(14.6, 0, -25), V(1, 0, 0), 3.4, 1.4); overlayScrew.name = 'overlayAdjustScrew';
     const depthScrew = screw(M, V(14.6, 0, -53), V(1, 0, 0), 4.6, 1.8); depthScrew.name = 'depthAdjustScrew';
     arm.add(overlayScrew, depthScrew);
     const cam = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 3, 24), M.dark);
     cam.rotation.z = Math.PI / 2; cam.position.set(12.4, 0, -38); arm.add(cam);
-    arm.add(pin(M, B1[0], B1[1], -9.4, 9.4, 1.5), pin(M, B2[0], B2[1], -9.4, 9.4, 1.5));
+    arm.add(pin(M, B1[0], B1[1], -9.4, 9.4, 1.1), pin(M, B2[0], B2[1], -9.4, 9.4, 1.1));
     // torsion spring around the front arm pin
-    const turns = 5, r = 2.5, y0 = -4.6, y1 = 4.6, pts = [];
+    const turns = 5, r = 1.15, y0 = -4.6, y1 = 4.6, pts = [];
     for (let i = 0; i <= turns * 24; i++) {
       const u = i / (turns * 24), a = u * turns * Math.PI * 2;
       pts.push(V(B1[0] + r * Math.cos(a), y0 + (y1 - y0) * u, B1[1] + r * Math.sin(a)));
     }
-    const spring = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), turns * 48, 0.42, 8, false), M.dark);
+    const spring = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), turns * 48, 0.3, 8, false), M.dark);
     spring.name = 'spring'; arm.add(spring);
   }
 
@@ -205,14 +192,14 @@ export function createBlumClipHinge(cfg = BLUM_CLIP_100, materials = defaultMate
     s.holes.push(circ(cx + 9.5, 22.5, 2.3), circ(cx + 9.5, -22.5, 2.3));
     const fl = new THREE.Mesh(ext(s, 1.3), M.metal); fl.position.z = -1.5; cupG.add(fl);
     cupG.add(screw(M, V(cx + 9.5, 22.5, -1.6), V(0, 0, -1), 3.8, 1.6), screw(M, V(cx + 9.5, -22.5, -1.6), V(0, 0, -1), 3.8, 1.6));
-    cupG.add(pin(M, A1[0], A1[1], -9.4, 9.4, 1.5), pin(M, A2[0], A2[1], -9.4, 9.4, 1.5));
+    cupG.add(pin(M, A1[0], A1[1], -9.4, 9.4, 1.1), pin(M, A2[0], A2[1], -5.2, 5.2, 1.1));
     cupG.add(box(-7, 3, -9.6, -8, -1, 10, M.dark), box(-7, 3, 8, 9.6, -1, 10, M.dark));
   }
 
   // ---- links ----
   const links = new THREE.Group(); links.name = 'links'; group.add(links);
-  const outer = [bar(M, kin.L1, 4.6, 5.6, 7.1), bar(M, kin.L1, 4.6, -7.1, -5.6)];
-  const inner = bar(M, kin.L2, 4.2, -4.2, 4.2);
+  const outer = [5.6, -7.1].map((y) => curvedLink(M, kin.L1, cfg.outer, cfg.linkHalf, y, y + 1.5));
+  const inner = curvedLink(M, kin.L2, cfg.inner, cfg.linkHalf, -4.2, 4.2);
   links.add(...outer, inner);
   const setLink = (m, p, q) => { m.position.set(p[0], 0, p[1]); m.rotation.y = -Math.atan2(q[1] - p[1], q[0] - p[0]); };
 
