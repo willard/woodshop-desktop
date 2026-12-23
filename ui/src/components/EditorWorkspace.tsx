@@ -1378,7 +1378,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                         <div className="text-fg/70 text-[13px]">{selectedIds.length} parts selected</div>
                         {canGroup ? (
                             <button
-                                className="bg-accent text-accent-ink hover:bg-accent-strong h-9 rounded-lg text-xs font-semibold"
+                                className="bg-tape text-tape-ink hover:bg-tape-strong h-9 rounded-lg text-xs font-semibold"
                                 data-testid="multi-group"
                                 onClick={group}
                             >
@@ -1807,7 +1807,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                                 panelClassName="flex w-44 flex-col gap-px p-1.5"
                                 trigger={({ toggle }) => (
                                     <button
-                                        className="bg-accent text-accent-ink hover:bg-accent-strong flex h-[30px] items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold"
+                                        className="bg-tape text-tape-ink hover:bg-tape-strong flex h-[30px] items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold"
                                         data-testid="add-menu-toggle"
                                         title="Add a part, a door or drawer, or hardware"
                                         onClick={toggle}
@@ -1952,7 +1952,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                                 className="bg-surface-1 border-fg/[0.07] flex w-56 flex-none flex-col border-r"
                                 aria-label="Parts list"
                             >
-                                <div className="text-muted flex items-center justify-between px-3 pt-2.5 pb-1 text-xs font-semibold tracking-wide uppercase">
+                                <div className="text-muted flex items-center justify-between px-3 pt-2.5 pb-1 text-xs font-semibold">
                                     Parts
                                     <span className="text-faint font-normal normal-case">
                                         {spec.parts.length}
@@ -2031,7 +2031,7 @@ export const EditorWorkspace = forwardRef<EditorWorkspaceHandle, EditorWorkspace
                                             {structIssues.length > 0 && (
                                                 <div data-testid="struct-advisories">
                                                     {issues.length > 0 && (
-                                                        <div className="text-muted pt-1.5 text-xs font-semibold tracking-wider uppercase">
+                                                        <div className="text-muted pt-1.5 text-xs font-semibold">
                                                             Sturdiness
                                                         </div>
                                                     )}

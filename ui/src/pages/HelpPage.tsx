@@ -54,7 +54,7 @@ export default function HelpPage() {
                     type="button"
                     onClick={() => tour.mutate()}
                     disabled={tour.isPending}
-                    className="bg-accent text-accent-ink hover:bg-accent-strong rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
+                    className="bg-tape text-tape-ink hover:bg-tape-strong rounded-md px-4 py-2 text-sm font-medium disabled:opacity-50"
                     data-testid="start-tour"
                 >
                     Take the tour

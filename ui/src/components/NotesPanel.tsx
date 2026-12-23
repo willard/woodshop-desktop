@@ -82,7 +82,7 @@ export function NotesPanel({ projectId }: { projectId: number }) {
                     <span className="text-muted text-xs">⌘ / Ctrl + Enter to add</span>
                     <button
                         type="button"
-                        className="bg-accent text-accent-ink hover:bg-accent-strong shrink-0 rounded-lg px-3.5 py-1.5 text-[13px] font-semibold disabled:opacity-40"
+                        className="bg-tape text-tape-ink hover:bg-tape-strong shrink-0 rounded-lg px-3.5 py-1.5 text-[13px] font-semibold disabled:opacity-40"
                         disabled={busy || draft.trim() === ''}
                         data-testid="note-add"
                         onClick={add}
@@ -137,7 +137,7 @@ export function NotesPanel({ projectId }: { projectId: number }) {
                                     </button>
                                     <button
                                         type="button"
-                                        className="bg-accent text-accent-ink rounded-lg px-2.5 py-1 text-xs font-semibold disabled:opacity-40"
+                                        className="bg-tape text-tape-ink rounded-lg px-2.5 py-1 text-xs font-semibold disabled:opacity-40"
                                         disabled={busy || editBody.trim() === ''}
                                         data-testid="note-edit-save"
                                         onClick={() => saveEdit(note.id)}

@@ -286,6 +286,7 @@ test('the cut list totals the design', async ({ page }) => {
     await page.getByTestId('cutlist-add-prices').click();
     await expect(page.getByTestId('material-price').first()).toBeFocused();
     await expect(page.getByTestId('cutlist-section').first()).toBeVisible();
+    await page.getByTestId('cutlist-export').click();
     for (const id of ['cutlist-export-pdf', 'cutlist-export-html', 'cutlist-export-csv']) {
         await expect(page.getByTestId(id)).toBeVisible();
     }
@@ -904,6 +905,7 @@ test.describe('videos', () => {
     test('the assembly video renders as an MP4 to post', async ({ page }) => {
         await page.goto('/#/projects/1');
         await page.getByTestId('cutlist-toggle').click();
+        await page.getByTestId('cutlist-export').click();
         await page.getByTestId('cutlist-export-video').click();
         const dialog = page.getByTestId('video-dialog');
         await expect(dialog).toBeVisible();
@@ -934,6 +936,7 @@ test.describe('videos', () => {
     test('the colour swatches video holds the piece still and repaints it', async ({ page }) => {
         await page.goto('/#/projects/1');
         await page.getByTestId('cutlist-toggle').click();
+        await page.getByTestId('cutlist-export').click();
         await page.getByTestId('cutlist-export-video').click();
         const dialog = page.getByTestId('video-dialog');
         await page.getByTestId('video-preset').selectOption('swatches');
@@ -962,6 +965,7 @@ test.describe('videos', () => {
     test('the showcase video turns the finished piece and opens it up', async ({ page }) => {
         await page.goto('/#/projects/1');
         await page.getByTestId('cutlist-toggle').click();
+        await page.getByTestId('cutlist-export').click();
         await page.getByTestId('cutlist-export-video').click();
         const dialog = page.getByTestId('video-dialog');
         await page.getByTestId('video-preset').selectOption('showcase');
@@ -1143,6 +1147,7 @@ test('the PDF plan gets a picture of each assembly step', async ({ page }) => {
     await page.getByTestId('cutlist-assembly-toggle').click();
     await expect(page.getByTestId('assembly-step').first()).toBeVisible();
     const steps = await page.getByTestId('assembly-step').count();
+    await page.getByTestId('cutlist-export').click();
     await page.getByTestId('cutlist-export-pdf').click();
     await expect(page.getByText('PDF plan saved.')).toBeVisible();
     const written = await page.evaluate(
@@ -1232,6 +1237,7 @@ test('without a video encoder, the video dialog says so', async ({ page }) => {
     });
     await page.goto('/#/projects/1');
     await page.getByTestId('cutlist-toggle').click();
+    await page.getByTestId('cutlist-export').click();
     await page.getByTestId('cutlist-export-video').click();
     await expect(page.getByTestId('video-unsupported')).toBeVisible();
     await expect(page.getByTestId('video-make')).toBeDisabled();
@@ -1940,6 +1946,7 @@ test('hardware takes prices from one price list, and the estimate and CSV includ
     await hardware.getByTestId('hardware-prices-toggle').click();
     await expect(page.getByTestId('cutlist-totals')).toContainText('$286.20');
 
+    await page.getByTestId('cutlist-export').click();
     await page.getByTestId('cutlist-export-csv').click();
     await expect(page.getByText('Cut list saved.')).toBeVisible();
     const files = await page.evaluate(

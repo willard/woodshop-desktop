@@ -225,19 +225,19 @@ export function CutListPanel(props: CutListPanelProps) {
     return (
         <div className="flex-1 overflow-y-auto px-4 pt-3.5 pb-5 text-sm" data-testid="cutlist">
             <div className="mb-3.5 flex items-center justify-between gap-2">
-                <h2 className="text-[15px] font-semibold whitespace-nowrap">Cut list</h2>
+                <h2 className="text-[17px] font-semibold whitespace-nowrap">Cut list</h2>
                 <div className="flex items-center gap-2">{props.actions?.(cutList)}</div>
             </div>
 
-            <div className="mb-3.5 grid grid-cols-2 gap-2" data-testid="cutlist-totals">
+            <div
+                className="border-fg/30 mb-4 flex flex-wrap gap-x-5 gap-y-2 border-b pb-3"
+                data-testid="cutlist-totals"
+            >
                 {/* Size first; cost and offcut last, next to the advice that explains the offcut. */}
                 {overall !== null && (
-                    <div
-                        className="bg-surface-2 col-span-2 rounded-lg px-3 py-2.5"
-                        data-testid="cutlist-overall"
-                    >
+                    <div className="w-full" data-testid="cutlist-overall">
                         <div className="text-muted text-xs">Overall (W × D × H)</div>
-                        <div className="mt-0.5 text-lg font-semibold">
+                        <div className="mt-0.5 text-2xl font-semibold tabular-nums">
                             <Fractions text={dims(overall.width, overall.depth, overall.height)} />
                         </div>
                         {cutList.totals.weight > 0 && (
@@ -278,16 +278,19 @@ export function CutListPanel(props: CutListPanelProps) {
                     </div>
                 )}
                 <Stat label="Board feet" value={cutList.totals.boardFeet.toFixed(1)} />
-                <Stat label="Sheets" value={String(cutList.totals.sheetCount)} />
+                {cutList.totals.sheetCount > 0 && (
+                    <Stat label="Sheets" value={String(cutList.totals.sheetCount)} />
+                )}
                 {cutList.totals.estimatedCost === null && !readonly ? (
                     <button
-                        className="bg-surface-2 hover:bg-fg/[0.07] rounded-lg px-3 py-2.5 text-left"
+                        className="group flex flex-col items-start justify-start text-left"
+                        title="Add prices to see what the design costs"
                         onClick={focusFirstPrice}
                         data-testid="cutlist-add-prices"
                     >
                         <div className="text-muted text-xs">Est. cost</div>
-                        <div className="text-accent mt-0.5 text-[13px] font-semibold">
-                            Add prices to see cost
+                        <div className="text-accent text-base font-semibold group-hover:underline">
+                            Add prices
                         </div>
                     </button>
                 ) : (
@@ -344,25 +347,26 @@ export function CutListPanel(props: CutListPanelProps) {
                     {(si === 0 || sections[si - 1].kind !== section.kind) && (
                         <SectionHeading>{kindLabel(section.kind)}</SectionHeading>
                     )}
-                    <div className="bg-surface-2 mb-1.5 rounded-lg px-2.5 py-2">
-                        <div className="truncate text-[13px] font-semibold">
-                            {section.species && (
-                                <span
-                                    className="bg-accent/15 text-accent mr-1 rounded-full px-1.5 py-px text-xs font-semibold capitalize"
-                                    data-testid="species-badge"
-                                >
-                                    {section.species}
-                                </span>
-                            )}
-                            {section.materialName}
-                        </div>
+                    <div className="border-fg/15 border-b pb-1.5">
+                        <div className="truncate text-sm font-semibold">{section.materialName}</div>
                         <div className="text-muted mt-0.5 text-xs">
+                            {section.species &&
+                                !section.materialName
+                                    .toLowerCase()
+                                    .includes(section.species.toLowerCase()) && (
+                                    <span>
+                                        <span className="capitalize" data-testid="species-badge">
+                                            {section.species}
+                                        </span>
+                                        {' · '}
+                                    </span>
+                                )}
                             <span data-testid="cutlist-stock">{stockLine(section, spec)}</span>
                             {section.cost !== null && <span> · {money(section.cost)}</span>}
                             <span> · {section.boardFeet.toFixed(1)} bd ft</span>
                         </div>
                     </div>
-                    <div className="flex flex-col gap-px">
+                    <div className="divide-fg/10 flex flex-col divide-y">
                         {section.groups.map((group) => {
                             const open = expanded.has(group.key);
                             const sel = groupSelected(group);
@@ -373,11 +377,19 @@ export function CutListPanel(props: CutListPanelProps) {
                             const someCut = group.members.some((m) => cutOf(m) > 0);
                             const groupCut = tracking && cutCount === ids.length;
                             return (
-                                <div key={group.key} className="flex flex-col gap-px">
-                                    <div className="flex items-stretch gap-px">
+                                <div key={group.key} className="flex flex-col">
+                                    <div
+                                        className={`flex items-stretch ${
+                                            sel
+                                                ? 'bg-accent/15'
+                                                : groupPartial(group)
+                                                  ? 'bg-accent/5'
+                                                  : 'hover:bg-fg/5'
+                                        }`}
+                                    >
                                         {tracking && (
                                             <label
-                                                className="hover:bg-fg/5 flex w-7 flex-none cursor-pointer items-center justify-center rounded-lg"
+                                                className="flex w-7 flex-none cursor-pointer items-center justify-center"
                                                 title={groupCut ? 'Cut. Untick if not' : 'Tick off once cut'}
                                             >
                                                 <input
@@ -394,13 +406,7 @@ export function CutListPanel(props: CutListPanelProps) {
                                             </label>
                                         )}
                                         <button
-                                            className={`flex flex-1 items-center gap-2.5 rounded-lg border px-2 py-2 text-left ${
-                                                sel
-                                                    ? 'border-accent/40 bg-accent/15'
-                                                    : groupPartial(group)
-                                                      ? 'border-accent/20 bg-accent/5'
-                                                      : 'hover:bg-fg/5 border-transparent'
-                                            }`}
+                                            className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-2 text-left"
                                             data-testid="cutlist-group-row"
                                             onClick={(e) => groupClick(group, e)}
                                         >
@@ -416,7 +422,8 @@ export function CutListPanel(props: CutListPanelProps) {
                                                 >
                                                     {group.label}
                                                 </span>
-                                                <span className="text-muted block truncate text-xs">
+                                                {/* Wraps under its badges when narrow: a size is never cut short. */}
+                                                <span className="text-muted block text-xs">
                                                     {FLAG_BADGES.filter((b) => group[b.key]).map((b) => (
                                                         <span
                                                             key={b.key}
@@ -440,7 +447,7 @@ export function CutListPanel(props: CutListPanelProps) {
                                         </button>
                                         {group.members.length > 1 ? (
                                             <button
-                                                className="text-faint hover:bg-fg/5 hover:text-fg/70 flex w-8 flex-none items-center justify-center rounded-lg"
+                                                className="text-faint hover:text-fg-strong flex w-8 flex-none items-center justify-center"
                                                 aria-expanded={open}
                                                 title={open ? 'Hide parts' : 'Show the parts in this group'}
                                                 data-testid="cutlist-group-expand"
@@ -472,10 +479,10 @@ export function CutListPanel(props: CutListPanelProps) {
                                             return (
                                                 <button
                                                     key={member.partId}
-                                                    className={`mr-8 ml-6 flex items-center justify-between gap-2.5 rounded-lg border px-2 py-1.5 text-left ${
+                                                    className={`flex items-center justify-between gap-2.5 py-1.5 pr-8 pl-9 text-left ${
                                                         isSelected(member.partId)
-                                                            ? 'border-accent/40 bg-accent/15'
-                                                            : 'hover:bg-fg/5 border-transparent'
+                                                            ? 'bg-accent/15'
+                                                            : 'hover:bg-fg/5'
                                                     }`}
                                                     data-testid="cutlist-row"
                                                     onClick={(e) =>
@@ -677,9 +684,7 @@ export function CutListPanel(props: CutListPanelProps) {
                         ) : (
                             <ChevronRight size={13} aria-hidden="true" className="text-faint mr-1" />
                         )}
-                        <span className="text-muted text-xs font-semibold tracking-wider uppercase">
-                            Assembly order
-                        </span>
+                        <span className="text-fg-strong text-[15px] font-semibold">Assembly order</span>
                         <span className="text-faint ml-1 text-xs">({plural(steps.length, 'step')})</span>
                     </button>
                     {assemblyOpen && editingSteps && props.onBuildSteps && (
@@ -761,9 +766,7 @@ export function CutListPanel(props: CutListPanelProps) {
                         ) : (
                             <ChevronRight size={13} aria-hidden="true" className="text-faint mr-1" />
                         )}
-                        <span className="text-muted text-xs font-semibold tracking-wider uppercase">
-                            Tools
-                        </span>
+                        <span className="text-fg-strong text-[15px] font-semibold">Tools</span>
                         <span className="text-faint ml-1 text-xs">
                             ({toolList.filter((t) => t.required).length} needed
                             {toolList.some((t) => !t.required) &&
@@ -805,9 +808,7 @@ export function CutListPanel(props: CutListPanelProps) {
                         ) : (
                             <ChevronRight size={13} aria-hidden="true" className="text-faint mr-1" />
                         )}
-                        <span className="text-muted text-xs font-semibold tracking-wider uppercase">
-                            Joinery
-                        </span>
+                        <span className="text-fg-strong text-[15px] font-semibold">Joinery</span>
                         <span className="text-faint ml-1 text-xs">
                             ({plural(work.setups.length, 'tool setup')})
                         </span>
@@ -1082,13 +1083,9 @@ function Stat({
     title?: string;
 }) {
     return (
-        <div
-            title={title}
-            className={`rounded-lg px-3 py-2.5 ${tone === 'warn' ? 'bg-warn/10 border-warn/30 border' : 'bg-surface-2'}`}
-            data-tone={tone}
-        >
+        <div title={title} data-tone={tone}>
             <div className={`text-xs ${tone === 'warn' ? 'text-warn-fg' : 'text-muted'}`}>{label}</div>
-            <div className={`mt-0.5 text-lg font-semibold ${tone === 'warn' ? 'text-warn-fg' : ''}`}>
+            <div className={`text-base font-semibold tabular-nums ${tone === 'warn' ? 'text-warn-fg' : ''}`}>
                 {value}
             </div>
         </div>

@@ -133,7 +133,7 @@ export function AssistantSettings() {
                         onChange={(e) => setKey(e.target.value)}
                     />
                     <button
-                        className="bg-accent text-accent-ink hover:bg-accent-strong flex-none rounded-lg px-3 text-sm font-semibold disabled:opacity-50"
+                        className="bg-tape text-tape-ink hover:bg-tape-strong flex-none rounded-lg px-3 text-sm font-semibold disabled:opacity-50"
                         disabled={busy || key.trim() === ''}
                         data-testid="assistant-key-save"
                         onClick={() => void saveKey(key.trim())}

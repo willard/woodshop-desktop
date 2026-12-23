@@ -442,7 +442,7 @@ function Editor({ project }: { project: Project }) {
                             Share to the gallery…
                         </button>
                         <div className="bg-fg/[0.08] my-1 h-px" />
-                        <div className="text-muted px-2.5 pt-1 pb-0.5 text-[11px] font-semibold tracking-wider uppercase">
+                        <div className="text-muted px-2.5 pt-1 pb-0.5 text-[11px] font-semibold">
                             Feedback
                         </div>
                         <button
@@ -564,7 +564,7 @@ function Editor({ project }: { project: Project }) {
                         </p>
                         <div className="flex gap-2">
                             <button
-                                className="bg-accent text-accent-ink flex-1 rounded-lg px-3 py-2 font-semibold"
+                                className="bg-tape text-tape-ink flex-1 rounded-lg px-3 py-2 font-semibold"
                                 onClick={keepMine}
                             >
                                 Keep mine

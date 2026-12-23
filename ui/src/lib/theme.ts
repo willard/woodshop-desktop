@@ -31,8 +31,8 @@ export function onThemeChange(fn: (theme: ThemeName) => void): () => void {
 
 /** Kept in sync with the inline resolver in `app.blade.php` — both must agree or the page flashes. */
 const THEME_COLOR: Record<ThemeName, string> = {
-    dark: '#1c1917',
-    light: '#e9e5dc',
+    dark: '#17191b',
+    light: '#ecedea',
 };
 
 function systemTheme(): ThemeName {

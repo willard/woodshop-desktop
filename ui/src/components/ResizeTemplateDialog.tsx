@@ -174,7 +174,7 @@ export function ResizeTemplateDialog({
                     Cancel
                 </button>
                 <button
-                    className="bg-accent text-accent-ink hover:bg-accent-strong rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-50"
+                    className="bg-tape text-tape-ink hover:bg-tape-strong rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-50"
                     data-testid="resize-create"
                     disabled={result === null || 'error' in result}
                     onClick={() => result && 'spec' in result && onCreate(template.name, result.spec)}

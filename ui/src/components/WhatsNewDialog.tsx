@@ -27,9 +27,7 @@ export function WhatsNewDialog({ release, onClose }: { release: Release; onClose
             <div className="max-h-[60vh] space-y-3 overflow-y-auto pr-1">
                 {release.groups.map((group) => (
                     <section key={group.title}>
-                        <h3 className="text-muted mb-1 text-xs font-semibold tracking-wider uppercase">
-                            {group.title}
-                        </h3>
+                        <h3 className="text-muted mb-1 text-xs font-semibold">{group.title}</h3>
                         <ul className="list-disc space-y-1.5 pl-5 text-[13px] leading-snug">
                             {group.items.map((item, i) => (
                                 <li key={i}>{inline(item)}</li>
@@ -40,7 +38,7 @@ export function WhatsNewDialog({ release, onClose }: { release: Release; onClose
             </div>
             <div className="mt-4 flex justify-end">
                 <button
-                    className="bg-accent text-accent-ink hover:bg-accent-strong rounded-lg px-3 py-1.5 text-sm font-semibold"
+                    className="bg-tape text-tape-ink hover:bg-tape-strong rounded-lg px-3 py-1.5 text-sm font-semibold"
                     data-testid="whats-new-close"
                     onClick={onClose}
                 >

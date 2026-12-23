@@ -51,14 +51,14 @@ export function Select({
 }
 
 export function SectionLabel({ children }: { children: ReactNode }) {
-    return <div className="text-muted mb-2 text-xs font-semibold tracking-wider uppercase">{children}</div>;
+    return <div className="text-muted mb-2 text-xs font-semibold">{children}</div>;
 }
 
 export function PrimaryButton({ className = '', ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
     return (
         <button
             {...rest}
-            className={`bg-accent hover:bg-accent-strong text-accent-ink h-8 rounded-lg text-xs font-semibold disabled:opacity-50 ${className}`}
+            className={`bg-tape hover:bg-tape-strong text-tape-ink h-8 rounded-lg text-xs font-semibold disabled:opacity-50 ${className}`}
         />
     );
 }

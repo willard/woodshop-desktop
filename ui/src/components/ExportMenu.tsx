@@ -3,6 +3,8 @@
  * written to a path the user picks in a native save dialog. The editor's overflow menu lists them
  * all; the cut list header carries the ones a shop reaches for (plan, 3D, spreadsheet).
  */
+import { ChevronDown } from 'lucide-react';
+import { Popover } from './Popover';
 import type { Spec } from '@/spec';
 import type { CutList } from '@/cutlist/types';
 import { cutListCsv } from '@/cutlist/csv';
@@ -243,9 +245,7 @@ export function ExportMenuItems(
 
     return (
         <>
-            <div className="text-muted px-2.5 pt-2 pb-0.5 text-[11px] font-semibold tracking-wider uppercase">
-                Plans
-            </div>
+            <div className="text-muted px-2.5 pt-2 pb-0.5 text-[11px] font-semibold">Plans</div>
             <button className={item} data-testid="export-pdf" onClick={run(exports.pdf)}>
                 Export PDF plan…
             </button>
@@ -267,9 +267,7 @@ export function ExportMenuItems(
                     Export video (MP4)…
                 </button>
             )}
-            <div className="text-muted px-2.5 pt-2 pb-0.5 text-[11px] font-semibold tracking-wider uppercase">
-                Shop
-            </div>
+            <div className="text-muted px-2.5 pt-2 pb-0.5 text-[11px] font-semibold">Shop</div>
             <button
                 className={item}
                 data-testid="export-labels"
@@ -302,9 +300,7 @@ export function ExportMenuItems(
             >
                 Export parts for CNC (DXF)…
             </button>
-            <div className="text-muted px-2.5 pt-2 pb-0.5 text-[11px] font-semibold tracking-wider uppercase">
-                3D models
-            </div>
+            <div className="text-muted px-2.5 pt-2 pb-0.5 text-[11px] font-semibold">3D models</div>
             <button
                 className={item}
                 data-testid="export-gltf"
@@ -339,9 +335,7 @@ export function ExportMenuItems(
             >
                 Export 3D model (OBJ)…
             </button>
-            <div className="text-muted px-2.5 pt-2 pb-0.5 text-[11px] font-semibold tracking-wider uppercase">
-                Data
-            </div>
+            <div className="text-muted px-2.5 pt-2 pb-0.5 text-[11px] font-semibold">Data</div>
             <button className={item} onClick={run(exports.spec)}>
                 Export design data (JSON)…
             </button>
@@ -349,43 +343,69 @@ export function ExportMenuItems(
     );
 }
 
-/** The cut list header's exports: the shop plan, the 3D viewer and the spreadsheet. */
+/** The cut list header's one button: the shop plan, the 3D viewer, the film and the spreadsheet. */
 export function CutListExportButtons(props: ExportTarget & { cutList: CutList; onVideo?: () => void }) {
     const exports = useProjectExports(props);
-    const button =
-        'border-fg/10 text-fg/75 hover:bg-fg/5 h-7 rounded-lg border px-2 text-xs whitespace-nowrap';
+    const item = 'hover:bg-fg/[0.07] rounded-md px-2.5 py-2 text-left text-[13px] whitespace-nowrap';
     return (
-        <>
-            <button className={button} data-testid="cutlist-export-pdf" onClick={() => void exports.pdf()}>
-                PDF
-            </button>
-            <button
-                className={button}
-                data-testid="cutlist-export-html"
-                title="An interactive, view-only 3D copy of this plan that opens in any browser"
-                onClick={() => void exports.viewer()}
-            >
-                3D plan
-            </button>
-            {props.onVideo && (
+        <Popover
+            panelClassName="flex w-52 flex-col p-1"
+            trigger={({ open, toggle }) => (
                 <button
-                    className={button}
-                    data-testid="cutlist-export-video"
-                    title="The piece built step by step with captions, as an MP4 to post"
-                    onClick={props.onVideo}
+                    className="border-fg/15 text-fg-strong hover:bg-fg/5 flex h-7 items-center gap-1 rounded border px-2.5 text-xs font-semibold"
+                    data-testid="cutlist-export"
+                    aria-expanded={open}
+                    onClick={toggle}
                 >
-                    Video
+                    Export
+                    <ChevronDown size={14} aria-hidden="true" />
                 </button>
             )}
-            <button
-                className={button}
-                data-testid="cutlist-export-csv"
-                title="The cut list for a spreadsheet: one row per blank, sizes in your units"
-                onClick={() => void exports.cutListCsv(props.cutList)}
-            >
-                CSV
-            </button>
-        </>
+        >
+            {(close) => {
+                const run = (action: () => void) => () => {
+                    close();
+                    action();
+                };
+                return (
+                    <>
+                        <button
+                            className={item}
+                            data-testid="cutlist-export-pdf"
+                            onClick={run(() => void exports.pdf())}
+                        >
+                            PDF plan…
+                        </button>
+                        <button
+                            className={item}
+                            data-testid="cutlist-export-html"
+                            title="An interactive, view-only 3D copy of this plan that opens in any browser"
+                            onClick={run(() => void exports.viewer())}
+                        >
+                            3D plan (HTML)…
+                        </button>
+                        {props.onVideo && (
+                            <button
+                                className={item}
+                                data-testid="cutlist-export-video"
+                                title="The piece built step by step with captions, as an MP4 to post"
+                                onClick={run(() => props.onVideo?.())}
+                            >
+                                Video (MP4)…
+                            </button>
+                        )}
+                        <button
+                            className={item}
+                            data-testid="cutlist-export-csv"
+                            title="The cut list for a spreadsheet: one row per blank, sizes in your units"
+                            onClick={run(() => void exports.cutListCsv(props.cutList))}
+                        >
+                            Spreadsheet (CSV)…
+                        </button>
+                    </>
+                );
+            }}
+        </Popover>
     );
 }
 

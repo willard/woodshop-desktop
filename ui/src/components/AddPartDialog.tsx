@@ -116,7 +116,7 @@ export function AddPartDialog({
                     Cancel
                 </button>
                 <button
-                    className="bg-accent text-accent-ink hover:bg-accent-strong h-10 flex-1 rounded-lg text-[13px] font-semibold disabled:opacity-40"
+                    className="bg-tape text-tape-ink hover:bg-tape-strong h-10 flex-1 rounded-lg text-[13px] font-semibold disabled:opacity-40"
                     disabled={!valid}
                     data-testid="add-confirm"
                     onClick={submit}

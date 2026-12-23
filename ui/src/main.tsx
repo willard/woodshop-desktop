@@ -1,4 +1,6 @@
 import './app.css';
+// Bundled, not fetched: the app works offline.
+import '@fontsource-variable/source-sans-3';
 
 import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';

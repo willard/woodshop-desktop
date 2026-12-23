@@ -70,8 +70,13 @@ export function pieceLabel(name: string, w: number, h: number): { font: number; 
     return up > flat ? { font: up, turned: true } : { font: flat, turned: false };
 }
 
-export function SectionHeading({ children }: { children: React.ReactNode }) {
-    return <h3 className="text-muted mb-2 text-xs font-semibold tracking-wider uppercase">{children}</h3>;
+/** A part of the cut list; `minor`, one material's drawings within it. */
+export function SectionHeading({ children, minor = false }: { children: React.ReactNode; minor?: boolean }) {
+    return (
+        <h3 className={`text-fg-strong mb-2 font-semibold ${minor ? 'text-[13px]' : 'text-[15px]'}`}>
+            {children}
+        </h3>
+    );
 }
 
 /** "Sheet 2 · 3 of 7 cut" over one sheet or board; the name alone when nothing is ticked. */
@@ -119,7 +124,7 @@ export function CutLayouts({
                     ticks && countOn(plan.placements, (i) => plan.placements[i].sheet, n, ticks);
                 return (
                     <div key={plan.materialId} className="mb-4 break-inside-avoid-page">
-                        <SectionHeading>
+                        <SectionHeading minor>
                             {plan.materialName}: {plural(plan.sheetCount, 'sheet')}
                             {(plan.offcuts ?? []).length > 0 &&
                                 ` + ${plural(plan.offcuts!.length, 'piece')} on hand`}
@@ -182,7 +187,7 @@ export function CutLayouts({
                         className="mb-4 break-inside-avoid-page"
                         data-testid="cutlist-boards"
                     >
-                        <SectionHeading>
+                        <SectionHeading minor>
                             {plan.materialName}: {plural(plan.stickCount, word)}
                             {boughtBoards(plan).length > 1
                                 ? ` (${boardSizes(plan, len)})`

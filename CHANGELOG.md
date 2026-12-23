@@ -8,6 +8,11 @@ All notable changes to Woodshop are listed here. The format follows
 
 ### Changed
 
+- A new look, after a shop drawing: white panels and ink, chalk-line blue for links and
+  selection, tape-measure yellow for the main button and the sizes on the model, and headings in
+  sentence case. The app is set in Source Sans 3, bundled with it (SIL Open Font License).
+- The cut list has one Export button, and its totals take less room.
+- Checkboxes are drawn by the app, square with a clear tick, on screen and on paper.
 - The cut list draws fractions of an inch as fractions, and sets each part's size larger.
 
 ### Fixed

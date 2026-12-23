@@ -54,9 +54,9 @@ export interface ScenePalette {
 }
 
 export const DARK_SCENE: ScenePalette = {
-    background: 0x1c1917,
-    gridMajor: 0x5a4a38,
-    gridMinor: 0x352b20,
+    background: 0x17191b,
+    gridMajor: 0x3a3e43,
+    gridMinor: 0x26292d,
     selection: 0x60a5fa,
     selectionCore: 0xffe6b0,
     selectionCasing: 0x140d02,
@@ -86,9 +86,9 @@ export const DARK_SCENE: ScenePalette = {
  * brightest thing on screen. The accent and snap colours darken to hold contrast against it.
  */
 export const LIGHT_SCENE: ScenePalette = {
-    background: 0xe9e5dc,
-    gridMajor: 0xa89e8c,
-    gridMinor: 0xc9c1b2,
+    background: 0xecedea,
+    gridMajor: 0xc0c3bd,
+    gridMinor: 0xd8dad5,
     selection: 0x2563eb,
     selectionCore: 0xffe6b0,
     selectionCasing: 0x140d02,

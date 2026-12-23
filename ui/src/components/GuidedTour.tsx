@@ -135,7 +135,7 @@ export function GuidedTour({ onClose }: { onClose: (finished: boolean) => void }
                     )}
                     <button
                         ref={next}
-                        className="bg-accent text-accent-ink hover:bg-accent-strong rounded-lg px-3 py-1.5 text-[13px] font-semibold"
+                        className="bg-tape text-tape-ink hover:bg-tape-strong rounded-lg px-3 py-1.5 text-[13px] font-semibold"
                         onClick={() => (last ? onClose(true) : setIndex(index + 1))}
                         data-testid="tour-next"
                     >

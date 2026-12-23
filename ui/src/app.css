@@ -17,22 +17,25 @@
 :root {
     /* Native controls and scrollbars follow the theme, not the webview's light default. */
     color-scheme: dark;
-    --surface-0: #101114;
-    --surface-1: #16171b;
-    --surface-2: #1c1d21;
-    --surface-3: #24262b;
+    --surface-0: #17191b;
+    --surface-1: #202326;
+    --surface-2: #26292d;
+    --surface-3: #2e3236;
     --fg: #ffffff;
-    --fg-strong: #f2f0ec;
+    --fg-strong: #eceee9;
     /* Opaque, because an alpha ladder does not survive a theme flip: white at 50% over near-black
        is 5.3:1, but black at 50% over near-white is only 3.5:1. Both tuned against the *worst*
        surface they sit on. Both clear WCAG AA (4.5:1) on every surface, because `faint` carries
        real text too (card details, hints); `muted` stays the stronger of the two.
        ui/src/lib/__tests__/contrast.spec.ts holds every text tone to that. */
-    --muted: #9a9892;
-    --faint: #8e8e92;
-    --accent: #e8933a;
-    --accent-strong: #f4a44e;
-    --accent-ink: #1a1206;
+    --muted: #abafb3;
+    --faint: #a0a4a9;
+    --accent: #8fb6f0;
+    --accent-strong: #aecbf5;
+    --accent-ink: #0f1c30;
+    --tape: #f4c20d;
+    --tape-strong: #dfb008;
+    --tape-ink: #17191b;
 
     /* Status. Each has a `-fg` text tone and a saturated fill base the alpha modifiers tint
        with (`bg-danger/10`) — a fill built from the light text tone washes out to nothing. */
@@ -46,22 +49,25 @@
     --info-fg: #7dd3fc;
 }
 
-/* Light: re-picked for contrast, not mirrored. #e8933a on white is 2.3:1 and fails AA, so the
-   accent darkens and `accent-ink` (text *on* an accent fill) flips to warm white. */
+/* Light: re-picked for contrast, not mirrored. The dark theme's blue fails AA on white, so the
+   accent darkens and `accent-ink` (text *on* an accent fill) flips to white. */
 @media (prefers-color-scheme: light) {
     :root:not([data-theme='dark']) {
         color-scheme: light;
-        --surface-0: #eeebe4;
-        --surface-1: #fbfaf7;
-        --surface-2: #f4f1ea;
-        --surface-3: #e7e3d9;
-        --fg: #141210;
-        --fg-strong: #1b1815;
-        --muted: #5d574c;
-        --faint: #686358;
-        --accent: #98500f;
-        --accent-strong: #7d4109;
-        --accent-ink: #fff8ef;
+        --surface-0: #ecedea;
+        --surface-1: #ffffff;
+        --surface-2: #f4f5f2;
+        --surface-3: #e6e8e3;
+        --fg: #17191b;
+        --fg-strong: #17191b;
+        --muted: #4c5055;
+        --faint: #5a5e64;
+        --accent: #2a5da8;
+        --accent-strong: #1f4a8a;
+        --accent-ink: #ffffff;
+        --tape: #f4c20d;
+        --tape-strong: #dfb008;
+        --tape-ink: #17191b;
         --danger: #dc2626;
         --danger-fg: #b91c1c;
         --warn: #d97706;
@@ -75,17 +81,20 @@
 
 :root[data-theme='light'] {
     color-scheme: light;
-    --surface-0: #eeebe4;
-    --surface-1: #fbfaf7;
-    --surface-2: #f4f1ea;
-    --surface-3: #e7e3d9;
-    --fg: #141210;
-    --fg-strong: #1b1815;
-    --muted: #5d574c;
-    --faint: #686358;
-    --accent: #98500f;
-    --accent-strong: #7d4109;
-    --accent-ink: #fff8ef;
+    --surface-0: #ecedea;
+    --surface-1: #ffffff;
+    --surface-2: #f4f5f2;
+    --surface-3: #e6e8e3;
+    --fg: #17191b;
+    --fg-strong: #17191b;
+    --muted: #4c5055;
+    --faint: #5a5e64;
+    --accent: #2a5da8;
+    --accent-strong: #1f4a8a;
+    --accent-ink: #ffffff;
+    --tape: #f4c20d;
+    --tape-strong: #dfb008;
+    --tape-ink: #17191b;
     --danger: #dc2626;
     --danger-fg: #b91c1c;
     --warn: #d97706;
@@ -98,9 +107,10 @@
 
 /* Dark workshop palette (devlocal.ca) — amber accents on warm stone. */
 @theme {
+    /* Source Sans 3 is loaded by the app (main.tsx); the exported plan falls back to system fonts. */
     --font-sans:
-        ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Source Sans 3 Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
     --color-workshop-bg: oklch(0.18 0.01 60);
     --color-workshop-panel: oklch(0.24 0.012 60);
     --color-workshop-amber: oklch(0.78 0.16 70);
@@ -196,6 +206,9 @@
     --color-accent: var(--accent);
     --color-accent-strong: var(--accent-strong);
     --color-accent-ink: var(--accent-ink);
+    --color-tape: var(--tape);
+    --color-tape-strong: var(--tape-strong);
+    --color-tape-ink: var(--tape-ink);
     --color-danger: var(--danger);
     --color-danger-fg: var(--danger-fg);
     --color-warn: var(--warn);
@@ -217,6 +230,56 @@ body {
     color: var(--fg-strong);
     /* A desktop app: no rubber-band bounce, no accidental text selection on chrome. */
     overscroll-behavior: none;
+}
+
+/* Checkboxes drawn here, not by the system: WebKit on macOS rounds its own until they read as radio
+   buttons. The tick is a clipped box, so it needs no image; it prints, as paper lists use it. */
+@layer base {
+    input[type='checkbox'] {
+        appearance: none;
+        display: inline-grid;
+        place-content: center;
+        flex: none;
+        width: 15px;
+        height: 15px;
+        margin: 0;
+        border: 1.5px solid var(--faint);
+        border-radius: 3px;
+        background: var(--surface-1);
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+    input[type='checkbox']:is(:checked, :indeterminate) {
+        border-color: var(--accent);
+        background: var(--accent);
+    }
+    input[type='checkbox']::before {
+        content: '';
+        width: 9px;
+        height: 9px;
+        background: var(--accent-ink);
+        clip-path: polygon(14% 44%, 0 60%, 40% 96%, 100% 18%, 84% 4%, 38% 66%);
+        visibility: hidden;
+    }
+    input[type='checkbox']:is(:checked, :indeterminate)::before {
+        visibility: visible;
+    }
+    input[type='checkbox']:indeterminate::before {
+        clip-path: inset(40% 5%);
+    }
+    input[type='checkbox']:disabled {
+        opacity: 0.6;
+    }
+    input[type='checkbox']:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+    /* High contrast replaces the colours the tick is made of: hand it back to the system. */
+    @media (forced-colors: active) {
+        input[type='checkbox'] {
+            appearance: auto;
+        }
+    }
 }
 
 /* The macOS window's traffic lights sit over the left of the app's own header (main.tsx sets
@@ -265,11 +328,13 @@ body {
     }
     html[data-printing] .print-portal {
         display: block;
+        --surface-1: #ffffff;
         --surface-2: #f7f6f3;
         --fg: #000000;
         --fg-strong: #111111;
         --muted: #4b4741;
         --faint: #6b665d;
-        --accent: #7d4109;
+        --accent: #1f4a8a;
+        --accent-ink: #ffffff;
     }
 }

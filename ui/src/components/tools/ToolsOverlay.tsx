@@ -85,9 +85,7 @@ export function CalculatorIndex({ onOpen, filter = '' }: { onOpen: (id: string) 
                 if (items.length === 0) return null;
                 return (
                     <div key={group.id} className="mb-4">
-                        <p className="text-faint mb-2 text-xs font-semibold tracking-wider uppercase">
-                            {group.title}
-                        </p>
+                        <p className="text-faint mb-2 text-xs font-semibold">{group.title}</p>
                         <div className="grid gap-1.5 sm:grid-cols-2">
                             {items.map((item) => (
                                 <button
