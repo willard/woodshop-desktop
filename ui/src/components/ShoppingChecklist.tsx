@@ -99,9 +99,7 @@ export function PrintShopping({
                 if (rows.length === 0) return null;
                 return (
                     <div key={group} className="mb-4 break-inside-avoid">
-                        <h2 className="mb-1 text-xs font-semibold tracking-wider text-neutral-600 uppercase">
-                            {group}
-                        </h2>
+                        <h2 className="mb-1 text-xs font-semibold text-neutral-600">{group}</h2>
                         <ul>
                             {rows.map((i) => (
                                 <li

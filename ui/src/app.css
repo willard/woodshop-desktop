@@ -21,6 +21,8 @@
     --surface-1: #202326;
     --surface-2: #26292d;
     --surface-3: #2e3236;
+    /* Menus and toasts, over any panel: lighter than it in dark, white with a shadow in light. */
+    --overlay: #2e3236;
     --fg: #ffffff;
     --fg-strong: #eceee9;
     /* Opaque, because an alpha ladder does not survive a theme flip: white at 50% over near-black
@@ -58,6 +60,7 @@
         --surface-1: #ffffff;
         --surface-2: #f4f5f2;
         --surface-3: #e6e8e3;
+        --overlay: #ffffff;
         --fg: #17191b;
         --fg-strong: #17191b;
         --muted: #4c5055;
@@ -85,6 +88,7 @@
     --surface-1: #ffffff;
     --surface-2: #f4f5f2;
     --surface-3: #e6e8e3;
+    --overlay: #ffffff;
     --fg: #17191b;
     --fg-strong: #17191b;
     --muted: #4c5055;
@@ -199,6 +203,7 @@
     --color-surface-1: var(--surface-1);
     --color-surface-2: var(--surface-2);
     --color-surface-3: var(--surface-3);
+    --color-overlay: var(--overlay);
     --color-fg: var(--fg);
     --color-fg-strong: var(--fg-strong);
     --color-muted: var(--muted);

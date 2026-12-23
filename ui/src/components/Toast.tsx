@@ -50,7 +50,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 {toasts.map((t) => (
                     <div
                         key={t.id}
-                        className={`bg-surface-3 border-fg/10 pointer-events-auto rounded-lg border px-3 py-2 text-sm shadow-xl ${
+                        className={`bg-overlay border-fg/10 pointer-events-auto rounded-lg border px-3 py-2 text-sm shadow-xl ${
                             t.tone === 'error'
                                 ? 'text-danger-fg'
                                 : t.tone === 'success'
